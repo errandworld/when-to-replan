@@ -18,7 +18,7 @@ metrics/         failure categories, bootstrap, cost, per-cell summary (Part D)
 configs/         models.json, caps.json, prices.json
 results/         per-model JSONL and traces (pilot results are committed)
 tests/           agent-side, runner and end-to-end tests
-docs/            FP reports, CHANGES_SINCE_FP2.md, prompt_revisions.md
+docs/            FP reports, CHANGES_SINCE_FP2.md, prompt_revisions.md, pilot_notes.md
 ```
 
 ## Setup
