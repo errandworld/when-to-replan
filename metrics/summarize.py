@@ -1,5 +1,9 @@
 """Per-cell summary of results: success rate, replanning advantage, cost.
  
+Three paired comparisons, per cell and pooled over every cell: adaptive against ReAct, local
+repair against ReAct, and the repair gap between those two. At two scenarios per cell every
+per-cell interval runs to the edge of [-1, +1], so read the pooled block at the bottom.
+ 
     python -m metrics.summarize results/gemini-flash-lite --set pilot
     python -m metrics.summarize results/*  --set pilot        # several models pooled
  
@@ -15,6 +19,13 @@ from pathlib import Path
  
 from metrics.bootstrap import paired_delta
 from metrics.cost import cost_per_success, load_prices
+
+STRATEGIES = ("react", "adaptive", "local_repair")
+COMPARISONS = (
+    ("adaptive", "react", "delta(adaptive-react)"),
+    ("local_repair", "react", "delta(local_repair-react)"),
+    ("local_repair", "adaptive", "repair gap(local_repair-adaptive)"),
+)
  
 
 # read files, skip blank lines, filter by set, drop dublicates with a "seen" set of (scenario_id, strategy, model, run) four-tuples. 
@@ -38,6 +49,35 @@ def load_records(folders: list[Path], set_name: "str | None") -> "tuple[list[dic
     return records, duplicates
  
  
+def deltas(records: list[dict]) -> list[dict]:
+    """The three paired comparisons with their bootstrap intervals. One that no scenario has both
+    strategies for is left out rather than reported as zero."""
+    out = []
+    for a, b, label in COMPARISONS:
+        d = paired_delta(records, a=a, b=b)
+        if d["delta"] is not None:
+            out.append({"label": label, **d})
+    return out
+
+
+def _strategy_rows(label: str, records: list[dict], prices: dict) -> None:
+    for strategy in STRATEGIES:
+        sub = [r for r in records if r["strategy"] == strategy]
+        if not sub:
+            continue
+        ok = [r for r in sub if not r.get("infrastructure_failure")]
+        rate = sum(bool(r["success"]) for r in ok) / len(ok) if ok else float("nan")
+        cps = cost_per_success(ok, prices)
+        print(f"{label:8} {strategy:13} {len(ok):>3} {rate:>8.2f} "
+              f"{len(sub) - len(ok):>6} {'undefined' if cps is None else f'{cps:.4f}':>10}")
+
+
+def _delta_rows(records: list[dict]) -> None:
+    for d in deltas(records):
+        print(f"{'':8} {d['label']} = {d['delta']:+.2f}  "
+              f"95% CI [{d['ci95'][0]:+.2f}, {d['ci95'][1]:+.2f}]  (n={d['n']})")
+
+
 def main(argv: "list[str] | None" = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("folders", nargs="+", type=Path)
@@ -55,18 +95,12 @@ def main(argv: "list[str] | None" = None) -> int:
         cells[(r["length_level"], r["disruption_level"])].append(r)
     print(f"{'cell':8} {'strategy':13} {'n':>3} {'success':>8} {'infra':>6} {'$/success':>10}")
     for (length, disruptions), rs in sorted(cells.items()):
-        for strategy in ("react", "adaptive", "local_repair"):
-            sub = [r for r in rs if r["strategy"] == strategy]
-            if not sub:
-                continue
-            ok = [r for r in sub if not r.get("infrastructure_failure")]
-            rate = sum(bool(r["success"]) for r in ok) / len(ok) if ok else float("nan")
-            cps = cost_per_success(ok, prices)
-            print(f"L{length}_D{disruptions:<4} {strategy:13} {len(ok):>3} {rate:>8.2f} "
-                  f"{len(sub) - len(ok):>6} {'undefined' if cps is None else f'{cps:.4f}':>10}")
-        d = paired_delta(rs)
-        if d["delta"] is not None:
-            print(f"{'':8} delta(adaptive-react) = {d['delta']:+.2f}  95% CI [{d['ci95'][0]:+.2f}, {d['ci95'][1]:+.2f}]  (n={d['n']})")
+        _strategy_rows(f"L{length}_D{disruptions}", rs, prices)
+        _delta_rows(rs)
+    if len(cells) > 1:
+        print()
+        _strategy_rows("all", records, prices)
+        _delta_rows(records)
     return 0
  
  
