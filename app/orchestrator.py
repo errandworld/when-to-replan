@@ -36,7 +36,7 @@ from errandworld.episode import Episode
 from errandworld.scenario_io import load_scenario
  
 STRATEGIES = ("react", "adaptive", "local_repair")
-UNCAPPED_ACTIONS = 10_000  # "uncapped" (FP3 2.5): no token cap, and an action cap nobody reaches
+UNCAPPED_ACTIONS = 10_000  # "uncapped" mode: no token cap, and an action cap nobody reaches
 MAX_STEPS = 300            # safety net on LLM calls so a stuck loop cannot run forever
  
  
@@ -57,7 +57,7 @@ class RunSpec:
  
 @dataclass
 class GoalBudget(Budget):
-    """Budget plus the harness's goal check: the diamond "goal reached or cap exceeded?" in the
+    """Budget plus the harness's goal check: the harness's check for "goal reached or cap exceeded?" in the
     architecture diagram. The loops already ask `exceeded()` before every step, so success stops
     them with no change to the loops."""
  
@@ -68,7 +68,7 @@ class GoalBudget(Budget):
             return "goal_reached"
         return super().exceeded()
  
- 
+#AI assistance for below: Helped break the work into tasks and map out the design with TODOs similar in class
 class MirroredTools:
     """The tool client the loops use: every call goes to the server and to the shadow."""
  
@@ -91,7 +91,7 @@ class MirroredTools:
 def run_episode(spec: RunSpec, *, llm: Any, response_format: Any = "schema") -> dict[str, Any]:
     """Run one episode and return its run record (the JSONL line). The full trace is written to
     `<out_dir>/trace.json`. Nothing here raises for an infrastructure failure: it becomes a
-    record flagged `infrastructure_failure` (FP3 4.7)."""
+    record flagged `infrastructure_failure` so the runner can rerun it without counting it as an agent failure."""
     if spec.strategy not in STRATEGIES:
         raise ValueError(f"unknown strategy {spec.strategy!r}; expected one of {STRATEGIES}")
     out_dir = Path(spec.out_dir)

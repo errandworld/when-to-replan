@@ -1,10 +1,12 @@
-"""The replanning advantage and its bootstrap interval (FP3 4.3).
- 
-Delta = success(adaptive) - success(react), paired by scenario, per cell. The interval comes from
-resampling *scenarios* with replacement (10,000 times), so every scenario's paired runs, models
-included, stay together.
+# AI generated docstring
+"""The replanning advantage and its bootstrap confidence interval.
+
+Delta = success rate of adaptive replanning minus success rate of ReAct, paired by scenario,
+for one cell (one task length and disruption count). To get the 95% interval, the scenarios are
+resampled with replacement 10,000 times. Resampling whole scenarios, not individual episodes,
+keeps each scenario's paired runs together (including runs from different models), which is what
+makes the comparison paired.
 """
-from __future__ import annotations
  
 import random
 from collections import defaultdict

@@ -1,16 +1,10 @@
-"""The ErrandWorld MCP server: one process per episode, over stdio.
- 
-    python -m errandworld.server --scenario <scenario.json> --out <dir> [--action-cap N]
- 
-The agent sees exactly the seven tools of ``tools.TOOL_SPECS``, with their schemas unchanged, and
-nothing else. Setup, disruption injection and final-state reading are not tools: the Episode
-lives inside this process, and the harness learns the hidden outcome only from ``<dir>/trace.json``,
-which is rewritten after every call and once more when the client disconnects.
- 
-Requires the ``mcp`` package (``pip install -e ".[server]"``). Nothing may be printed to stdout:
-the protocol runs over it.
 """
- 
+Atomically write the environment's record of the episode: every tool call, every
+disruption, and the final state. The file is written to a temporary name first and then
+swapped into place, so a reader never sees a half-written file.
+
+"""
+    
 from __future__ import annotations
  
 import argparse
@@ -40,7 +34,7 @@ def write_trace(episode: Episode, out_dir: Path) -> None:
     tmp.write_text(json.dumps(episode.trace(), indent=1, default=str) + "\n", encoding="utf-8")
     os.replace(tmp, out_dir / TRACE_FILE)
  
- 
+#AI assisted with planning the code structure
 def build_server(episode: Episode, out_dir: Path) -> Server:
     async def list_tools(ctx: Any, params: Any) -> types.ListToolsResult:
         return types.ListToolsResult(

@@ -1,5 +1,7 @@
-"""Cost measures (FP3 4.4): episode cost from M1 at the recorded price table, with cached and
-uncached input priced separately. Prices come from configs/prices.json, never hard-coded."""
+"""Cost measures: the dollar cost of each episode from its recorded token counts, with cached and
+uncached input tokens priced separately. Prices come from configs/prices.json and are never
+hard-coded, so the price table can be frozen by simply not editing it."""
+
 from __future__ import annotations
 
 import json
@@ -26,8 +28,8 @@ def episode_cost(record: dict[str, Any], prices: dict[str, Any]) -> "float | Non
 
 
 def cost_per_success(records: list[dict[str, Any]], prices: dict[str, Any]) -> "float | None":
-    """Total cost of all episodes in a cell (failures included) over its successes (FP2 4.5).
-    None, "undefined", when there are no successes or a price is missing."""
+    """Total cost of all episodes in a group (failures included) divided by its number of
+    successes. Returns None ("undefined") when there are no successes or a price is missing."""
     costs = [episode_cost(r, prices) for r in records]
     wins = sum(bool(r["success"]) for r in records)
     return None if wins == 0 or None in costs else sum(costs) / wins

@@ -1,68 +1,133 @@
-# when-to-replan
+# When Is Replanning Worth It?
 
-**ErrandWorld** is a controlled testbed for studying when LLM agents benefit from explicit, revisable plans. It independently varies task length and plan-invalidating disruptions to separate the challenges of long tasks from those of changing environments. The project compares ReAct, adaptive replanning, and local repair across three models under matched token and action budgets, using a deterministic simulator and ground truth computed by a classical search planner.
+**ErrandWorld** is a controlled testbed for studying when LLM agents benefit from explicit, revisable
+plans. It varies two things independently, task length and plan-invalidating disruptions, so the
+difficulty of _long_ tasks can be separated from the difficulty of a _changing_ environment.
 
-## Layout
+Built for CS6983 (Agentic AI), Group 8.
+
+## The question
+
+Agents that plan ahead can fail in two different ways. A long task strains the agent's ability to
+keep a plan coherent. A disruption (a station goes offline, an item is gone, a route closes) breaks a
+plan that was fine when it was written. Most benchmarks mix these together. ErrandWorld pulls them apart
+so we can ask: **when does it pay to revise the plan, and when is it wasted effort?**
+
+We compare three control loops, each given the same tools, prompts, and budgets:
+
+| Strategy                | What the agent does                                                                                                                                                    |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **ReAct**               | Thinks and picks one action at a time, with no explicit plan.                                                                                                          |
+| **Adaptive replanning** | Writes a plan, executes it, and rewrites the remaining plan when a rule-based checker sees a step fail or a precondition break.                                        |
+| **Local repair**        | Writes a plan once, then only repairs the single failing step, under a hidden cap of the solver's minimum plus 2 actions. Runs in every cell as a reference condition. |
+
+The control loop is the one thing that changes. Model, scenario, tools, and budgets are held fixed.
+
+## How the experiment is set up
+
+- **Tasks.** Errand scenarios on small maps: pick things up, move between locations, use stations,
+  drop things off. Each scenario has a task length (10, 20, or 30 steps in the optimal plan) and a
+  disruption level (0, 1, or 3 disruptions). Length and disruptions together define nine cells.
+- **Ground truth.** A deterministic simulator and an A\* solver give the provably optimal plan for every
+  scenario, so success and efficiency are measured against a known answer rather than a judge model.
+- **Disruptions.** Each one fires on job progress, strictly on the reference trajectory, and targets a
+  resource the remaining jobs need. The agent only learns about one by calling a tool.
+- **Models.** Three models from three families, to see whether results hold beyond one model:
+  Gemini Flash-Lite (small, proprietary), Nemotron 120B (large, open-weight), and Qwen 27B (mid-size,
+  open-weight, run locally through Ollama).
+- **Budgets.** A token cap set at 1.5x the median ReAct usage for each length level, and an action cap
+  of 2x the optimal plan plus 5, counting write actions only (move, pick, drop, use).
+- **Datasets.** 45 development, 45 pilot, and 270 test scenarios. The test set is meant to be run once,
+  on a frozen commit.
+
+## How it works
+
+- The **ErrandWorld server** runs as its own MCP process, one per episode, so the agent can only reach
+  the world through seven tool calls: `move`, `look`, `pick`, `drop`, `use`, `status`, `read_map`.
+- A **shadow simulator** inside the orchestrator checks goal completion and enforces the caps.
+- A **trace logger** writes one `trace.json` per episode with five kinds of record:
+  M1 token use and latency per LLM call, M2 every tool call and whether it was valid, M3 each
+  disruption's scheduled and fired time, M4 every plan version and repair or replan event, and M5 the
+  final outcome and failure category.
+- All metrics are computed afterwards from these traces. Nothing is hand-collected.
+
+More detail on the simulator itself is in [errandworld/ARCHITECTURE.md](errandworld/ARCHITECTURE.md).
+
+## Repository layout
 
 ```
-errandworld/     the simulator, solver, generator, scenarios, and the MCP server (Part A)
+errandworld/     the simulator, solver, generator, scenarios, and the MCP server
   errandworld/     package: world, tools, solver, disruptions, episode, wire.py, server.py
   data/            maps, scenarios (dev 45, pilot 45, test 270), validation reports
   scripts/         generate and validate datasets, play a scenario by hand
   tests/           simulator tests
-app/             the agent side (Part B): loops, planner, checker, executor, LiteLLM, MCP client
+app/             the agent side: loops, planner, checker, executor, LiteLLM, MCP client
   orchestrator.py  runs one episode: server + shadow + budget + loop + trace
   prompts/         environment.md (the rules sheet), react.md, plan_*.md
-runner/          the experiment runner and the token-cap derivation (Part C)
-metrics/         failure categories, bootstrap, cost, per-cell summary (Part D)
+runner/          the experiment runner and the token-cap derivation
+metrics/         failure categories, bootstrap, cost, per-cell summary
 configs/         models.json, caps.json, prices.json
-results/         per-model JSONL and traces (pilot results are committed)
-tests/           agent-side, runner and end-to-end tests
-docs/            FP reports, CHANGES_SINCE_FP2.md, prompt_revisions.md, pilot_notes.md
+results/         per-model JSONL records and traces (pilot results are committed)
+tests/           agent-side, runner, and end-to-end tests
+docs/            reports, change log, prompt revisions, pilot notes
 ```
 
-## Setup
+## Quick start
+
+Requires Python 3.11 or newer.
 
 ```bash
-python3 -m venv .venv && source .venv/bin/activate
+python3 -m venv .venv
+source .venv/bin/activate          # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-cp example.env .env        # then fill in the keys
-python -m runner.preflight # is everything ready? fix any FAIL line before running anything
-pytest                     # agent side + end to end (about 30 s); `cd errandworld && pytest` for the simulator
+cp example.env .env                # then add your API keys; never commit .env
+python -m runner.preflight         # checks that everything is ready; fix any FAIL line first
+pytest                             # agent side and end-to-end tests
 ```
 
-## Run
+The simulator has its own tests and install: `cd errandworld && pip install -e ".[dev]" && pytest`.
+A full simulator run takes about a minute; one slow solver test only runs with
+`ERRANDWORLD_FULL_SOLVER_TESTS=1`.
+
+### Try a scenario yourself
+
+You see exactly what an agent sees. Disruptions are only revealed when the episode ends.
 
 ```bash
-python -m runner.preflight --model gemini-flash-lite --live   # three tiny real calls: answers, calls a tool, follows the plan schema
-python -m app.llm gemini/gemini-3.5-flash-lite          # one cheap call: shows the version string the API returns
-python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped --dry-run
-python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped
-python -m runner.derive_caps                            # 1.5 x median ReAct tokens -> configs/caps.json
-python -m metrics.summarize results/gemini-flash-lite   # success, delta with CI, cost per success
-python -m metrics.repair_stats results/gemini-flash-lite  # how often local repair's hidden cap cut a repair
+cd errandworld
+python scripts/play.py --list dev          # list scenario ids in a set
+python scripts/play.py dev_L20_D1_003      # interactive; type 'help' for commands
 ```
 
-Strategy (`--strategy react adaptive local_repair`), model, set and run count are all command-line choices.
-An interrupted run resumes: finished (scenario, strategy, model, run) tuples are skipped.
-
-## Splitting the work across the team
-
-Everyone must be on the same git commit, with the same `configs/` and prompts. Each person picks a slice
-and a worker name; results go to their own files, so git merges cleanly:
+### Run the experiment
 
 ```bash
-# Four people share the pilot by scenario (all three strategies of a scenario stay together)
-python -m runner.run --set pilot --model gemini-flash-lite nemotron-120b --uncapped --shard 1/4 --worker ana
-python -m runner.run --set pilot --model gemini-flash-lite nemotron-120b --uncapped --shard 2/4 --worker ben
-python -m runner.run --set pilot --model gemini-flash-lite nemotron-120b --uncapped --shard 3/4 --worker caro
-python -m runner.run --set pilot --model gemini-flash-lite nemotron-120b --uncapped --shard 4/4 --worker dee
-
-# or by cell: only the 4-disruption cells, only length 10 and 20
-python -m runner.run --set pilot --model qwen-27b --disruptions 4 --lengths 10 20 --worker dee
+python -m runner.preflight --model gemini-flash-lite --live   # three tiny real calls to check the model works
+python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped --dry-run   # preview
+python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped            # run
+python -m runner.derive_caps                                   # 1.5x median ReAct tokens -> configs/caps.json
+python -m metrics.summarize results/gemini-flash-lite          # success, replanning advantage with CI, cost
+python -m metrics.repair_stats results/gemini-flash-lite       # how often local repair's hidden cap bit
 ```
 
-Then commit your `results/<model>/*.jsonl` files, pull everyone else's, and run
-`python -m runner.derive_caps` and `python -m metrics.summarize results/* --set pilot`.
-An episode two people both ran is counted once. The **test set** refuses to run from a dirty tree
-or on top of results from a different commit (override with `--allow-commit-change`).
+Strategy (`--strategy react adaptive local_repair`), model, scenario set, and number of runs are all
+command-line options. An interrupted run resumes where it stopped, because finished
+(scenario, strategy, model, run) combinations are skipped.
+
+### Splitting a run across machines
+
+Use `--shard 1/4` through `--shard 4/4` with a `--worker NAME`. Each worker writes its own results
+file, so the files merge in git without conflicts, and an episode run twice is counted once. Everyone
+must be on the same commit. The test set refuses to run from a dirty tree or on top of results from a
+different commit.
+
+## Data
+
+Scenarios and maps are generated from fixed seeds and checked into the repo.
+
+```bash
+cd errandworld
+python scripts/generate_maps.py --check                     # committed maps match their seeds
+python scripts/generate_datasets.py --verify --set all      # scenario files and manifests are intact
+python scripts/validate_datasets.py --set all --workers 6   # solver, replay, and oracle checks
+```

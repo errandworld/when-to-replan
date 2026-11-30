@@ -1,19 +1,25 @@
-"""Rule-based failure categories (FP3 4.6), computed from one episode trace.
- 
-Exactly one category per failed episode, in this order (FP2 section 4.5):
+#AI generated docstring
+"""Rule-based failure categories, computed from one episode trace.
+
+A failed episode gets exactly one category. The rules are applied in this order, so the most
+specific cause wins:
     stale_plan_execution > goal_drift > budget_exhaustion > other
- 
-STATUS: all three rules implemented. Stale-plan execution is slightly looser than FP2's wording
-(see its docstring), so decide before the pilot whether to tighten it.
+
+stale_plan_execution  after a disruption fired, the agent issued a failing write action on the
+                      disrupted resource
+goal_drift            the agent repeated an identical tool call three times in a row, or took ten
+                      consecutive write actions without completing a subgoal
+budget_exhaustion     the episode hit a token, action or step cap without either pattern above
+other                 anything else
 """
-from __future__ import annotations
  
 from typing import Any
  
-IDENTICAL_CALLS = 3          # FP2: the same tool call three times in a row ...
-WRITES_WITHOUT_PROGRESS = 10  # ... or ten write actions in a row without completing a subgoal.
+IDENTICAL_CALLS = 3           # the same tool call this many times in a row counts as drift ...
+WRITES_WITHOUT_PROGRESS = 10  # ... as do this many write actions in a row with no subgoal completed
 CAP_REASONS = ("token_cap", "action_cap", "step_cap")
- 
+  
+  
  
 def categorize(trace: dict[str, Any]) -> "str | None":
     """None for a success, otherwise one of the four categories."""
@@ -50,15 +56,13 @@ def _goal_drift(calls: list[dict[str, Any]]) -> bool:
  
  
 def _stale_plan(calls: list[dict[str, Any]], disruptions: list[dict[str, Any]]) -> bool:
-    """After a disruption fired, the agent issued a write on the disrupted resource and it failed.
- 
-    M3 gives each fired disruption's target ("road:a|b", "item:x", "station:s") and M2 gives the
-    resources each call touched in the same format, so this is an exact match. The index of the
-    call a disruption fired after is in M2 (`disruptions_fired`).
- 
-    Looser than FP2's wording in one respect: it does not check that an earlier tool result had
-    already *revealed* the disruption. A write that walks into an unseen disruption also counts.
-    If the group wants the strict reading, add that condition here and report it in 7.1."""
+    """After a disruption fired, the agent issued a failing write action on the disrupted resource.
+
+    The disruption log gives each fired disruption's target ("road:a|b", "item:x", "station:s"),
+    and the tool-call log gives the resources each call touched in the same format, so matching is
+    exact. This rule does not require that an earlier tool result had already revealed the
+    disruption: a write that walks into an unseen disruption also counts. A stricter version
+    would add that requirement here."""
     targets = {d["target"] for d in disruptions if d.get("fired") and d.get("target")}
     first_fired = next((c["index"] for c in calls if c["disruptions_fired"]), None)
     if first_fired is None or not targets:
