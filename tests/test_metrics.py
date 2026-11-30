@@ -1,6 +1,12 @@
+import json
+
 from metrics.bootstrap import paired_delta
 from metrics.cost import cost_per_success, episode_cost
+from metrics.diagnostics import (
+    all_uncapped, behaviour_row, budget_row, failure_row, groups, trace_summary,
+)
 from metrics.failure import categorize
+from metrics.summarize import deltas
  
  
 def rec(sid, strategy, success, **kw):
@@ -48,3 +54,121 @@ def test_failure_categories_in_the_fixed_order():
     stale = [call(0, fired=[0]), call(1, ok=False, error="road_closed", resources=["road:a|b"])]
     d = [{"fired": True, "target": "road:a|b"}]
     assert categorize(trace(stale, stop="action_cap", disruptions=d)) == "stale_plan_execution"  # outranks budget
+
+# diagnostics 
+
+def episode(sid, strategy, success, **kw):
+    """A run record with every field the diagnostics read; a test states only what it varies."""
+    return {
+        "scenario_id": sid, "strategy": strategy, "success": success, "model": "m", "run": 1,
+        "length_level": 10, "disruption_level": 1, "stop_reason": "goal_reached",
+        "write_calls": 10, "read_calls": 2, "invalid_write_calls": 0, "revisions": 0,
+        "progress_rate": 1.0, "recoverable_disruptions": 1, "recovered_disruptions": 1,
+        "disruptions_scheduled": 1, "disruptions_fired": 1, "llm_calls": 5,
+        "input_tokens": 100, "cached_input_tokens": 10, "output_tokens": 1,
+        "llm_seconds": 1.0, "tool_seconds": 0.1, "wall_clock_s": 2.0,
+        "failure_category": None, "caps": {"token_cap": None, "action_cap": 10_000, "uncapped": True},
+        **kw,
+    }
+
+
+def test_the_three_paired_comparisons_are_reported():
+    rows = ([episode(f"s{i}", "react", 1) for i in range(4)]
+            + [episode(f"s{i}", "adaptive", 0) for i in range(4)]
+            + [episode(f"s{i}", "local_repair", int(i < 2)) for i in range(4)])
+    got = {d["label"]: round(d["delta"], 2) for d in deltas(rows)}
+    assert got == {
+        "delta(adaptive-react)": -1.0,
+        "delta(local_repair-react)": -0.5,
+        "repair gap(local_repair-adaptive)": 0.5,
+    }
+
+
+def test_a_comparison_without_a_paired_scenario_is_left_out():
+    rows = [episode("s0", "react", 1), episode("s0", "adaptive", 0)]
+    assert [d["label"] for d in deltas(rows)] == ["delta(adaptive-react)"]
+
+
+def test_rates_pool_the_calls_rather_than_averaging_per_episode_rates():
+    rows = [episode("s0", "react", 1, write_calls=100, invalid_write_calls=10),
+            episode("s1", "react", 1, write_calls=1, invalid_write_calls=1)]
+    row = behaviour_row("react", rows)
+    assert row["invalid"] == 11 / 101           # not (0.10 + 1.00) / 2
+    assert row["n"] == 2 and row["writes"] == 50.5
+
+
+def test_recovery_is_recovered_over_recoverable_and_infrastructure_failures_are_left_out():
+    rows = [episode("s0", "react", 1, recoverable_disruptions=3, recovered_disruptions=1),
+            episode("s1", "react", 0, recoverable_disruptions=1, recovered_disruptions=1),
+            episode("s2", "react", 0, infrastructure_failure=True, recoverable_disruptions=9,
+                    recovered_disruptions=9)]
+    row = behaviour_row("react", rows)
+    assert row["n"] == 2 and row["recovery"] == 0.5
+
+
+def test_excess_writes_counts_successes_with_a_trace_and_prefers_the_replanning_reference(tmp_path):
+    def trace(name, **summary):
+        path = tmp_path / "results" / name / "trace.json"
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps({"summary": summary}))
+        return f"/ran/on/another/machine/results/{name}/trace.json"
+
+    rows = [
+        episode("s0", "react", 1, write_calls=14,
+                trace_path=trace("a", reference_actions=10, optimal_actions=4)),
+        episode("s1", "react", 1, write_calls=12, trace_path=trace("b", optimal_actions=10)),
+        episode("s2", "react", 0, write_calls=99, trace_path=trace("c", optimal_actions=1)),
+        episode("s3", "react", 1, write_calls=99, trace_path=None),
+    ]
+    row = behaviour_row("react", rows, root=tmp_path)
+    assert row["excess_n"] == 2 and row["excess"] == 3.0   # (14-10) and (12-10), successes only
+    assert row["n"] == 4                                    # the others still count everywhere else
+
+
+def test_a_trace_written_on_another_machine_is_found_under_this_root(tmp_path):
+    path = tmp_path / "results" / "x" / "trace.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"summary": {"optimal_actions": 7}}))
+    record = {"trace_path": "/Users/someone/dev/when-to-replan/results/x/trace.json"}
+    assert trace_summary(record, root=tmp_path) == {"optimal_actions": 7}
+    assert trace_summary({"trace_path": None}, root=tmp_path) is None
+    assert trace_summary({"trace_path": "/nowhere/at/all.json"}, root=tmp_path) is None
+
+
+def test_the_step_limit_is_not_counted_as_a_budget_cap():
+    rows = [episode("s0", "react", 0, stop_reason="step_cap"),
+            episode("s1", "react", 0, stop_reason="token_cap"),
+            episode("s2", "react", 0, stop_reason="action_cap"),
+            episode("s3", "react", 0, stop_reason="agent_stopped")]
+    row = budget_row("react", rows)
+    assert row["cap_hits"] == 2 and row["step_cap"] == 1
+    assert row["tokens"] == 111.0
+
+
+def test_an_uncapped_run_is_reported_as_such():
+    assert all_uncapped([episode("s0", "react", 1)])
+    assert not all_uncapped([episode("s0", "react", 1),
+                             episode("s1", "react", 1, caps={"uncapped": False})])
+    assert not all_uncapped([])
+
+
+def test_failure_rows_keep_the_fixed_order_and_account_for_every_episode():
+    rows = [episode("s0", "react", 1),
+            episode("s1", "react", 0, failure_category="goal_drift"),
+            episode("s2", "react", 0, failure_category="stale_plan_execution"),
+            episode("s3", "react", 0, failure_category=None)]
+    row = failure_row("react", rows)
+    assert list(row) == ["group", "n", "success", "stale_plan_execution", "goal_drift",
+                         "budget_exhaustion", "other", "uncategorised"]
+    assert row["success"] == 1 and row["goal_drift"] == 1 and row["uncategorised"] == 1
+    assert row["n"] == row["success"] + sum(row[c] for c in
+                                            ("stale_plan_execution", "goal_drift",
+                                             "budget_exhaustion", "other")) + row["uncategorised"]
+
+
+def test_groups_are_per_strategy_or_per_cell_in_strategy_order():
+    rows = [episode("s0", "local_repair", 1), episode("s0", "react", 1),
+            episode("s1", "adaptive", 1, length_level=20, disruption_level=3)]
+    assert [label for label, _ in groups(rows, per_cell=False)] == ["react", "adaptive", "local_repair"]
+    assert [label for label, _ in groups(rows, per_cell=True)] == [
+        "L10_D1 react", "L10_D1 local_repair", "L20_D3 adaptive"]

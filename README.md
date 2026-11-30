@@ -108,6 +108,7 @@ python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapp
 python -m runner.derive_caps                                   # 1.5x median ReAct tokens -> configs/caps.json
 python -m metrics.summarize results/gemini-flash-lite          # success, replanning advantage with CI, cost
 python -m metrics.repair_stats results/gemini-flash-lite       # how often local repair's hidden cap bit
+python -m metrics.diagnostics results/gemini-flash-lite        # behaviour, budget and failure categories
 ```
 
 Strategy (`--strategy react adaptive local_repair`), model, scenario set, and number of runs are all
