@@ -1,28 +1,39 @@
-"""The experiment runner (FP3 section 3).
- 
+#AI generated docstring
+"""Experiment runner: runs episodes for chosen strategies, models and scenario sets, and saves
+one result record per episode.
+
     python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped
-    python -m runner.run --set test --model gemini-flash-lite --runs 1 --shuffle      # FP4
- 
-Choosing what to run (no code edits between conditions, FP3 2.1 and 2.2):
+    python -m runner.run --set test --model gemini-flash-lite --runs 1 --shuffle
+
+Choosing what to run (no code edits needed between conditions):
     --set dev|pilot|test   --model KEY...   --strategy react adaptive local_repair
     --lengths 10 20        only these task lengths
-    --disruptions 0 3      only these disruption counts
-    --per-cell K           the first K scenarios of each cell
-    --runs N               N full passes; pass 1 finishes before pass 2 starts (3.3)
- 
-Sharing the work between people on different machines:
-    --shard 2/3            this worker takes every third scenario, starting at the second. All
+    --disruptions 0 3      only these disruption counts (0, 1 or 3)
+    --per-cell K           the first K scenarios of each length/disruption combination
+    --runs N               N full passes; pass 1 finishes before pass 2 starts
+
+Sharing the work between people on different machines (everyone on the same git commit):
+    --shard 2/4            this worker takes every fourth scenario, starting at the second. All
                            strategies of a scenario stay with the same worker, so paired
                            comparisons are never split.
     --worker NAME          writes results/<model>/<set>__<strategy>__NAME.jsonl, so two people
                            never edit the same file and git merges cleanly.
- 
-Bookkeeping: episodes are named by (scenario_id, strategy, model, run) (3.2); one JSONL per
-condition under a per-model folder (3.4); finished tuples are skipped on restart (3.5); every
-record carries the git commit it was produced by; `--shuffle` randomises order (3.7);
-`--dry-run` lists the work and calls nothing.
+
+    # four people share the pilot, one shard each
+    python -m runner.run --set pilot --model gemini-flash-lite nemotron-120b --uncapped --shard 1/4 --worker ana
+    python -m runner.run --set pilot --model gemini-flash-lite nemotron-120b --uncapped --shard 2/4 --worker ben
+    # ... shards 3/4 and 4/4 likewise
+
+    # or split by cell: only the 3-disruption cells, only lengths 10 and 20
+    python -m runner.run --set pilot --model qwen-27b --disruptions 3 --lengths 10 20 --worker dee
+
+Bookkeeping: an episode is identified by (scenario_id, strategy, model, run). Results go to one
+JSONL file per strategy under a per-model folder. Finished episodes are skipped on restart, so an
+interrupted run resumes, and an episode that two workers both ran is counted once. Every record
+stores the git commit that produced it. The test set refuses to run from a dirty tree or on top
+of results from a different commit (override with `--allow-commit-change`). `--shuffle`
+randomises the order, and `--dry-run` lists the work without calling anything.
 """
-from __future__ import annotations
  
 import argparse
 import json
@@ -36,7 +47,7 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ROOT / "errandworld" / "data" / "scenarios"
 RESULTS = ROOT / "results"
-MAX_RERUNS = 2  # infrastructure failures are rerun from the start, and the count is recorded (4.7)
+MAX_RERUNS = 2  # infrastructure failures are rerun from the start, and the rerun count is recorded
  
  
 def load_json(name: str) -> dict[str, Any]:
@@ -92,7 +103,7 @@ def token_cap(caps: dict[str, Any], scenario_id: str) -> "int | None":
     length, disruptions = parse_id(scenario_id)
     return caps.get(f"L{length}_D{disruptions}", caps.get(f"L{length}"))
  
- 
+#### AI assistance with planning and understanding
 def git_state() -> "tuple[str, bool | None]":
     """(commit, has uncommitted changes). ("unknown", None) outside a git checkout."""
     try:
@@ -101,7 +112,7 @@ def git_state() -> "tuple[str, bool | None]":
     except Exception:
         return "unknown", None
     return (commit, dirty) if commit else ("unknown", None)
- 
+#####
  
 def existing_records(model: str) -> list[dict[str, Any]]:
     """Every record in the model's folder, from every worker's file."""
@@ -133,7 +144,7 @@ def main(argv: "list[str] | None" = None, make_llm: Callable[[dict[str, Any]], A
     ap.add_argument("--per-cell", type=int, default=None, help="only the first K scenarios of each cell")
     ap.add_argument("--shard", type=parse_shard, default=None, metavar="I/N")
     ap.add_argument("--worker", default=None, help="your name: results go to files ending __NAME.jsonl")
-    ap.add_argument("--uncapped", action="store_true", help="no token cap and no action cap (pilot, FP4 rerun)")
+    ap.add_argument("--uncapped", action="store_true", help="no token cap and no action cap (used to measure typical token usage, and for uncapped reruns)")
     ap.add_argument("--shuffle", action="store_true")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--retry-infra", action="store_true", help="rerun episodes recorded as infrastructure failures")
@@ -153,6 +164,7 @@ def main(argv: "list[str] | None" = None, make_llm: Callable[[dict[str, Any]], A
     scenarios = scenario_files(args.set_name, args.per_cell, args.lengths, args.disruptions, args.shard)
     commit, dirty = git_state()
  
+    #AI assistance below to help with structuring and planning
     if args.set_name == "test" and not args.dry_run and not args.allow_commit_change:
         if dirty:
             ap.error("the test set must be run from a clean checkout (commit your changes first), "

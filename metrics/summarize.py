@@ -16,7 +16,9 @@ from pathlib import Path
 from metrics.bootstrap import paired_delta
 from metrics.cost import cost_per_success, load_prices
  
- 
+
+# read files, skip blank lines, filter by set, drop dublicates with a "seen" set of (scenario_id, strategy, model, run) four-tuples. 
+# Returns the records and the number of duplicates dropped.
 def load_records(folders: list[Path], set_name: "str | None") -> "tuple[list[dict], int]":
     records, seen, duplicates = [], set(), 0
     for folder in folders:

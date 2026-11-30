@@ -1,17 +1,24 @@
-"""One trace file per episode: the five M records of FP2 section 4.2, plus the run-level fields.
- 
-    header   the four-tuple (scenario_id, strategy, model, run) and everything held fixed
+"""Builds and writes the trace file for one episode.
+
+Each episode produces one JSON file with a header and five measurement records:
+
+    header   the episode's identity (scenario, strategy, model, run) and every setting held fixed
     m1       every LLM call: cached and uncached input tokens, output tokens, latency
-    m2       every tool call: arguments, the resource touched, whether it was valid   (server)
-    m3       every disruption: scheduled and fired time, type, target                  (server)
-    m4       every plan version, every replan or repair and the checker trigger        (loops)
-    m5       final success, stop reason, failure category, recovery outcomes
- 
-M5 `recovery` has one entry per scheduled disruption: whether it fired, the jobs it affected,
-and whether every affected job was done by the end (Table 3's recovery rate is the share of fired,
-affecting disruptions that recovered). Recovery *cost* (write actions and tokens between a
-disruption and the affected job's next subgoal, minus the solver's optimum for that stretch) is
-not computed here: it needs the solver's optimum for each stretch. State that in 9.4.
+    m2       every tool call: arguments, the resource it touched, whether it was valid
+             (recorded by the server)
+    m3       every disruption: when it was scheduled and when it fired, its type and target
+             (recorded by the server)
+    m4       every plan version, and every replan or repair with the condition that triggered it
+             (recorded by the control loops)
+    m5       final outcome: success, stop reason, failure category, and recovery results
+
+The m5 `recovery` list has one entry per scheduled disruption: whether it fired, which jobs it
+affected, and whether every affected job was finished by the end of the episode. The recovery
+rate is the share of fired disruptions that affected a job and were recovered.
+
+Recovery *cost* is not computed here. It would need the solver's optimal action count for each
+stretch of the episode between a disruption and the next completed subgoal, which this module
+does not have.
 """
 from __future__ import annotations
  

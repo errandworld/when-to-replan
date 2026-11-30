@@ -1,22 +1,29 @@
-"""Local repair's cap: the solver minimum for one broken step.
- 
-FP2 caps a repair at "solver minimum + 2 write actions". The minimum comes from hidden state (the
-true roads, stations and item positions), which the agent loops must never see, so the harness
-computes it from its shadow Episode and hands the loop a callback (`make_repair_limit`). The loop
-only ever receives a number, and truncates the model's repair afterwards instead of telling the
-model (Part A doc, requirement 7: stating it in the prompt could leak a silent disruption).
- 
-What "the minimum" means for each step (document this in 9.1 and FP3 8.5):
- 
-  move X     moves along open roads from here to X.
-  pick I     moves to where I lies, plus the pick.
-  drop I     the drop itself (1).
-  use S ...  moves to the nearest *online* station of S's type, plus the use. It assumes the
-             inputs are already carried; if they are not, or S is unknown, there is no cap (None).
-             It does not count the walk back to S's old location. The "+2" slack in FP2's rule
-             is what pays for that, so a repair that has to return costs the model its slack.
+#AI generated docstring
+"""Upper bound on how many actions a single local repair may take.
+
+When a step in the agent's plan fails (a road is closed, a station is offline, an item has
+moved), local repair asks the model to fix only that step. To keep the repair fair and bounded,
+the number of write actions it may use is capped at the fewest actions that would accomplish the
+step from the world's true current state, plus a small fixed slack (added by the caller).
+
+The true state includes disruptions the agent has not noticed yet, so the agent must never see it.
+For that reason the harness computes the minimum here, from its own mirror of the simulation,
+and hands the loop only a number. The loop applies it by truncating the model's repair after the
+model has answered. The number is deliberately not included in the prompt, since it could reveal
+a disruption the agent has not discovered.
+
+The minimum for each kind of step, measured over roads that are open right now:
+
+  move X     the shortest route from the current location to X.
+  pick I     the shortest route to where I lies, plus one action for the pick.
+  drop I     one action.
+  use S ...  the shortest route to the nearest online station of S's type, plus one action for
+             the use. This assumes the needed items are already carried. If they are not, or S
+             is unknown, no cap is applied (None). The walk back to S's original location is
+             not counted; the caller's slack is what absorbs it.
+
+Read-only tools (look, status, read_map) are not write actions and have no cap.
 """
-from __future__ import annotations
  
 from collections import deque
 from typing import Any, Callable

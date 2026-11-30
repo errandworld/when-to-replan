@@ -1,12 +1,14 @@
-"""Token caps from the uncapped pilot (FP3 10.7): 1.5x the median ReAct token usage.
- 
+#AI generated docstring
+"""Derives token caps from the uncapped pilot: 1.5 times the median ReAct token usage.
+
     python -m runner.derive_caps [--by-cell] [--models gemini-flash-lite ...] [--set pilot]
- 
-Reads every worker's ReAct file (results/*/<set>__react*.jsonl), so merge everyone's pilot results
-into results/ first. Tokens are counted as Budget counts them: uncached input + cached input +
-output. Pooled across models by default (FP2: "set separately for each length"); --by-cell keys by
-length and disruption count, which D8 in errandworld/ARCHITECTURE.md argues for. Writes
-configs/caps.json.
+
+Reads every worker's ReAct results file (results/*/<set>__react*.jsonl), so merge everyone's
+pilot results into results/ first. Tokens are counted the way the episode budget counts them:
+uncached input + cached input + output. By default the cap is set per task length, pooled across
+models; with --by-cell it is set per length and disruption count, which may be fairer because
+more disruptions can legitimately use more tokens. An episode that two workers both ran is
+counted once, and infrastructure failures are skipped. Writes configs/caps.json.
 """
 from __future__ import annotations
  
@@ -28,6 +30,7 @@ def main(argv: "list[str] | None" = None) -> int:
  
     usage: dict[str, list[int]] = defaultdict(list)
     seen: set[tuple] = set()
+    #helps total each episode's tokens and grab the medians 
     for path in sorted(RESULTS.glob(f"*/{args.set_name}__react*.jsonl")):
         if args.models and path.parent.name not in args.models:
             continue
