@@ -93,3 +93,46 @@ and 2 fixed first, or they will be set from artefacts.
 - Decide whether an empty reply is an infrastructure failure, and what a `step_cap` stop counts as.
 - The remaining 27 scenarios: about $7.33 and 4 hours at this run's rates.
 - nemotron and qwen are unrun; qwen returns its output in `reasoning_content` and replies empty.
+
+## 2026-11-30 qwen-27b, development check, L10, 1 scenario per cell
+
+```bash
+python -m runner.run --set dev --model qwen-27b --lengths 10 --per-cell 1 --uncapped
+```
+
+Not a pilot: a check that qwen runs through all three loops before it is run at scale. 9 episodes,
+the first L10 scenario of D0, D1 and D3 under all three strategies, one run each, at commit
+671ca0e. `ollama/qwen3.8:27b` (Ollama digest `aaee06c39dcf`, Q4_K_M) on Ollama 0.40.16 and
+LiteLLM 1.110.2, run locally on an Apple M5 Max (48 GB). Settings as committed in
+`configs/models.json`: `response_format: "json"`, thinking at the model's default level (medium),
+and the 32768-token context Ollama chose when it loaded the model. 589k input + 83k output tokens,
+none cached; output includes the thinking. 30.5 minutes of model time, which is all the wall time.
+
+### What held
+
+All 9 reached the goal, with no infrastructure failures, no reruns and no divergences. Over 150 LLM
+calls there were no empty replies: every ReAct call made exactly one tool call, and no plan needed
+its retry. The empty `content` in the open item above did not reproduce here: the answer comes back
+in `content` and the thinking in `reasoning_content`, and a reply that calls a tool has empty
+content but a tool call, as it should. The largest single prompt was 7.6k tokens, well inside the
+context.
+
+| cell | react | adaptive | local_repair |
+|---|---|---|---|
+| L10_D0 | 12 calls, 78 s | 1 call, 36 s | 1 call, 33 s |
+| L10_D1 | 18 calls, 78 s | 2 calls, 41 s | 2 calls, 29 s |
+| L10_D3 | 99 calls, 850 s | 7 calls, 336 s | 8 calls, 348 s |
+
+Local repair made 7 repairs in L10_D3, none truncated by the hidden cap.
+
+### What this run does not support
+
+Success rates: one scenario per cell, only at L10, on the development set. Timing for the full
+qwen pilot either, except as a warning: one L10_D3 ReAct episode took 14 minutes, so the 135 pilot
+episodes will take many hours locally, longer still if any reaches the 300-call step limit.
+
+### Open
+
+- Pin qwen before the pilot: the model digest in `pinned_version`, the thinking level, and whether
+  plans use `response_format: "schema"` like the other two models. With `"json"` the plan schema is
+  only described in the prompt, not enforced by decoding.
