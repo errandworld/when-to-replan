@@ -136,3 +136,56 @@ episodes will take many hours locally, longer still if any reaches the 300-call 
 - Pin qwen before the pilot: the model digest in `pinned_version`, the thinking level, and whether
   plans use `response_format: "schema"` like the other two models. With `"json"` the plan schema is
   only described in the prompt, not enforced by decoding.
+
+## 2026-12-01 qwen-27b, pilot, ReAct only, 5 scenarios per cell
+
+```bash
+python -m runner.run --set pilot --model qwen-27b --strategy react --uncapped --worker caoyu
+```
+
+The ReAct third of the qwen pilot: all 45 pilot scenarios (L10/L20/L30 x D0/D1/D3, 5 each), one
+run, uncapped, at commit de69534 with a clean tree. Same model and software as the development
+check above (`aaee06c39dcf`, Q4_K_M, Ollama 0.40.16, LiteLLM 1.110.2, Apple M5 Max), thinking at
+the model default (medium). This time the context was pinned with
+`launchctl setenv OLLAMA_CONTEXT_LENGTH 32768` before Ollama started, and `ollama ps` showed 32768;
+the largest single prompt was 9.6k tokens. 6.59M input + 1.38M output tokens, none cached. 9.3
+hours of model time, which is all the wall time. ReAct calls tools directly, so the open
+`response_format` question does not touch this run; adaptive and local repair wait for it.
+
+### What held
+
+All 45 reached the goal, with no infrastructure failures, no reruns and no divergences. None
+reached the 300-call step limit (the most was 133), and none of the 1,938 LLM calls returned zero
+output tokens. 1.9% of write calls were invalid. 58 of the 60 scheduled disruptions fired, and the
+agent recovered from all 49 that could be recovered from.
+
+| cell | success | LLM calls, median (max) | model time, median (max) | invalid writes |
+|---|---|---|---|---|
+| L10_D0 | 5/5 | 12 (14) | 1.1 min (1.5 min) | 0 |
+| L10_D1 | 5/5 | 16 (133) | 1.6 min (24.3 min) | 1 |
+| L10_D3 | 5/5 | 41 (58) | 4.7 min (7.3 min) | 5 |
+| L20_D0 | 5/5 | 27 (31) | 4.8 min (8.9 min) | 0 |
+| L20_D1 | 5/5 | 34 (117) | 10.2 min (25.8 min) | 5 |
+| L20_D3 | 5/5 | 56 (103) | 18.5 min (60.4 min) | 8 |
+| L30_D0 | 5/5 | 41 (44) | 19.9 min (24.3 min) | 0 |
+| L30_D1 | 5/5 | 43 (65) | 19.9 min (24.1 min) | 4 |
+| L30_D3 | 5/5 | 51 (83) | 15.4 min (25.1 min) | 6 |
+
+Success hides the cost: a successful episode made 11.0 more write calls than the oracle on
+average. The outliers wander rather than fail. `pilot_L10_D1_002` made 97 write calls against an
+optimum of 11, 91 of them valid moves back and forth between the same few locations, before it
+finished the task.
+
+### What this run does not support
+
+A comparison between strategies, since only ReAct has run. A comparison with gemini-flash-lite
+either: on the 18 scenarios its pilot also ran under ReAct, gemini reached the goal in 15 and qwen
+in all 18, but that is 18 episodes, and gemini ran at an earlier commit (5383200).
+
+### Open
+
+- The qwen settings above are still the provisional ones. If the group pins a thinking level other
+  than the default or a different digest, these 45 episodes have to be rerun; a `response_format`
+  change does not affect them.
+- Adaptive and local repair (90 episodes) are not run yet. At this run's pace, expect roughly 16
+  hours of model time for them locally.
