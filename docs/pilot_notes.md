@@ -96,6 +96,8 @@ and 2 fixed first, or they will be set from artefacts.
 
 ## 2026-11-30 qwen-27b, development check, L10, 1 scenario per cell
 
+> These records now sit under `qwen-27b-think` (thinking on); see the 2026-12-02 section.
+
 ```bash
 python -m runner.run --set dev --model qwen-27b --lengths 10 --per-cell 1 --uncapped
 ```
@@ -138,6 +140,8 @@ episodes will take many hours locally, longer still if any reaches the 300-call 
   only described in the prompt, not enforced by decoding.
 
 ## 2026-12-01 qwen-27b, pilot, ReAct only, 5 scenarios per cell
+
+> These records now sit under `qwen-27b-think` (thinking on); see the 2026-12-02 section.
 
 ```bash
 python -m runner.run --set pilot --model qwen-27b --strategy react --uncapped --worker caoyu
@@ -189,3 +193,59 @@ in all 18, but that is 18 episodes, and gemini ran at an earlier commit (5383200
   change does not affect them.
 - Adaptive and local repair (90 episodes) are not run yet. At this run's pace, expect roughly 16
   hours of model time for them locally.
+
+## 2026-12-02 qwen-27b-think, pilot, adaptive and local repair; qwen-27b now runs without thinking
+
+```bash
+python -m runner.run --set pilot --model qwen-27b --strategy adaptive local_repair --uncapped --worker caoyu
+```
+
+The other two thirds of the qwen pilot with thinking on, so the thinking-on pilot is complete at
+135 episodes. 90 episodes, one run, uncapped, at commit c0d269d with a clean tree: plans with
+`response_format: "schema"`, thinking at the model default, the same model, software and pinned
+32768-token context as the ReAct run, and nothing else using the model. The run stopped after 88
+episodes when the terminal running it closed; the last two (`pilot_L30_D3_004` under both
+strategies) were run afterwards from the same commit. 8.5 hours of model time (adaptive 2.7,
+local repair 5.8), which is all the wall time.
+
+### What held
+
+No infrastructure failures, reruns or divergences, and no step-limit hits. Over the 135-episode
+pilot:
+
+| strategy | success | invalid writes | excess writes | revisions/ep | recovered | LLM calls/ep | tokens/ep | model time/ep |
+|---|---|---|---|---|---|---|---|---|
+| react | 45/45 | 1.9% | +11.0 | 0.0 | 100.0% | 43.1 | 177k | 12.4 min |
+| adaptive | 30/45 | 3.0% | +3.8 | 2.2 | 38.6% | 3.2 | 22k | 3.6 min |
+| local_repair | 44/45 | 2.4% | +14.5 | 6.7 | 98.0% | 7.8 | 66k | 7.8 min |
+
+Paired over all 45 scenarios: adaptive − react = −0.33 (95% CI [−0.47, −0.20]), local repair −
+react = −0.02 ([−0.07, 0.00]), local repair − adaptive = +0.31 ([+0.18, +0.44]). Adaptive's losses
+sit in D3 (success 0.20, 0.40 and 0.00 at L10, L20 and L30); 14 of its 15 failures are classed as
+stale plan execution, an upper bound under the current rule, and one as other. Local repair's
+hidden cap applied to 296 of its 302 repairs and cut 45 of them (15%), 178 steps in 18 episodes.
+
+Local repair's one failure, `pilot_L20_D3_004`, is a loop error: a plan request and its retry both
+came back with empty content after 8,281 and 5,602 output tokens, all of it thinking. That is 2 of
+the 494 plan calls, and the first empty reply seen from qwen.
+
+### qwen-27b is now thinking off
+
+The group decided to run qwen without thinking, as gemini-flash-lite runs by default. From this
+commit `qwen-27b` sets `reasoning_effort: "none"`, which LiteLLM sends to Ollama as `think: false`.
+Every earlier qwen run had thinking on, so all 144 of those records (this pilot's 135 and the 9 of
+the development check) moved to `results/qwen-27b-think/`, a reference key that is not part of the
+experiment. In the records and their traces only `model` (now `qwen-27b-think`) and `trace_path`
+changed; `git_commit` and the `model_config` they ran with are as recorded. On the same tool-call
+request, thinking off returned 12 output tokens and no reasoning against 44 tokens and 123
+characters of reasoning with it on, and `preflight --live` passes.
+
+### What this run does not support
+
+Anything about qwen without thinking, which has not run yet, including its timing. A comparison
+with gemini-flash-lite, which runs without thinking.
+
+### Open
+
+- Rerun the 135-episode qwen pilot under `qwen-27b` (thinking off).
+- Pin the qwen digest (`aaee06c39dcf`) in `pinned_version`.

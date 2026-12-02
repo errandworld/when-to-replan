@@ -204,7 +204,7 @@ def check_live(models: list[str]) -> "Result":
     defs = [{"type": "function", "function": {"name": s.name, "description": s.description, "parameters": s.parameters}} for s in TOOL_SPECS.values()]
     cfg, notes = load_json("models.json"), []
     for m in models:
-        llm = LiteLLM(cfg[m]["litellm"])
+        llm = LiteLLM(cfg[m]["litellm"], reasoning_effort=cfg[m].get("reasoning_effort"))
         try:
             hello = llm.complete([{"role": "user", "content": "Reply with one word: ok"}])
             tool = llm.complete([{"role": "user", "content": "You are in a town. Use the look tool now."}], tools=defs)

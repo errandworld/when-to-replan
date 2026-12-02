@@ -14,16 +14,22 @@ RATE_LIMIT_RETRIES = 5  # a 429 is waited out instead of ending the episode
 
 class LiteLLM:
     """One model, called with a fixed temperature. Model names are LiteLLM's, for example
-    "gemini/gemini-3.5-flash-lite" or "ollama/qwen3.8:27b"."""
+    "gemini/gemini-3.5-flash-lite" or "ollama/qwen3.8:27b".
+
+    `reasoning_effort` pins the model's thinking: LiteLLM's own parameter, sent with every call
+    when set ("none" turns thinking off; for Ollama it becomes `think: false`). Left as None,
+    nothing is sent and the model keeps its default."""
 
     def __init__(
         self,
         model: str,
         temperature: float = 0.0,
         requests_per_minute: "float | None" = None,
+        reasoning_effort: "str | None" = None,
     ):
         self.model = model
         self.temperature = temperature
+        self.reasoning_effort = reasoning_effort
         if requests_per_minute is None and os.environ.get("LLM_RPM"):
             requests_per_minute = float(os.environ["LLM_RPM"])
         self.min_interval_s = 60.0 / requests_per_minute if requests_per_minute else 0.0
@@ -46,6 +52,8 @@ class LiteLLM:
             kwargs["tools"] = tools
         if response_format is not None:
             kwargs["response_format"] = response_format
+        if self.reasoning_effort is not None:
+            kwargs["reasoning_effort"] = self.reasoning_effort
 
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             self._wait_for_slot()
