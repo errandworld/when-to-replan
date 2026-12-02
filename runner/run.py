@@ -130,7 +130,7 @@ def done_keys(model: str, retry_infra: bool) -> set[tuple[str, str, str, int]]:
 def make_litellm(model_cfg: dict[str, Any]) -> Any:
     from app.llm import LiteLLM
  
-    return LiteLLM(model_cfg["litellm"], temperature=0.0)
+    return LiteLLM(model_cfg["litellm"], temperature=0.0, reasoning_effort=model_cfg.get("reasoning_effort"))
  
  
 def main(argv: "list[str] | None" = None, make_llm: Callable[[dict[str, Any]], Any] = make_litellm) -> int:
