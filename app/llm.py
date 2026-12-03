@@ -18,7 +18,11 @@ class LiteLLM:
 
     `reasoning_effort` pins the model's thinking: LiteLLM's own parameter, sent with every call
     when set ("none" turns thinking off; for Ollama it becomes `think: false`). Left as None,
-    nothing is sent and the model keeps its default."""
+    nothing is sent and the model keeps its default.
+
+    `max_tokens` limits the output of each reply (LiteLLM's parameter; Ollama's `num_predict`).
+    It stops a reply that repeats itself until the context or the request timeout runs out; the
+    cut reply then fails to parse like any other bad reply. Left as None, nothing is sent."""
 
     def __init__(
         self,
@@ -26,10 +30,12 @@ class LiteLLM:
         temperature: float = 0.0,
         requests_per_minute: "float | None" = None,
         reasoning_effort: "str | None" = None,
+        max_tokens: "int | None" = None,
     ):
         self.model = model
         self.temperature = temperature
         self.reasoning_effort = reasoning_effort
+        self.max_tokens = max_tokens
         if requests_per_minute is None and os.environ.get("LLM_RPM"):
             requests_per_minute = float(os.environ["LLM_RPM"])
         self.min_interval_s = 60.0 / requests_per_minute if requests_per_minute else 0.0
@@ -54,6 +60,8 @@ class LiteLLM:
             kwargs["response_format"] = response_format
         if self.reasoning_effort is not None:
             kwargs["reasoning_effort"] = self.reasoning_effort
+        if self.max_tokens is not None:
+            kwargs["max_tokens"] = self.max_tokens
 
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             self._wait_for_slot()
