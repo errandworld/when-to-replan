@@ -110,6 +110,20 @@ def test_the_test_set_refuses_a_dirty_tree_and_mixed_commits(sandbox, monkeypatc
         {"scenario_id": "test_L10_D0_000", "strategy": "react", "model": "fake", "run": 1, "git_commit": "old999"}) + "\n")
     with pytest.raises(SystemExit):
         runner.main(["--set", "test", "--model", "fake", "--per-cell", "1"], make_llm=lambda c: QuitsImmediately())
+
+
+def test_the_test_set_ignores_pilot_and_dev_results_from_other_commits(sandbox, monkeypatch):
+    monkeypatch.setattr(runner, "git_state", lambda: ("abc123", False))
+    folder = sandbox / "results" / "fake"
+    folder.mkdir(parents=True)
+    for set_name in ("pilot", "dev"):
+        (folder / f"{set_name}__react.jsonl").write_text(json.dumps(
+            {"scenario_id": f"{set_name}_L10_D0_000", "strategy": "react", "model": "fake", "run": 1,
+             "set": set_name, "git_commit": "old999"}) + "\n")
+    runner.main(["--set", "test", "--model", "fake", "--strategy", "react", "--lengths", "10", "--disruptions", "0",
+                 "--per-cell", "1"], make_llm=lambda c: QuitsImmediately())
+    [record] = [json.loads(l) for l in (folder / "test__react.jsonl").read_text().splitlines()]
+    assert (record["set"], record["git_commit"]) == ("test", "abc123")
  
  
 def test_summaries_and_caps_read_all_workers_filter_by_set_and_count_duplicates_once(sandbox, monkeypatch, capsys):

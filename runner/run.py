@@ -31,7 +31,7 @@ Bookkeeping: an episode is identified by (scenario_id, strategy, model, run). Re
 JSONL file per strategy under a per-model folder. Finished episodes are skipped on restart, so an
 interrupted run resumes, and an episode that two workers both ran is counted once. Every record
 stores the git commit that produced it. The test set refuses to run from a dirty tree or on top
-of results from a different commit (override with `--allow-commit-change`). `--shuffle`
+of test results from a different commit (override with `--allow-commit-change`). `--shuffle`
 randomises the order, and `--dry-run` lists the work without calling anything.
 """
  
@@ -171,9 +171,11 @@ def main(argv: "list[str] | None" = None, make_llm: Callable[[dict[str, Any]], A
             ap.error("the test set must be run from a clean checkout (commit your changes first), "
                      "or pass --allow-commit-change if you really mean it")
         for model in args.model:
-            others = {r.get("git_commit") for r in existing_records(model)} - {None, commit}
+            # Only test records count: the model's pilot and dev results share the folder at their own
+            # commits. A record without a set field still counts, so an unknown one blocks rather than slips by.
+            others = {r.get("git_commit") for r in existing_records(model) if r.get("set", "test") == "test"} - {None, commit}
             if others:
-                ap.error(f"results for {model} were produced by a different commit ({sorted(others)}); "
+                ap.error(f"test results for {model} were produced by a different commit ({sorted(others)}); "
                          "mixed code makes the comparison meaningless. Pass --allow-commit-change to override.")
     elif dirty:
         print("note: uncommitted changes in the working tree; records will say git_dirty=true")
