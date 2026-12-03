@@ -71,6 +71,10 @@ def plan_schema(tool_definitions: list[dict[str, Any]]) -> dict[str, Any]:
     variant per type, each requiring its own fields. A single shared object for either let
     constrained decoding leave out a required argument (use without items) or write a field
     from another precondition type (item_at with "to").
+
+    Both top-level fields are required, reasoning first. Constrained decoding writes required
+    fields before optional ones, so with only steps required a model committed to its steps
+    before writing any reasoning; a model without hidden thinking then often wrote "steps": [].
     """
     precondition_variants = [
         {
@@ -107,7 +111,7 @@ def plan_schema(tool_definitions: list[dict[str, Any]]) -> dict[str, Any]:
             "reasoning": {"type": "string"},
             "steps": {"type": "array", "items": {"anyOf": step_variants}},
         },
-        "required": ["steps"],
+        "required": ["reasoning", "steps"],
     }
 
 

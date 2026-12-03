@@ -128,7 +128,10 @@ def test_schema_follows_the_tool_definitions():
     for variant, (kind, names) in zip(variants, PRECONDITION_FIELDS.items()):
         assert variant["required"] == ["type", *names]  # each type requires its own fields
         assert set(variant["properties"]) == {"type", *names}
-    assert schema["required"] == ["steps"]
+    # Constrained decoding writes required fields first: reasoning must come before the steps,
+    # as the planner prompt asks, or the model commits to its steps before reasoning about them.
+    assert schema["required"] == ["reasoning", "steps"]
+    assert list(schema["properties"]) == ["reasoning", "steps"]
 
 
 def test_missing_field_error_shows_what_was_sent():
