@@ -249,3 +249,114 @@ with gemini-flash-lite, which runs without thinking.
 
 - Rerun the 135-episode qwen pilot under `qwen-27b` (thinking off).
 - Pin the qwen digest (`aaee06c39dcf`) in `pinned_version`.
+
+## 2026-12-02 qwen-27b, pilot, thinking off, all three strategies
+
+```bash
+python -m runner.run --set pilot --model qwen-27b --uncapped --worker caoyu                                    # at 99a068b, ReAct kept
+python -m runner.run --set pilot --model qwen-27b --strategy adaptive local_repair --uncapped --worker caoyu  # at ab83c1c
+```
+
+The qwen pilot with thinking off (`reasoning_effort: "none"`): all 45 pilot scenarios under each
+strategy, one run, uncapped, 135 episodes. It used the same model, software and pinned
+32768-token context as the thinking-on runs, and nothing else was using the model. The two halves
+ran at different commits, both from a clean tree:
+
+- **ReAct at 99a068b (#17).**
+- **Adaptive and local repair at ab83c1c.** This commit adds #18, which makes the plan schema
+  require `reasoning` before `steps`, and #19, which caps each qwen reply at 8,192 output tokens.
+
+Neither change reaches ReAct. ReAct does not use the plan schema, and its largest reply was 36
+tokens, so the limit never applied. The pilot set allows mixed commits.
+
+6.9 hours of model time in total: ReAct 3.0, adaptive 1.2, local repair 2.8. That is all of the
+wall time. Input and output tokens:
+
+| strategy | input | output |
+|---|---|---|
+| ReAct | 62.3M | 0.11M |
+| adaptive | 0.36M | 0.20M |
+| local repair | 1.31M | 0.42M |
+
+None of the input was cached. The largest single prompt was 26.4k tokens (ReAct).
+
+The first run of the plan strategies, at 99a068b, was discarded. The schema then required only
+`steps`, and constrained decoding writes required fields first, so qwen had to commit to its steps
+before any reasoning:
+
+- 40 of 45 episodes per strategy began with `"steps": []`;
+- each strategy succeeded once;
+- no plan reply began with its reasoning.
+
+Those records are kept locally and not committed. #18 fixed the order. For comparison, 17 of 18
+gemini adaptive replies also began with `steps`.
+
+### What held
+
+There were no infrastructure failures, reruns or divergences, and no LLM call returned zero output
+tokens.
+
+| strategy | success | invalid writes | excess writes | revisions/ep | recovered | LLM calls/ep | tokens/ep | model time/ep |
+|---|---|---|---|---|---|---|---|---|
+| react | 26/45 | 0.9% | +14.4 | 0.0 | 44.7% | 148.2 | 1,388k | 4.0 min |
+| adaptive | 25/45 | 3.7% | +9.8 | 1.3 | 23.5% | 2.4 | 13k | 1.5 min |
+| local_repair | 33/45 | 3.4% | +15.0 | 4.3 | 75.6% | 5.7 | 38k | 3.7 min |
+
+Paired over all 45 scenarios (95% CI):
+
+| comparison | difference | 95% CI |
+|---|---|---|
+| adaptive − react | −0.02 | [−0.18, +0.11] |
+| local repair − react | +0.16 | [−0.02, +0.33] |
+| local repair − adaptive | +0.18 | [+0.02, +0.33] |
+
+Success by cell (react / adaptive / local repair):
+
+| | D0 | D1 | D3 |
+|---|---|---|---|
+| L10 | 1.00 / 1.00 / 1.00 | 0.60 / 0.80 / 1.00 | 0.40 / 0.00 / 0.80 |
+| L20 | 1.00 / 1.00 / 1.00 | 0.60 / 0.60 / 0.40 | 0.40 / 0.00 / 0.60 |
+| L30 | 0.60 / 1.00 / 0.60 | 0.40 / 0.60 / 0.80 | 0.20 / 0.00 / 0.40 |
+
+- **ReAct** no longer finishes everything. 18 of its 19 failures ran into the 300-call step
+  limit. Of all 19, 13 are classed as goal drift and 6 as stale plan execution. Its token count
+  per episode comes from those long histories.
+- **Adaptive** fails every D3 episode. 17 of its 20 failures are classed as stale plan execution,
+  an upper bound under the current rule, and 3 as other.
+- **Local repair** failed 12 times: 6 stale plan execution, 5 other, 1 goal drift. Its hidden cap
+  applied to 172 of its 193 repairs and cut 65 of them (38%), 545 steps in 26 episodes.
+
+25 replies hit the 8,192-token limit, each after 139 to 202 seconds:
+
+- **adaptive**: 5 replies in 3 episodes, all of which failed;
+- **local repair**: 20 replies in 15 episodes. 10 of these episodes still reached the goal after
+  the planner's retry, and 4 ended as loop errors.
+
+All of these are model failures, recorded as such. Without the limit, each of these replies would
+have run until the context filled or hit LiteLLM's 600 s timeout, and a timeout is recorded as an
+infrastructure failure. The probe for #18 had one of those.
+
+### Thinking on vs off (reference only)
+
+| strategy | success, thinking on | success, thinking off | model time/ep, on | model time/ep, off |
+|---|---|---|---|---|
+| react | 45/45 | 26/45 | 12.4 min | 4.0 min |
+| adaptive | 30/45 | 25/45 | 3.6 min | 1.5 min |
+| local_repair | 44/45 | 33/45 | 7.8 min | 3.7 min |
+
+These are not paired runs of one change. The thinking-on plan strategies ran with the old schema
+(steps first, reasoning in the hidden thinking) and without the output limit.
+
+### What this run does not support
+
+- **A comparison with gemini-flash-lite.** Its adaptive and local repair pilot is being rerun on
+  the reasoning-first schema.
+- **Firm conclusions.** This is one run of 5 scenarios per cell. Only the local repair − adaptive
+  interval excludes zero, and only just.
+- **Claims about how often qwen loops outside this pilot.** The 25 cut replies are this run's
+  count at temperature 0.
+
+### Open
+
+- Gemini's 36 adaptive and local repair pilot episodes, rerun on the reasoning-first schema.
+- Pin the qwen digest (`aaee06c39dcf`) in `pinned_version`.
