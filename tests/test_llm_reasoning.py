@@ -71,3 +71,14 @@ def test_only_qwen_has_an_output_limit():
     assert models["qwen-27b"]["max_tokens"] == 8192
     others = [name for name, cfg in models.items() if isinstance(cfg, dict) and name != "qwen-27b"]
     assert others and all("max_tokens" not in models[name] for name in others)
+
+
+def test_both_qwen_keys_pin_the_same_full_ollama_digest():
+    # Ollama reports only the tag, so the digest is what says which weights ran; the reference
+    # runs used the same local model.
+    models = json.loads(MODELS.read_text())
+    pinned = models["qwen-27b"]["pinned_version"]
+    tag, _, digest = pinned.partition("@sha256:")
+    assert f"ollama/{tag}" == models["qwen-27b"]["litellm"]
+    assert len(digest) == 64 and all(c in "0123456789abcdef" for c in digest)
+    assert models["qwen-27b-think"]["pinned_version"] == pinned
