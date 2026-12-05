@@ -28,9 +28,9 @@ BUDGET_CAPS = ("token_cap", "action_cap")
 CATEGORIES = ("stale_plan_execution", "goal_drift", "budget_exhaustion", "other")
 
 
-def trace_summary(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | None":
-    """The episode's trace summary, or None when the trace is not there. `trace_path` is absolute
-    on the machine that ran the episode, so pulled results are found again from `results/` on."""
+def load_trace(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | None":
+    """The episode's whole trace, or None when it is not there. `trace_path` is absolute on the
+    machine that ran the episode, so pulled results are found again from `results/` on."""
     raw = record.get("trace_path")
     if not raw:
         return None
@@ -41,7 +41,13 @@ def trace_summary(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] 
             path = root.joinpath(*parts[parts.index("results"):])
     if not path.is_file():
         return None
-    return json.loads(path.read_text()).get("summary")
+    return json.loads(path.read_text())
+
+
+def trace_summary(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | None":
+    """The episode's trace summary, or None when the trace is not there."""
+    trace = load_trace(record, root)
+    return trace.get("summary") if trace else None
 
 
 def oracle_actions(summary: dict[str, Any]) -> "int | None":
