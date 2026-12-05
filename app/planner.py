@@ -2,7 +2,8 @@
 
 Every request is stateless: the system prompt plus one user message built from the task and
 the tool results so far. A reply that is not a valid plan gets one visible retry, with the
-parse error sent back; the retry is charged to the budget like any other call.
+parse error sent back; the retry is charged to the budget like any other call. An empty reply
+raises BrokenReply instead: it is an infrastructure failure, and the episode is rerun.
 """
 from __future__ import annotations
 
@@ -14,7 +15,7 @@ from app.checker import Trigger
 from app.plan import Plan, PlanError, PlanStep, parse_plan, plan_schema
 from app.prompts import load
 from app.types import LLMResult, ToolResult
-from app.loops.react import observation_text
+from app.loops.react import BrokenReply, broken_reply, observation_text
 
 # How a plan is requested: "schema" sends the plan's JSON schema, "json" asks only for a JSON
 # object, for models that cannot take a schema, and None sends no response format at all.
@@ -101,6 +102,8 @@ class Planner:
             reply = self.llm.complete(messages, response_format=self.response_format)
             self.calls.append(reply)
             self.budget.charge_llm(reply)
+            if broken_reply(reply, text_tool_calls=False):
+                raise BrokenReply("empty_reply")
             try:
                 return parse_plan(reply.text, self.tool_definitions)
             except PlanError as exc:

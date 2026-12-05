@@ -94,6 +94,8 @@ def test_adaptive_rewrites_the_rest_of_the_plan():
     assert second.kind == "rewrite" and second.start == 0 and second.llm_calls == [1]
     assert [s["args"].get("location") or s["args"].get("item") for s in second.steps] == ["park", "shop", "bulb"]
     assert "Write a new plan for everything that remains" in llm.calls[1][1]["content"]
+    # each model call knows where it sits in the tool-call log (the recovery-cost metric uses it)
+    assert [c.tool_calls_before for c in outcome.llm_calls] == [2, 5]
 
 
 def test_local_repair_replaces_only_the_broken_step():
@@ -172,6 +174,12 @@ def test_wrappers_pick_the_scope():
                               repair_limit=lambda *_: 1, **common)
     assert adaptive.revisions[0].scope == "remaining"
     assert repair.revisions[0].scope == "step" and repair.revisions[0].write_cap == 3
+
+
+def test_empty_reply_is_an_infrastructure_failure():
+    outcome, llm, tools = run("remaining", [""])
+    assert outcome.stop_reason == "infrastructure_error" and "empty_reply" in outcome.error
+    assert len(llm.calls) == 1                   # no retry: the episode is rerun instead
 
 
 def test_empty_plan_stops_without_acting():

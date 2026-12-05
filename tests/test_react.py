@@ -23,6 +23,30 @@ def move(location="library"):
     return ToolCall("move", {"location": location})
 
 
+def test_each_reply_records_the_tool_calls_before_it():
+    outcome = react([("a", [move("x")]), ("b", [move("y"), move("z")]), "Done."])
+    assert [c.tool_calls_before for c in outcome.llm_calls] == [0, 1, 3]
+
+
+def test_empty_reply_is_an_infrastructure_failure():
+    outcome = react([("Looking around.", [move("x")]), ""])
+    assert outcome.stop_reason == "infrastructure_error" and outcome.error.startswith("empty_reply")
+
+
+def test_tool_call_written_as_text_is_an_infrastructure_failure():
+    outcome = react(["I will look around.oakridgeusepickmovelookcall:default_api:look{}"])
+    assert outcome.stop_reason == "infrastructure_error" and outcome.error.startswith("tool_call_as_text")
+
+
+def test_broken_reply_cases_from_the_pilots():
+    from app.loops.react import broken_reply
+    from app.types import LLMResult
+    # gemini pilot_L20_D1_000: text, but zero output tokens and a dangling brace
+    assert broken_reply(LLMResult(text="on the way to zephyr.clearwater}", input_tokens=1601)) == "empty_reply"
+    assert broken_reply(LLMResult(text="{}", input_tokens=3046, output_tokens=4)) == "tool_call_as_text"  # qwen
+    assert broken_reply(LLMResult(text="All jobs are done.", input_tokens=900, output_tokens=6)) is None
+
+
 def test_plain_reply_ends_episode():
     outcome = react(["Everything is delivered."])
     assert outcome.stop_reason == "agent_stopped"

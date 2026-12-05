@@ -2,11 +2,43 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any
 
 from app.budget import Budget
 from app.types import EpisodeOutcome, LLMResult, ToolCall, ToolResult
+
+# A tool call written out as text instead of sent as a structured call, e.g. gemini's
+# "call:default_api:look{}" or a "<tool_call>" tag.
+_TEXT_TOOL_CALL = re.compile(r"<\|?tool_call|default_api[:.]|\bcall:\w")
+
+
+class BrokenReply(Exception):
+    """A model reply that carries nothing usable: empty, or a tool call written out as text.
+    It is a fault on the provider's side, not a decision by the agent, so the episode ends as an
+    infrastructure failure and the runner reruns it."""
+
+
+def broken_reply(reply: LLMResult, *, text_tool_calls: bool = True) -> "str | None":
+    """Why a reply with no tool call is unusable, or None if it is a real reply.
+
+    empty_reply        no text, or the provider reported usage but zero output tokens
+    tool_call_as_text  (ReAct only) the text is a tool call: call markup, a bare JSON object
+                       such as "{}", or the tail of one ("...clearwater}")
+    """
+    if reply.tool_calls:
+        return None
+    text = reply.text.strip()
+    if not text or (reply.input_tokens > 0 and reply.output_tokens == 0):
+        return "empty_reply"
+    if text_tool_calls and (
+        _TEXT_TOOL_CALL.search(text)
+        or (text.startswith("{") and text.endswith("}"))
+        or text.count("}") > text.count("{")
+    ):
+        return "tool_call_as_text"
+    return None
 
 
 def run_react(
@@ -43,11 +75,16 @@ def run_react(
             outcome.error = f"{type(exc).__name__}: {exc}"
             break
 
+        reply.tool_calls_before = len(outcome.tool_calls)
         outcome.llm_calls.append(reply)
         budget.charge_llm(reply)
 
         if not reply.tool_calls:
-            outcome.stop_reason = "agent_stopped"
+            broken = broken_reply(reply)
+            if broken:
+                outcome.stop_reason, outcome.error = "infrastructure_error", f"{broken}: {reply.text[:200]!r}"
+            else:
+                outcome.stop_reason = "agent_stopped"
             break
 
         for position, call in enumerate(reply.tool_calls):
