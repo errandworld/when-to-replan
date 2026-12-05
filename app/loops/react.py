@@ -15,22 +15,35 @@ _TEXT_TOOL_CALL = re.compile(r"<\|?tool_call|default_api[:.]|\bcall:\w")
 
 
 class BrokenReply(Exception):
-    """A model reply that carries nothing usable: empty, or a tool call written out as text.
-    It is a fault on the provider's side, not a decision by the agent, so the episode ends as an
-    infrastructure failure and the runner reruns it."""
+    """A model reply that carries nothing usable: no output, empty, or a tool call written out
+    as text. The episode ends as an infrastructure failure and the runner reruns it."""
+
+
+# Broken replies the model itself can produce. At temperature 0 they can repeat on every rerun;
+# if they do, the runner counts the episode as a model failure (loop_error). A reply with zero
+# output tokens is the provider's fault and stays an infrastructure failure.
+MODEL_BROKEN = ("empty_reply", "tool_call_as_text")
+
+
+def model_broken(error: "str | None") -> bool:
+    """Whether an episode's error says it ended on a broken reply the model itself produced."""
+    return (error or "").split(":", 1)[0] in MODEL_BROKEN
 
 
 def broken_reply(reply: LLMResult, *, text_tool_calls: bool = True) -> "str | None":
     """Why a reply with no tool call is unusable, or None if it is a real reply.
 
-    empty_reply        no text, or the provider reported usage but zero output tokens
+    no_output          the provider reported usage but zero output tokens
+    empty_reply        no text
     tool_call_as_text  (ReAct only) the text is a tool call: call markup, a bare JSON object
                        such as "{}", or the tail of one ("...clearwater}")
     """
     if reply.tool_calls:
         return None
     text = reply.text.strip()
-    if not text or (reply.input_tokens > 0 and reply.output_tokens == 0):
+    if reply.input_tokens > 0 and reply.output_tokens == 0:
+        return "no_output"
+    if not text:
         return "empty_reply"
     if text_tool_calls and (
         _TEXT_TOOL_CALL.search(text)

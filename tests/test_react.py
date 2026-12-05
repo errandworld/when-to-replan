@@ -42,7 +42,7 @@ def test_broken_reply_cases_from_the_pilots():
     from app.loops.react import broken_reply
     from app.types import LLMResult
     # gemini pilot_L20_D1_000: text, but zero output tokens and a dangling brace
-    assert broken_reply(LLMResult(text="on the way to zephyr.clearwater}", input_tokens=1601)) == "empty_reply"
+    assert broken_reply(LLMResult(text="on the way to zephyr.clearwater}", input_tokens=1601)) == "no_output"
     assert broken_reply(LLMResult(text="{}", input_tokens=3046, output_tokens=4)) == "tool_call_as_text"  # qwen
     assert broken_reply(LLMResult(text="All jobs are done.", input_tokens=900, output_tokens=6)) is None
 

@@ -47,7 +47,9 @@ from typing import Any, Callable
 ROOT = Path(__file__).resolve().parents[1]
 SCENARIOS = ROOT / "errandworld" / "data" / "scenarios"
 RESULTS = ROOT / "results"
-MAX_RERUNS = 2  # infrastructure failures are rerun from the start, and the rerun count is recorded
+# Infrastructure failures are rerun from the start, and the rerun count is recorded. A broken
+# reply from the model that comes back on every attempt counts as a model failure on the last one.
+MAX_RERUNS = 2
  
  
 def load_json(name: str) -> dict[str, Any]:
@@ -154,6 +156,7 @@ def main(argv: "list[str] | None" = None, make_llm: Callable[[dict[str, Any]], A
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
  
+    from app.loops.react import model_broken
     from app.orchestrator import RunSpec, run_episode
     from runner.envfile import load_env
  
@@ -199,16 +202,18 @@ def main(argv: "list[str] | None" = None, make_llm: Callable[[dict[str, Any]], A
             llms.setdefault(model, make_llm(models[model]))
             out_dir = RESULTS / model / "traces" / args.set_name / strategy / f"{sid}__run{run}"
             record: dict[str, Any] = {}
+            repeated = True  # every attempt so far ended on a broken reply from the model
             for attempt in range(MAX_RERUNS + 1):
                 shutil.rmtree(out_dir, ignore_errors=True)
                 spec = RunSpec(
                     scenario_path=str(scenarios[sid]), strategy=strategy, model=model, run=run,
                     token_cap=token_cap(caps, sid), uncapped=args.uncapped, out_dir=str(out_dir),
-                    model_config=models[model],
+                    model_config=models[model], broken_reply_is_failure=repeated and attempt == MAX_RERUNS,
                 )
                 record = run_episode(spec, llm=llms[model], response_format=models[model]["response_format"])
                 if not record["infrastructure_failure"]:
                     break
+                repeated = repeated and model_broken(record["error"])
             record.update(reruns=attempt, set=args.set_name, git_commit=commit, git_dirty=dirty, worker=args.worker)
             stem = f"{args.set_name}__{strategy}" + (f"__{args.worker}" if args.worker else "")
             path = RESULTS / model / f"{stem}.jsonl"

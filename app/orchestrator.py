@@ -26,7 +26,7 @@ from typing import Any
  
 from app.budget import Budget
 from app.loops.plan_loop import run_adaptive, run_local_repair
-from app.loops.react import run_react
+from app.loops.react import model_broken, run_react
 from app.prompts import load
 from app.repair import make_repair_limit
 from app.tools import MCPToolClient
@@ -53,6 +53,9 @@ class RunSpec:
     uncapped: bool = False
     out_dir: str = "results/tmp"
     model_config: dict[str, Any] = field(default_factory=dict)
+    # Set by the runner on the last rerun when every earlier attempt also ended on a broken reply
+    # from the model: another such reply is then the model's failure (loop_error), not infrastructure.
+    broken_reply_is_failure: bool = False
  
  
 @dataclass
@@ -135,6 +138,8 @@ def run_episode(spec: RunSpec, *, llm: Any, response_format: Any = "schema") -> 
     finally:
         client.close()
     wall = time.perf_counter() - started
+    if spec.broken_reply_is_failure and outcome.stop_reason == "infrastructure_error" and model_broken(outcome.error):
+        outcome.stop_reason = "loop_error"
  
     server_trace = _read_server_trace(server_dir)
     infra = outcome.stop_reason == "infrastructure_error" or server_trace is None

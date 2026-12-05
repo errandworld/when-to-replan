@@ -102,8 +102,9 @@ class Planner:
             reply = self.llm.complete(messages, response_format=self.response_format)
             self.calls.append(reply)
             self.budget.charge_llm(reply)
-            if broken_reply(reply, text_tool_calls=False):
-                raise BrokenReply("empty_reply")
+            broken = broken_reply(reply, text_tool_calls=False)
+            if broken:
+                raise BrokenReply(f"{broken}: {reply.text[:200]!r}")
             try:
                 return parse_plan(reply.text, self.tool_definitions)
             except PlanError as exc:

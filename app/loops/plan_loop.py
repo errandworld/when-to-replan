@@ -24,6 +24,7 @@ from typing import Any, Callable
 from app.budget import Budget
 from app.checker import Trigger, contradiction, failure
 from app.executor import INITIAL_OBSERVATION, REVISION_OBSERVATION, Executor
+from app.loops.react import BrokenReply
 from app.plan import PlanError, PlanStep
 from app.planner import Planner, ResponseFormat
 from app.types import WRITE_TOOLS, EpisodeOutcome, PlanKind, PlanVersion, RevisionEvent, RevisionScope
@@ -83,6 +84,8 @@ def run_plan_loop(
     except PlanError as exc:
         outcome.stop_reason = budget.exceeded() or "loop_error"
         outcome.error = str(exc)
+    except BrokenReply as exc:
+        outcome.stop_reason, outcome.error = "infrastructure_error", str(exc)
     except Exception as exc:
         outcome.stop_reason = "infrastructure_error"
         outcome.error = f"{type(exc).__name__}: {exc}"
