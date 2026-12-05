@@ -109,6 +109,8 @@ python -m runner.derive_caps                                   # 1.5x median ReA
 python -m metrics.summarize results/gemini-flash-lite          # success, replanning advantage with CI, cost
 python -m metrics.repair_stats results/gemini-flash-lite       # how often local repair's hidden cap bit
 python -m metrics.diagnostics results/gemini-flash-lite        # behaviour, budget and failure categories
+python -m metrics.recovery results/gemini-flash-lite           # recovery cost per recovered disruption
+python -m metrics.analysis results/* --set test               # the frozen analysis: H1-H4, mixed model, all tables
 ```
 
 Strategy (`--strategy react adaptive local_repair`), model, scenario set, and number of runs are all

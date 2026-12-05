@@ -3,13 +3,18 @@
 
 A failed episode gets exactly one category. The rules are applied in this order, so the most
 specific cause wins:
-    stale_plan_execution > goal_drift > budget_exhaustion > other
+    step limit > stale_plan_execution > goal_drift > budget_exhaustion > other
+
+An episode stopped by the step limit (300 model calls, which binds even under --uncapped) is
+filed as budget_exhaustion before the pattern rules run: such a long episode almost always holds
+a failing write after a disruption somewhere, so the pattern rules would otherwise claim it.
 
 stale_plan_execution  after a disruption fired, the agent issued a failing write action on the
                       disrupted resource
 goal_drift            the agent repeated an identical tool call three times in a row, or took ten
                       consecutive write actions without completing a subgoal
-budget_exhaustion     the episode hit a token, action or step cap without either pattern above
+budget_exhaustion     the episode hit the step limit, or a token or action cap without either
+                      pattern above
 other                 anything else
 """
  
@@ -25,6 +30,8 @@ def categorize(trace: dict[str, Any]) -> "str | None":
     """None for a success, otherwise one of the four categories."""
     if trace["m5"]["success"]:
         return None
+    if trace["m5"]["stop_reason"] == "step_cap":
+        return "budget_exhaustion"
     calls = trace["m2"]
     if _stale_plan(calls, trace["m3"]):
         return "stale_plan_execution"

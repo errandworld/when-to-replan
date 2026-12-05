@@ -16,9 +16,9 @@ The m5 `recovery` list has one entry per scheduled disruption: whether it fired,
 affected, and whether every affected job was finished by the end of the episode. The recovery
 rate is the share of fired disruptions that affected a job and were recovered.
 
-Recovery *cost* is not computed here. It would need the solver's optimal action count for each
-stretch of the episode between a disruption and the next completed subgoal, which this module
-does not have.
+Recovery *cost* is computed after the run by `metrics.recovery`, from m1-m3. Each m1 entry
+carries `tool_calls_before`, the number of tool calls made before that model call, so its tokens
+can be placed in the tool-call log.
 """
 from __future__ import annotations
  
@@ -51,6 +51,7 @@ def build_trace(
                 "output_tokens": c.output_tokens,
                 "latency_s": c.latency_s,
                 "model_version": c.model_version,
+                "tool_calls_before": c.tool_calls_before,
             }
             for i, c in enumerate(outcome.llm_calls)
         ],

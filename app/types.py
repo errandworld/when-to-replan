@@ -73,6 +73,9 @@ class LLMResult:
     output_tokens: int = 0
     latency_s: float = 0.0
     model_version: str = ""
+    # Tool calls already made when this call was sent, set by the loop. It places each call
+    # in the tool-call log, which the recovery-cost metric needs; None if a loop never set it.
+    tool_calls_before: int | None = None
 
 
 # The plan-based loops: "remaining" is adaptive replanning, "step" is local repair.

@@ -142,3 +142,27 @@ def test_summaries_and_caps_read_all_workers_filter_by_set_and_count_duplicates_
     (sandbox / "configs").mkdir()
     derive_caps([])
     assert json.loads((sandbox / "configs" / "caps.json").read_text())["L10"] == 225   # 1.5 x 150, once
+
+class Broken(FakeLLM):
+    """Every reply is broken the same way, as a model at temperature 0 can repeat it."""
+    temperature = 0.0
+
+    def __init__(self, reply):
+        super().__init__([reply] * 50)
+
+
+def test_a_broken_reply_on_every_rerun_is_a_model_failure(sandbox):
+    runner.main(["--set", "dev", "--model", "fake", "--strategy", "react", "--per-cell", "1", "--lengths", "10",
+                 "--disruptions", "0"], make_llm=lambda cfg: Broken("{}"))
+    [r] = lines(sandbox)
+    assert r["reruns"] == runner.MAX_RERUNS and r["infrastructure_failure"] is False
+    assert r["stop_reason"] == "loop_error" and r["error"].startswith("tool_call_as_text")
+
+
+def test_zero_output_tokens_stay_an_infrastructure_failure(sandbox):
+    from app.types import LLMResult
+    runner.main(["--set", "dev", "--model", "fake", "--strategy", "react", "--per-cell", "1", "--lengths", "10",
+                 "--disruptions", "0"], make_llm=lambda cfg: Broken(LLMResult(text="", input_tokens=100)))
+    [r] = lines(sandbox)
+    assert r["reruns"] == runner.MAX_RERUNS and r["infrastructure_failure"] is True
+    assert r["error"].startswith("no_output")
