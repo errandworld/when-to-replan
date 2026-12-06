@@ -2,11 +2,56 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Any
 
 from app.budget import Budget
 from app.types import EpisodeOutcome, LLMResult, ToolCall, ToolResult
+
+# A tool call written out as text instead of sent as a structured call, e.g. gemini's
+# "call:default_api:look{}" or a "<tool_call>" tag.
+_TEXT_TOOL_CALL = re.compile(r"<\|?tool_call|default_api[:.]|\bcall:\w")
+
+
+class BrokenReply(Exception):
+    """A model reply that carries nothing usable: no output, empty, or a tool call written out
+    as text. The episode ends as an infrastructure failure and the runner reruns it."""
+
+
+# Broken replies the model itself can produce. At temperature 0 they can repeat on every rerun;
+# if they do, the runner counts the episode as a model failure (loop_error). A reply with zero
+# output tokens is the provider's fault and stays an infrastructure failure.
+MODEL_BROKEN = ("empty_reply", "tool_call_as_text")
+
+
+def model_broken(error: "str | None") -> bool:
+    """Whether an episode's error says it ended on a broken reply the model itself produced."""
+    return (error or "").split(":", 1)[0] in MODEL_BROKEN
+
+
+def broken_reply(reply: LLMResult, *, text_tool_calls: bool = True) -> "str | None":
+    """Why a reply with no tool call is unusable, or None if it is a real reply.
+
+    no_output          the provider reported usage but zero output tokens
+    empty_reply        no text
+    tool_call_as_text  (ReAct only) the text is a tool call: call markup, a bare JSON object
+                       such as "{}", or the tail of one ("...clearwater}")
+    """
+    if reply.tool_calls:
+        return None
+    text = reply.text.strip()
+    if reply.input_tokens > 0 and reply.output_tokens == 0:
+        return "no_output"
+    if not text:
+        return "empty_reply"
+    if text_tool_calls and (
+        _TEXT_TOOL_CALL.search(text)
+        or (text.startswith("{") and text.endswith("}"))
+        or text.count("}") > text.count("{")
+    ):
+        return "tool_call_as_text"
+    return None
 
 
 def run_react(
@@ -43,11 +88,16 @@ def run_react(
             outcome.error = f"{type(exc).__name__}: {exc}"
             break
 
+        reply.tool_calls_before = len(outcome.tool_calls)
         outcome.llm_calls.append(reply)
         budget.charge_llm(reply)
 
         if not reply.tool_calls:
-            outcome.stop_reason = "agent_stopped"
+            broken = broken_reply(reply)
+            if broken:
+                outcome.stop_reason, outcome.error = "infrastructure_error", f"{broken}: {reply.text[:200]!r}"
+            else:
+                outcome.stop_reason = "agent_stopped"
             break
 
         for position, call in enumerate(reply.tool_calls):

@@ -24,6 +24,7 @@ from typing import Any, Callable
 from app.budget import Budget
 from app.checker import Trigger, contradiction, failure
 from app.executor import INITIAL_OBSERVATION, REVISION_OBSERVATION, Executor
+from app.loops.react import BrokenReply
 from app.plan import PlanError, PlanStep
 from app.planner import Planner, ResponseFormat
 from app.types import WRITE_TOOLS, EpisodeOutcome, PlanKind, PlanVersion, RevisionEvent, RevisionScope
@@ -83,6 +84,8 @@ def run_plan_loop(
     except PlanError as exc:
         outcome.stop_reason = budget.exceeded() or "loop_error"
         outcome.error = str(exc)
+    except BrokenReply as exc:
+        outcome.stop_reason, outcome.error = "infrastructure_error", str(exc)
     except Exception as exc:
         outcome.stop_reason = "infrastructure_error"
         outcome.error = f"{type(exc).__name__}: {exc}"
@@ -153,9 +156,10 @@ class _Episode:
         if self._stopped():
             return
         calls_before = len(self.outcome.llm_calls)
+        position = len(self.executor.results)
         plan = self.planner.initial(self.executor.results)
         self.steps = list(plan.steps)
-        self._record("initial", 0, plan.reasoning, plan.warnings, calls_before)
+        self._record("initial", 0, plan.reasoning, plan.warnings, calls_before, position)
 
         cursor = 0
         while cursor < len(self.steps):
@@ -177,6 +181,7 @@ class _Episode:
         self.executor.observe(REVISION_OBSERVATION)
         remaining = self.steps[cursor:]
         calls_before = len(self.outcome.llm_calls)
+        position = len(self.executor.results)
         cap, cut = None, 0
         if self.scope == "remaining":
             plan = self.planner.rewrite(
@@ -196,13 +201,18 @@ class _Episode:
             cut = len(plan.steps) - len(patch)
             self.steps = self.steps[:cursor] + patch + self.steps[cursor + 1 :]
         kind = "rewrite" if self.scope == "remaining" else "repair"
-        version = self._record(kind, cursor, plan.reasoning, plan.warnings, calls_before)
+        version = self._record(kind, cursor, plan.reasoning, plan.warnings, calls_before, position)
         self.outcome.revisions.append(RevisionEvent(trigger, self.scope, version, cap, cut))
 
     def _record(
-        self, kind: PlanKind, start: int, reasoning: str, warnings: list[str], calls_before: int
+        self, kind: PlanKind, start: int, reasoning: str, warnings: list[str], calls_before: int,
+        position: int,
     ) -> int:
+        """`position` is the number of tool calls made before this version's model calls; no
+        tool runs between a call and its retry, so they all share it."""
         version = len(self.outcome.plans)
+        for call in self.outcome.llm_calls[calls_before:]:
+            call.tool_calls_before = position
         self.outcome.plans.append(
             PlanVersion(
                 version=version,

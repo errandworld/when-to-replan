@@ -54,6 +54,7 @@ def test_failure_categories_in_the_fixed_order():
     stale = [call(0, fired=[0]), call(1, ok=False, error="road_closed", resources=["road:a|b"])]
     d = [{"fired": True, "target": "road:a|b"}]
     assert categorize(trace(stale, stop="action_cap", disruptions=d)) == "stale_plan_execution"  # outranks budget
+    assert categorize(trace(stale, stop="step_cap", disruptions=d)) == "budget_exhaustion"  # the step limit goes first
 
 # diagnostics 
 
