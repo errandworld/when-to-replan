@@ -117,6 +117,19 @@ Strategy (`--strategy react adaptive local_repair`), model, scenario set, and nu
 command-line options. An interrupted run resumes where it stopped, because finished
 (scenario, strategy, model, run) combinations are skipped.
 
+### Test set: run order
+
+Run the three kinds of run in this order. Finished (scenario, strategy, model, run) combinations
+are skipped whatever their caps, so the run numbers are what keep them apart:
+
+```bash
+python -m runner.run --set test --model <model>                                   # main: run 1, capped
+python -m runner.run --set test --model <model> --per-cell 5 --runs 3             # repeat: runs 2-3, capped
+python -m runner.run --set test --model <model> --per-cell 5 --runs 4 --uncapped  # uncapped: run 4
+```
+
+Running the uncapped command first would take run 1, and the main run would then be skipped.
+
 ### Splitting a run across machines
 
 Use `--shard 1/4` through `--shard 4/4` with a `--worker NAME`. Each worker writes its own results
