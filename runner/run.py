@@ -106,11 +106,14 @@ def token_cap(caps: dict[str, Any], scenario_id: str) -> "int | None":
     return caps.get(f"L{length}_D{disruptions}", caps.get(f"L{length}"))
  
 #### AI assistance with planning and understanding
-def git_state() -> "tuple[str, bool | None]":
-    """(commit, has uncommitted changes). ("unknown", None) outside a git checkout."""
+def git_state(root: Path = ROOT) -> "tuple[str, bool | None]":
+    """(commit, has uncommitted changes). ("unknown", None) outside a git checkout. Changes under
+    results/ do not count: the runs themselves write there, so a test set run in steps (or resumed)
+    would otherwise refuse to continue after its first step."""
     try:
-        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
-        dirty = bool(subprocess.run(["git", "status", "--porcelain"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip())
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True, timeout=10).stdout.strip()
+        dirty = bool(subprocess.run(["git", "status", "--porcelain", "--", ".", ":(exclude)results"],
+                                    cwd=root, capture_output=True, text=True, timeout=10).stdout.strip())
     except Exception:
         return "unknown", None
     return (commit, dirty) if commit else ("unknown", None)

@@ -119,6 +119,12 @@ command-line options. An interrupted run resumes where it stopped, because finis
 
 ### Test set: run order
 
+Everyone runs from the frozen tag, so all test results come from the same code:
+
+```bash
+git fetch --tags && git checkout test-freeze
+```
+
 Run the three kinds of run in this order. Finished (scenario, strategy, model, run) combinations
 are skipped whatever their caps, so the run numbers are what keep them apart:
 
@@ -129,6 +135,11 @@ python -m runner.run --set test --model <model> --per-cell 5 --runs 4 --uncapped
 ```
 
 Running the uncapped command first would take run 1, and the main run would then be skipped.
+
+New results under `results/` do not count as uncommitted changes, so the later steps and any
+resume still run. Do not commit anything until all three steps are done: a commit moves HEAD off
+the tag, and the runner then refuses to continue because the results so far came from another
+commit. When they are done, commit the results on a new branch and open a PR.
 
 ### Splitting a run across machines
 
