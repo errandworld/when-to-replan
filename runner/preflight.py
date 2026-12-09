@@ -10,10 +10,8 @@ so what is tested is the plumbing (server, client, shadow episode, caps, traces)
 from __future__ import annotations
  
 import argparse
-import contextlib
 import importlib.metadata
 import importlib.util
-import io
 import json
 import os
 import socket
@@ -185,15 +183,13 @@ def check_loops() -> "Result":
     return "PASS", "scripted model solved a scenario with each loop against the real server: " + ", ".join(notes)
  
  
-def check_runner(models: list[str]) -> "Result":
-    from runner import run as runner
- 
-    buffer = io.StringIO()
-    with contextlib.redirect_stdout(buffer):
-        runner.main(["--set", "pilot", "--model", models[0], "--per-cell", "1", "--dry-run"])
-    n = buffer.getvalue().count("would run")
-    return ("PASS", f"runner dry run lists {n} episodes") if n == 27 else ("FAIL", f"dry run listed {n} episodes, expected 27")
- 
+def check_runner() -> "Result":
+    """The pilot selection is 9 scenarios x 3 strategies = 27 episodes. Count scenarios, not "would run"
+    lines: a dry run skips finished episodes, so it would report 0 once a pilot is done."""
+    from runner.run import scenario_files
+
+    n = len(scenario_files("pilot", per_cell=1))
+    return ("PASS", f"pilot selection is {n} scenarios x 3 strategies = {3 * n} episodes") if n == 9 else ("FAIL", f"pilot selection has {n} scenarios, expected 9")
  
 def check_live(models: list[str]) -> "Result":
     """Three tiny calls per model: it answers, it makes a tool call, it follows the plan schema."""
@@ -239,8 +235,7 @@ def main(argv: "list[str] | None" = None) -> int:
         ("python", check_python), ("errandworld package", check_errandworld), ("mcp", check_mcp), ("litellm", check_litellm), ("scenario data", check_data),
         ("configs", lambda: check_configs(models)), ("credentials", lambda: check_keys(models)),
         ("mcp round trip", check_roundtrip), ("server failure modes", check_failure_modes),
-        ("three loops, real server", check_loops), ("runner", lambda: check_runner(models)),
-    ]
+        ("three loops, real server", check_loops), ("runner", check_runner),    ]
     if args.live:
         checks.append(("live model calls", lambda: check_live(models)))
     failed = False
