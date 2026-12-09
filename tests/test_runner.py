@@ -166,3 +166,21 @@ def test_zero_output_tokens_stay_an_infrastructure_failure(sandbox):
     [r] = lines(sandbox)
     assert r["reruns"] == runner.MAX_RERUNS and r["infrastructure_failure"] is True
     assert r["error"].startswith("no_output")
+
+
+def test_results_do_not_make_the_tree_dirty(tmp_path):
+    import subprocess
+    git = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=tmp_path,
+                                    check=True, capture_output=True)
+    git("init", "-q")
+    (tmp_path / "code.py").write_text("x = 1\n")
+    (tmp_path / "results").mkdir()
+    (tmp_path / "results" / "old.jsonl").write_text("{}\n")
+    git("add", ".")
+    git("commit", "-qm", "init")
+    (tmp_path / "results" / "old.jsonl").write_text("{}\n{}\n")          # a tracked results file grows
+    (tmp_path / "results" / "m").mkdir()
+    (tmp_path / "results" / "m" / "test__react.jsonl").write_text("{}\n")  # and a new one appears
+    assert runner.git_state(tmp_path)[1] is False
+    (tmp_path / "code.py").write_text("x = 2\n")
+    assert runner.git_state(tmp_path)[1] is True

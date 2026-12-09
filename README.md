@@ -105,7 +105,7 @@ python scripts/play.py dev_L20_D1_003      # interactive; type 'help' for comman
 python -m runner.preflight --model gemini-flash-lite --live   # three tiny real calls to check the model works
 python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped --dry-run   # preview
 python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped            # run
-python -m runner.derive_caps                                   # 1.5x median ReAct tokens -> configs/caps.json
+python -m runner.derive_caps --models gemini-flash-lite qwen-27b   # 1.5x median ReAct tokens -> configs/caps.json
 python -m metrics.summarize results/gemini-flash-lite          # success, replanning advantage with CI, cost
 python -m metrics.repair_stats results/gemini-flash-lite       # how often local repair's hidden cap bit
 python -m metrics.diagnostics results/gemini-flash-lite        # behaviour, budget and failure categories
@@ -119,6 +119,12 @@ command-line options. An interrupted run resumes where it stopped, because finis
 
 ### Test set: run order
 
+Everyone runs from the frozen tag, so all test results come from the same code:
+
+```bash
+git fetch --tags && git checkout test-freeze
+```
+
 Run the three kinds of run in this order. Finished (scenario, strategy, model, run) combinations
 are skipped whatever their caps, so the run numbers are what keep them apart:
 
@@ -129,6 +135,11 @@ python -m runner.run --set test --model <model> --per-cell 5 --runs 4 --uncapped
 ```
 
 Running the uncapped command first would take run 1, and the main run would then be skipped.
+
+New results under `results/` do not count as uncommitted changes, so the later steps and any
+resume still run. Do not commit anything until all three steps are done: a commit moves HEAD off
+the tag, and the runner then refuses to continue because the results so far came from another
+commit. When they are done, commit the results on a new branch and open a PR.
 
 ### Splitting a run across machines
 
