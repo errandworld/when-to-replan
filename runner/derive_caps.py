@@ -45,8 +45,13 @@ def main(argv: "list[str] | None" = None) -> int:
     if not usage:
         raise SystemExit(f"no ReAct records under results/*/{args.set_name}__react*.jsonl")
     caps = {key: math.ceil(1.5 * statistics.median(v)) for key, v in sorted(usage.items())}
-    note = (f"1.5 x median ReAct {args.set_name} tokens, {'per cell' if args.by_cell else 'per length'}; n per key: "
-            + ", ".join(f"{k}={len(v)}" for k, v in sorted(usage.items())))
+    command = "python -m runner.derive_caps" + (" --by-cell" if args.by_cell else "") + (
+        f" --models {' '.join(args.models)}" if args.models else "") + (
+        f" --set {args.set_name}" if args.set_name != "pilot" else "")
+    note = (f"1.5 x median ReAct {args.set_name} tokens, {'per cell' if args.by_cell else 'per length'}, from "
+            f"{', '.join(args.models) if args.models else 'every model in results/'}; n per key: "
+            + ", ".join(f"{k}={len(v)}" for k, v in sorted(usage.items()))
+            + f". Made with `{command}`. Keys are by length (L10) or by cell (L10_D3); a cell key wins.")
     (ROOT / "configs" / "caps.json").write_text(json.dumps({"_note": note, **caps}, indent=2) + "\n")
     print(note)
     print(json.dumps(caps, indent=2))

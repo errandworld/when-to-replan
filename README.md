@@ -105,7 +105,7 @@ python scripts/play.py dev_L20_D1_003      # interactive; type 'help' for comman
 python -m runner.preflight --model gemini-flash-lite --live   # three tiny real calls to check the model works
 python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped --dry-run   # preview
 python -m runner.run --set pilot --model gemini-flash-lite --per-cell 2 --uncapped            # run
-python -m runner.derive_caps                                   # 1.5x median ReAct tokens -> configs/caps.json
+python -m runner.derive_caps --models gemini-flash-lite qwen-27b   # 1.5x median ReAct tokens -> configs/caps.json
 python -m metrics.summarize results/gemini-flash-lite          # success, replanning advantage with CI, cost
 python -m metrics.repair_stats results/gemini-flash-lite       # how often local repair's hidden cap bit
 python -m metrics.diagnostics results/gemini-flash-lite        # behaviour, budget and failure categories
