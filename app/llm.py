@@ -22,7 +22,12 @@ class LiteLLM:
 
     `max_tokens` limits the output of each reply (LiteLLM's parameter; Ollama's `num_predict`).
     It stops a reply that repeats itself until the context or the request timeout runs out; the
-    cut reply then fails to parse like any other bad reply. Left as None, nothing is sent."""
+    cut reply then fails to parse like any other bad reply. Left as None, nothing is sent.
+    
+    `extra_body` is passed through to the provider as-is, for a setting LiteLLM has no named
+    parameter for on that provider (nvidia_nim has no `reasoning_effort`; nemotron's thinking is
+    turned off with `{"chat_template_kwargs": {"enable_thinking": false}}`). Left as None, nothing is sent.
+    """
 
     def __init__(
         self,
@@ -31,11 +36,13 @@ class LiteLLM:
         requests_per_minute: "float | None" = None,
         reasoning_effort: "str | None" = None,
         max_tokens: "int | None" = None,
+        extra_body: "dict[str, Any] | None" = None,
     ):
         self.model = model
         self.temperature = temperature
         self.reasoning_effort = reasoning_effort
         self.max_tokens = max_tokens
+        self.extra_body = extra_body
         if requests_per_minute is None and os.environ.get("LLM_RPM"):
             requests_per_minute = float(os.environ["LLM_RPM"])
         self.min_interval_s = 60.0 / requests_per_minute if requests_per_minute else 0.0
@@ -62,6 +69,10 @@ class LiteLLM:
             kwargs["reasoning_effort"] = self.reasoning_effort
         if self.max_tokens is not None:
             kwargs["max_tokens"] = self.max_tokens
+        if self.max_tokens is not None:
+            kwargs["max_tokens"] = self.max_tokens
+        if self.extra_body:
+            kwargs["extra_body"] = self.extra_body
 
         for attempt in range(RATE_LIMIT_RETRIES + 1):
             self._wait_for_slot()
