@@ -136,9 +136,8 @@ def make_litellm(model_cfg: dict[str, Any]) -> Any:
     from app.llm import LiteLLM
  
     return LiteLLM(model_cfg["litellm"], temperature=0.0, reasoning_effort=model_cfg.get("reasoning_effort"),
-                   max_tokens=model_cfg.get("max_tokens"))
- 
- 
+                   max_tokens=model_cfg.get("max_tokens"), extra_body=model_cfg.get("extra_body"))
+        
 def main(argv: "list[str] | None" = None, make_llm: Callable[[dict[str, Any]], Any] = make_litellm) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--set", dest="set_name", required=True, choices=["dev", "pilot", "test"])

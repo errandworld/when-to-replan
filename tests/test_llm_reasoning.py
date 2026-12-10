@@ -82,3 +82,16 @@ def test_both_qwen_keys_pin_the_same_full_ollama_digest():
     assert f"ollama/{tag}" == models["qwen-27b"]["litellm"]
     assert len(digest) == 64 and all(c in "0123456789abcdef" for c in digest)
     assert models["qwen-27b-think"]["pinned_version"] == pinned
+
+def test_extra_body_is_sent_when_set_and_not_otherwise(sent):
+    body = {"chat_template_kwargs": {"enable_thinking": False}}
+    call(LiteLLM("nvidia_nim/nvidia/x", extra_body=body))
+    call(LiteLLM("nvidia_nim/nvidia/x"))
+    assert sent[0]["extra_body"] == body
+    assert "extra_body" not in sent[1]
+
+
+def test_runner_reads_extra_body_from_the_model_config():
+    body = {"chat_template_kwargs": {"enable_thinking": False}}
+    assert make_litellm({"litellm": "nvidia_nim/x", "extra_body": body}).extra_body == body
+    assert make_litellm({"litellm": "nvidia_nim/x"}).extra_body is None
