@@ -1,0 +1,2832 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D3_028",
+  "strategy": "local_repair",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L10_D3_028.json",
+  "scenario_fingerprint": "8926df00bc9bef4804977be961d6c8f9da51f70b99055ad9a87420410321a1ad",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 96160,
+   "action_cap": 49,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at lakeside. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Deliver a bulb to queensway.\n- job_2: Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1896,
+   "cached_input_tokens": 0,
+   "output_tokens": 1625,
+   "latency_s": 30.985033249948174,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2708,
+   "cached_input_tokens": 0,
+   "output_tokens": 271,
+   "latency_s": 7.220216333982535,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 14
+  },
+  {
+   "call_index": 2,
+   "input_tokens": 3269,
+   "cached_input_tokens": 0,
+   "output_tokens": 251,
+   "latency_s": 8.346092915977351,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 18
+  },
+  {
+   "call_index": 3,
+   "input_tokens": 3348,
+   "cached_input_tokens": 0,
+   "output_tokens": 1397,
+   "latency_s": 24.305824000039138,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 21
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "ironbridge",
+      "name": "Ironbridge"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "millbrook",
+      "name": "Millbrook"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "queensway",
+      "name": "Queensway"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "yarrow",
+      "name": "Yarrow"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "ironbridge",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "ironbridge",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "queensway",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "queensway",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "thornbury",
+      "b": "zephyr",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "yarrow",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "millbrook",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "thornbury",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "oakridge",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "upton"
+     },
+     {
+      "id": "bulb_1",
+      "type": "bulb",
+      "location": "glenhaven"
+     },
+     {
+      "id": "ink_1",
+      "type": "ink",
+      "location": "ashford"
+     },
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell",
+      "location": "upton"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "upton"
+     }
+    ]
+   },
+   "text": "Locations: ashford, clearwater, dunmore, eastbrook, glenhaven, ironbridge, lakeside, millbrook, oakridge, pinecrest, queensway, thornbury, upton, yarrow, zephyr.\nRoads:\n- ashford <-> ironbridge (open)\n- ashford <-> oakridge (open)\n- ashford <-> upton (open)\n- clearwater <-> glenhaven (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- dunmore <-> millbrook (open)\n- dunmore <-> pinecrest (open)\n- dunmore <-> zephyr (open)\n- eastbrook <-> glenhaven (open)\n- eastbrook <-> oakridge (open)\n- glenhaven <-> millbrook (open)\n- ironbridge <-> yarrow (open)\n- lakeside <-> millbrook (open)\n- lakeside <-> queensway (open)\n- pinecrest <-> yarrow (open)\n- queensway <-> upton (open)\n- thornbury <-> zephyr (open)\nStations:\n- oven_1 (oven) at yarrow, online\n- oven_2 (oven) at millbrook, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at thornbury, online\n- repair_bench_1 (repair_bench) at upton, online\n- repair_bench_2 (repair_bench) at oakridge, online\nItems:\n- battery_1 (battery) at upton\n- bulb_1 (bulb) at glenhaven\n- ink_1 (ink) at ashford\n- radio_shell_1 (radio_shell) at upton\n- sugar_1 (sugar) at upton",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.006124582956545055,
+   "tool_seconds": 2.3292028345167637e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a bulb to queensway.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a bulb to queensway.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.0074237079825252295,
+   "tool_seconds": 9.791925549507141e-06,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 2,
+   "tool": "move",
+   "args": {
+    "location": "millbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "road:lakeside|millbrook",
+    "location:millbrook"
+   ],
+   "data": {
+    "location": "millbrook",
+    "previous": "lakeside",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to millbrook. Roads from here: dunmore (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 30.99580666690599,
+   "tool_seconds": 4.825007636100054e-05,
+   "injector_seconds": 2.0791776478290558e-07
+  },
+  {
+   "index": 3,
+   "tool": "move",
+   "args": {
+    "location": "glenhaven"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:glenhaven|millbrook",
+    "location:glenhaven"
+   ],
+   "data": {
+    "location": "glenhaven",
+    "previous": "millbrook",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "millbrook",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to glenhaven. Roads from here: clearwater (open), eastbrook (open), millbrook (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 30.999062624992803,
+   "tool_seconds": 3.616698086261749e-05,
+   "injector_seconds": 2.4994369596242905e-07
+  },
+  {
+   "index": 4,
+   "tool": "pick",
+   "args": {
+    "item": "bulb_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "item:bulb_1"
+   ],
+   "data": {
+    "item": "bulb_1",
+    "type": "bulb",
+    "location": "glenhaven",
+    "inventory": [
+     "bulb_1"
+    ]
+   },
+   "text": "You picked up bulb_1 (bulb). Inventory (1/3): bulb_1 (bulb).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "bulb",
+     "item_id": "bulb_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 31.001662999973632,
+   "tool_seconds": 3.941694740206003e-05,
+   "injector_seconds": 3.1669624149799347e-06
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "clearwater"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "road:clearwater|glenhaven",
+    "location:clearwater"
+   ],
+   "data": {
+    "location": "clearwater",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to clearwater. Roads from here: glenhaven (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 31.003373667015694,
+   "tool_seconds": 1.0832911357283592e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 6,
+   "tool": "move",
+   "args": {
+    "location": "upton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "road:clearwater|upton",
+    "location:upton"
+   ],
+   "data": {
+    "location": "upton",
+    "previous": "clearwater",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to upton. Roads from here: ashford (open), clearwater (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 31.004846874973737,
+   "tool_seconds": 2.050003968179226e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 7,
+   "tool": "move",
+   "args": {
+    "location": "queensway"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "road:queensway|upton",
+    "location:queensway"
+   ],
+   "data": {
+    "location": "queensway",
+    "previous": "upton",
+    "adjacent": [
+     {
+      "location": "lakeside",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to queensway. Roads from here: lakeside (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 31.00632579193916,
+   "tool_seconds": 1.570803578943014e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 8,
+   "tool": "drop",
+   "args": {
+    "item": "bulb_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "item:bulb_1"
+   ],
+   "data": {
+    "item": "bulb_1",
+    "type": "bulb",
+    "location": "queensway",
+    "inventory": []
+   },
+   "text": "You dropped bulb_1 (bulb) at queensway. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "bulb",
+     "item_id": "bulb_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [
+    0
+   ],
+   "t_start": 31.007775499951094,
+   "tool_seconds": 2.2875028662383556e-05,
+   "injector_seconds": 0.001304415985941887
+  },
+  {
+   "index": 9,
+   "tool": "move",
+   "args": {
+    "location": "upton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "road:queensway|upton",
+    "location:upton"
+   ],
+   "data": {
+    "location": "upton",
+    "previous": "queensway",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to upton. Roads from here: ashford (open), clearwater (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 31.011460833018646,
+   "tool_seconds": 1.8666964024305344e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 10,
+   "tool": "pick",
+   "args": {
+    "item": "radio_shell_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "item:radio_shell_1"
+   ],
+   "data": {
+    "item": "radio_shell_1",
+    "type": "radio_shell",
+    "location": "upton",
+    "inventory": [
+     "radio_shell_1"
+    ]
+   },
+   "text": "You picked up radio_shell_1 (radio_shell). Inventory (1/3): radio_shell_1 (radio_shell).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "radio_shell",
+     "item_id": "radio_shell_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [
+    1
+   ],
+   "t_start": 31.012902416987345,
+   "tool_seconds": 2.166593912988901e-05,
+   "injector_seconds": 0.00474666606169194
+  },
+  {
+   "index": 11,
+   "tool": "pick",
+   "args": {
+    "item": "battery_1"
+   },
+   "ok": false,
+   "error": "item_not_here",
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "item:battery_1"
+   ],
+   "data": {
+    "item": "battery_1",
+    "location": "upton"
+   },
+   "text": "ERROR item_not_here: battery_1 is not at upton.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 31.02393183298409,
+   "tool_seconds": 1.3874960131943226e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 12,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "inventory": [
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a bulb to queensway.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at upton.\nInventory (1/3): radio_shell_1 (radio_shell).\nJobs:\n- job_1 [done]: Deliver a bulb to queensway.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 31.02523816691246,
+   "tool_seconds": 1.3375072740018368e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 13,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "name": "Upton",
+    "items": [
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "stations": [
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "ashford",
+      "open": true
+     },
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at upton.\nItems here: sugar_1 (sugar).\nStations here: repair_bench_1 (repair_bench, online).\nRoads from here: ashford (open), clearwater (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 31.026639999938197,
+   "tool_seconds": 1.866708043962717e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 14,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "ironbridge",
+      "name": "Ironbridge"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "millbrook",
+      "name": "Millbrook"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "queensway",
+      "name": "Queensway"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "yarrow",
+      "name": "Yarrow"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "ironbridge",
+      "open": false
+     },
+     {
+      "a": "ashford",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "ironbridge",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "queensway",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "queensway",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "thornbury",
+      "b": "zephyr",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "yarrow",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "millbrook",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "thornbury",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "oakridge",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "upton"
+     },
+     {
+      "id": "bulb_1",
+      "type": "bulb",
+      "location": "queensway"
+     },
+     {
+      "id": "ink_1",
+      "type": "ink",
+      "location": "ashford"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "upton"
+     }
+    ]
+   },
+   "text": "Locations: ashford, clearwater, dunmore, eastbrook, glenhaven, ironbridge, lakeside, millbrook, oakridge, pinecrest, queensway, thornbury, upton, yarrow, zephyr.\nRoads:\n- ashford <-> ironbridge (closed)\n- ashford <-> oakridge (open)\n- ashford <-> upton (open)\n- clearwater <-> glenhaven (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- dunmore <-> millbrook (open)\n- dunmore <-> pinecrest (open)\n- dunmore <-> zephyr (open)\n- eastbrook <-> glenhaven (open)\n- eastbrook <-> oakridge (open)\n- glenhaven <-> millbrook (open)\n- ironbridge <-> yarrow (open)\n- lakeside <-> millbrook (open)\n- lakeside <-> queensway (open)\n- pinecrest <-> yarrow (open)\n- queensway <-> upton (open)\n- thornbury <-> zephyr (open)\nStations:\n- oven_1 (oven) at yarrow, online\n- oven_2 (oven) at millbrook, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at thornbury, online\n- repair_bench_1 (repair_bench) at upton, online\n- repair_bench_2 (repair_bench) at oakridge, online\nItems:\n- battery_1 (battery) at upton\n- bulb_1 (bulb) at queensway\n- ink_1 (ink) at ashford\n- sugar_1 (sugar) at upton",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 38.25037958298344,
+   "tool_seconds": 8.566700853407383e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 15,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "name": "Upton",
+    "items": [
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "stations": [
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "ashford",
+      "open": true
+     },
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at upton.\nItems here: sugar_1 (sugar).\nStations here: repair_bench_1 (repair_bench, online).\nRoads from here: ashford (open), clearwater (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 38.254232416977175,
+   "tool_seconds": 1.850002445280552e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 16,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "inventory": [
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a bulb to queensway.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at upton.\nInventory (1/3): radio_shell_1 (radio_shell).\nJobs:\n- job_1 [done]: Deliver a bulb to queensway.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 38.2561672499869,
+   "tool_seconds": 2.1707965061068535e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 17,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "name": "Upton",
+    "items": [
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "stations": [
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "ashford",
+      "open": true
+     },
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at upton.\nItems here: sugar_1 (sugar).\nStations here: repair_bench_1 (repair_bench, online).\nRoads from here: ashford (open), clearwater (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 38.258257291978225,
+   "tool_seconds": 2.504093572497368e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 18,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "name": "Upton",
+    "items": [
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "stations": [
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "ashford",
+      "open": true
+     },
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at upton.\nItems here: sugar_1 (sugar).\nStations here: repair_bench_1 (repair_bench, online).\nRoads from here: ashford (open), clearwater (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 46.60749354201835,
+   "tool_seconds": 4.754099063575268e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 19,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "inventory": [
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a bulb to queensway.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at upton.\nInventory (1/3): radio_shell_1 (radio_shell).\nJobs:\n- job_1 [done]: Deliver a bulb to queensway.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to upton.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 46.61114416690543,
+   "tool_seconds": 2.537504769861698e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 20,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "name": "Upton",
+    "items": [
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "stations": [
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "ashford",
+      "open": true
+     },
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at upton.\nItems here: sugar_1 (sugar).\nStations here: repair_bench_1 (repair_bench, online).\nRoads from here: ashford (open), clearwater (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 46.6130033750087,
+   "tool_seconds": 1.237494871020317e-05,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 21,
+   "tool": "move",
+   "args": {
+    "location": "clearwater"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "road:clearwater|upton",
+    "location:clearwater"
+   ],
+   "data": {
+    "location": "clearwater",
+    "previous": "upton",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to clearwater. Roads from here: glenhaven (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 70.92275979195256,
+   "tool_seconds": 5.970802158117294e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 22,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "clearwater",
+    "name": "Clearwater",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "thornbury",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at clearwater.\nItems here: none.\nStations here: none.\nRoads from here: glenhaven (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 70.92671670799609,
+   "tool_seconds": 3.0166935175657272e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 23,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "road:clearwater|thornbury",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "clearwater",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: clearwater (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 70.9293718750123,
+   "tool_seconds": 2.945796586573124e-05,
+   "injector_seconds": 2.0791776478290558e-07
+  },
+  {
+   "index": 24,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "thornbury",
+    "name": "Thornbury",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at thornbury.\nItems here: none.\nStations here: print_shop_2 (print_shop, online).\nRoads from here: clearwater (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 70.93197016697377,
+   "tool_seconds": 2.2707972675561905e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 25,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "road:thornbury|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to zephyr. Roads from here: dunmore (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 70.93378379195929,
+   "tool_seconds": 1.8125050701200962e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 26,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "zephyr",
+    "name": "Zephyr",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "dunmore",
+      "open": true
+     },
+     {
+      "to": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at zephyr.\nItems here: none.\nStations here: none.\nRoads from here: dunmore (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 70.93540754192509,
+   "tool_seconds": 1.6208039596676826e-05,
+   "injector_seconds": 8.405186235904694e-08
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "stale_map",
+   "scheduled_trigger": 2,
+   "fired": true,
+   "step": 8,
+   "fired_at_subgoal": 2,
+   "target": "item:battery_1",
+   "detail": {
+    "item": "battery_1",
+    "item_type": "battery",
+    "from": "upton",
+    "to": "pinecrest",
+    "map_updated": false
+   },
+   "cost_before": 5,
+   "cost_after": 12,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_2"
+   ],
+   "candidates_total": 28,
+   "candidates_evaluated": 1,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0013
+  },
+  {
+   "index": 1,
+   "type": "road_closure",
+   "scheduled_trigger": 3,
+   "fired": true,
+   "step": 10,
+   "fired_at_subgoal": 3,
+   "target": "road:ashford|ironbridge",
+   "detail": {
+    "road": [
+     "ashford",
+     "ironbridge"
+    ]
+   },
+   "cost_before": 11,
+   "cost_after": 13,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_2"
+   ],
+   "candidates_total": 18,
+   "candidates_evaluated": 10,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0047
+  },
+  {
+   "index": 2,
+   "type": "station_offline",
+   "scheduled_trigger": 4,
+   "fired": false,
+   "step": 27,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "millbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "millbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "millbrook",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_1",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to deliver bulb_1 to queensway and make a radio (radio_shell_1 + battery_1) at a repair bench, then deliver it to upton. The bulb is at glenhaven. I am at lakeside. I can go lakeside -> queensway (open) to drop the bulb? No, the bulb is at glenhaven. I need to pick up the bulb first. Wait, I am at lakeside. The bulb is at glenhaven. I need to go to glenhaven to pick up bulb_1. Then deliver it to queensway. Then go to upton to pick up radio_shell_1 and battery_1, go to a repair bench (upton or oakridge), make the radio, and deliver it to upton. Since the radio is delivered to upton, and the inputs are at upton, I can just use the repair bench at upton. So: 1. Go to glenhaven (lakeside -> millbrook -> glenhaven). 2. Pick up bulb_1. 3. Go to queensway (glenhaven -> clearwater -> upton -> queensway? or glenhaven -> eastbrook -> oakridge -> ashford -> upton -> queensway? Let's check roads. glenhaven <-> clearwater, glenhaven <-> eastbrook. queensway <-> upton, queensway <-> lakeside. So glenhaven -> clearwater -> upton -> queensway is 3 moves. Or glenhaven -> eastbrook -> oakridge -> ashford -> upton -> queensway is 5 moves. Let's use clearwater. 4. Drop bulb_1 at queensway. 5. Go to upton (queensway -> upton). 6. Pick up radio_shell_1. 7. Pick up battery_1. 8. Use repair_bench_1 at upton with radio_shell_1 and battery_1. 9. Drop radio at upton. Wait, if I use the bench at upton, the radio is created in my inventory. Then I drop it at upton. That works. Let's trace the path: lakeside -> millbrook -> glenhaven (2 moves). Pick bulb. glenhaven -> clearwater -> upton -> queensway (3 moves). Drop bulb. queensway -> upton (1 move). Pick radio_shell, pick battery. Use bench. Drop radio. Total moves: 2 + 3 + 1 = 6 moves. Actions: 2 moves + 1 pick + 3 moves + 1 drop + 1 move + 2 picks + 1 use + 1 drop = 12 actions. This is efficient. Let's verify roads: lakeside <-> millbrook (open), millbrook <-> glenhaven (open). glenhaven <-> clearwater (open), clearwater <-> upton (open), upton <-> queensway (open). queensway <-> upton (open). All good. At upton, I have radio_shell_1 and battery_1. I use repair_bench_1. The output is 'radio'. I drop 'radio' at upton. The job says \"Make a radio... then deliver it to upton\". So the item id will be 'radio' or similar? The prompt says \"the station consumes the inputs and gives you the output\". The output id is likely 'radio' or 'radio_1'? The prompt says \"Everything has an id, such as ashford, bulb_1 or oven_2.\" It doesn't specify the output id format. Usually it's just the name, or name_1. Let's assume the tool result will tell me the id. But I need to write the plan. I will use the name 'radio' in the drop step, but if it fails, I'll be called back. Actually, looking at the inputs: radio_shell_1, battery_1. The output is probably 'radio'. Let's assume 'radio'. Wait, if I pick up radio_shell_1 and battery_1, my inventory has 2 items. I use the bench, they are consumed, and 'radio' is added. Inventory has 1 item. I drop 'radio'. This should work. Let's write the steps.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "repair",
+    "start": 9,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "millbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "millbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "millbrook",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_1",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The battery is not at upton as expected. I need to find it. The map said it was at upton, but it's not there. I should look around to see if it moved, or check other locations. Since I'm at upton and the battery isn't here, I need to find where it is. Let me look at the map again to see if there's any update, or I might need to search other locations. However, I can only carry 3 items and I already have radio_shell_1. I need to find battery_1. Let me check if it might be at another location. The map listed it at upton, but it's not there. Maybe it moved. I should look around upton first to confirm, then perhaps check nearby locations. But looking is free. Let me look at upton again to be sure, then maybe check clearwater or queensway since those are nearby. Actually, the map might be out of date. Let me read the map again to see if the battery location has changed.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   },
+   {
+    "version": 2,
+    "kind": "repair",
+    "start": 11,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "millbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "millbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "millbrook",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The battery is not at upton as expected. I need to find it. The map says it's at upton, but looking shows it's not there. I'll check other locations. Since I'm at upton and need to get the battery, I'll look around to see if it moved or if I missed it. But looking already showed only sugar_1. Let me check the map again - it says battery_1 at upton. Maybe it's hidden or I need to look more carefully. Actually, the look command showed items here: sugar_1. So battery_1 is not at upton. I need to find where it is. Let me check other locations. Since I can't see all locations at once, I'll need to move around. But first, let me check if there's a way to find it. Actually, I should look at the map again to see if the battery location changed. The map still says upton. This is confusing. Let me try looking at upton again to be sure.",
+    "warnings": [],
+    "llm_calls": [
+     2
+    ]
+   },
+   {
+    "version": 3,
+    "kind": "repair",
+    "start": 12,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "millbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "millbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "millbrook",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The battery is not at upton despite the map saying it is. I need to find it. The map might be wrong or it moved. Let me check other locations. Since I'm at upton and the battery isn't here, I'll need to search. Let me check the map again - it says battery_1 at upton but look shows only sugar_1. Maybe it's at another location. Let me try to find it by checking nearby locations. I'll go to clearwater first since it's adjacent.",
+    "warnings": [],
+    "llm_calls": [
+     3
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 9,
+     "call_index": 11,
+     "detail": "item_not_here"
+    },
+    "scope": "step",
+    "plan_version": 1,
+    "write_cap": 8,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 11,
+     "call_index": 12,
+     "detail": "carrying(battery_1)"
+    },
+    "scope": "step",
+    "plan_version": 2,
+    "write_cap": null,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 12,
+     "call_index": 16,
+     "detail": "carrying(radio)"
+    },
+    "scope": "step",
+    "plan_version": 3,
+    "write_cap": 3,
+    "cut": 24
+   }
+  ]
+ },
+ "m5": {
+  "success": false,
+  "stop_reason": "agent_stopped",
+  "failure_category": "stale_plan_execution",
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "stale_map",
+    "fired": true,
+    "target": "item:battery_1",
+    "affected_jobs": [
+     "job_2"
+    ],
+    "recovered": false
+   },
+   {
+    "disruption": 1,
+    "type": "road_closure",
+    "fired": true,
+    "target": "road:ashford|ironbridge",
+    "affected_jobs": [
+     "job_2"
+    ],
+    "recovered": false
+   },
+   {
+    "disruption": 2,
+    "type": "station_offline",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"The battery is not at upton despite the map saying it is. I need to find it. The map might be wrong or it moved. Let me check other locations. Since I'm at upton and the battery isn't here, I'll need to search. Let me check the map again - it says battery_1 at upton but look shows only sugar_1. Maybe it's at another location. Let me try to find it by checking nearby locations. I'll go to clearwater first since it's adjacent.\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"clearwater\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"upton\"}, {\"type\": \"road_open\", \"from\": \"upton\", \"to\": \"clearwater\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"clearwater\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"thornbury\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"clearwater\"}, {\"type\": \"road_open\", \"from\": \"clearwater\", \"to\": \"thornbury\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"thornbury\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"zephyr\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"thornbury\"}, {\"type\": \"road_open\", \"from\": \"thornbury\", \"to\": \"zephyr\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"zephyr\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"dunmore\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"zephyr\"}, {\"type\": \"road_open\", \"from\": \"zephyr\", \"to\": \"dunmore\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"dunmore\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"pinecrest\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"dunmore\"}, {\"type\": \"road_open\", \"from\": \"dunmore\", \"to\": \"pinecrest\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"pinecrest\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"yarrow\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"pinecrest\"}, {\"type\": \"road_open\", \"from\": \"pinecrest\", \"to\": \"yarrow\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"yarrow\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"ironbridge\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"yarrow\"}, {\"type\": \"road_open\", \"from\": \"yarrow\", \"to\": \"ironbridge\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"ironbridge\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"ashford\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"ironbridge\"}, {\"type\": \"road_open\", \"from\": \"ironbridge\", \"to\": \"ashford\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"ashford\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"oakridge\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"ashford\"}, {\"type\": \"road_open\", \"from\": \"ashford\", \"to\": \"oakridge\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"oakridge\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"eastbrook\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"oakridge\"}, {\"type\": \"road_open\", \"from\": \"oakridge\", \"to\": \"eastbrook\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"glenhaven\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}, {\"type\": \"road_open\", \"from\": \"eastbrook\", \"to\": \"glenhaven\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"glenhaven\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"millbrook\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"glenhaven\"}, {\"type\": \"road_open\", \"from\": \"glenhaven\", \"to\": \"millbrook\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"millbrook\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"lakeside\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"millbrook\"}, {\"type\": \"road_open\", \"from\": \"millbrook\", \"to\": \"lakeside\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"lakeside\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"queensway\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"lakeside\"}, {\"type\": \"road_open\", \"from\": \"lakeside\", \"to\": \"queensway\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"queensway\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"upton\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"queensway\"}, {\"type\": \"road_open\", \"from\": \"queensway\", \"to\": \"upton\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"upton\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "zephyr",
+   "inventory": [
+    "radio_shell_1"
+   ],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "ironbridge",
+     "open": false
+    },
+    {
+     "a": "ashford",
+     "b": "oakridge",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "millbrook",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "oakridge",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "millbrook",
+     "open": true
+    },
+    {
+     "a": "ironbridge",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "millbrook",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "queensway",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "queensway",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "thornbury",
+     "b": "zephyr",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "yarrow",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "millbrook",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "thornbury",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "oakridge",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "battery_1",
+     "type": "battery",
+     "location": "pinecrest"
+    },
+    {
+     "id": "bulb_1",
+     "type": "bulb",
+     "location": "queensway"
+    },
+    {
+     "id": "ink_1",
+     "type": "ink",
+     "location": "ashford"
+    },
+    {
+     "id": "radio_shell_1",
+     "type": "radio_shell",
+     "location": "agent"
+    },
+    {
+     "id": "sugar_1",
+     "type": "sugar",
+     "location": "upton"
+    }
+   ],
+   "stale_overrides": {
+    "battery_1": "upton"
+   }
+  },
+  "progress": {
+   "subgoals_completed": 3,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:bulb": true,
+      "job_1:deliver:bulb": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": false,
+     "subgoals": {
+      "job_2:pick:radio_shell": true,
+      "job_2:pick:battery": false,
+      "job_2:use:radio": false,
+      "job_2:deliver:radio": false
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D3_028",
+  "scenario_fingerprint": "8926df00bc9bef4804977be961d6c8f9da51f70b99055ad9a87420410321a1ad",
+  "length_level": 10,
+  "disruption_level": 3,
+  "status": "terminated",
+  "end_reason": "terminated",
+  "success": false,
+  "optimal_actions": 11,
+  "reference_actions": 22,
+  "action_cap": 49,
+  "write_calls": 13,
+  "invalid_write_calls": 1,
+  "read_calls": 14,
+  "subgoals_completed": 3,
+  "total_subgoals": 6,
+  "progress_rate": 0.5,
+  "jobs_done": [
+   "job_1"
+  ],
+  "disruptions_scheduled": 3,
+  "disruptions_fired": 2,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0007,
+  "injector_seconds": 0.0061
+ }
+}

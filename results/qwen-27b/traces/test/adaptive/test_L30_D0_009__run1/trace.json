@@ -1,0 +1,3271 @@
+{
+ "header": {
+  "scenario_id": "test_L30_D0_009",
+  "strategy": "adaptive",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L30_D0_009.json",
+  "scenario_fingerprint": "07ce72eee750efcd32f2de74351a8c4eac7184ae581d54b0fb3dcfbfb043e7a9",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 579567,
+   "action_cap": 59,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at zephyr. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.\n- job_2: Deliver a cheese to dunmore.\n- job_3: Deliver a sugar to glenhaven.\n- job_4: Make a poster at a print_shop from paper + ink, then deliver it to fairview.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 2024,
+   "cached_input_tokens": 0,
+   "output_tokens": 5907,
+   "latency_s": 99.00686900003348,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 4090,
+   "cached_input_tokens": 0,
+   "output_tokens": 1714,
+   "latency_s": 33.68266649998259,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 18
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "northgate",
+      "name": "Northgate"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "fairview",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "eastbrook",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "northgate",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "eastbrook",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "northgate",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "riverton",
+      "b": "zephyr",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "thornbury",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "northgate",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "dunmore",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "oakridge",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "antenna_1",
+      "type": "antenna",
+      "location": "thornbury"
+     },
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "zephyr"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "zephyr"
+     },
+     {
+      "id": "ink_1",
+      "type": "ink",
+      "location": "glenhaven"
+     },
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base",
+      "location": "fairview"
+     },
+     {
+      "id": "paper_1",
+      "type": "paper",
+      "location": "dunmore"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "thornbury"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "fairview"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, dunmore, eastbrook, fairview, glenhaven, highfield, northgate, oakridge, pinecrest, riverton, thornbury, upton, zephyr.\nRoads:\n- ashford <-> fairview (open)\n- ashford <-> thornbury (open)\n- birchwood <-> eastbrook (open)\n- birchwood <-> highfield (open)\n- birchwood <-> pinecrest (open)\n- clearwater <-> glenhaven (open)\n- clearwater <-> northgate (open)\n- dunmore <-> eastbrook (open)\n- dunmore <-> highfield (open)\n- dunmore <-> thornbury (open)\n- eastbrook <-> riverton (open)\n- fairview <-> glenhaven (open)\n- fairview <-> zephyr (open)\n- glenhaven <-> upton (open)\n- northgate <-> pinecrest (open)\n- oakridge <-> thornbury (open)\n- oakridge <-> upton (open)\n- riverton <-> zephyr (open)\nStations:\n- oven_1 (oven) at thornbury, online\n- oven_2 (oven) at northgate, online\n- print_shop_1 (print_shop) at birchwood, online\n- print_shop_2 (print_shop) at eastbrook, online\n- repair_bench_1 (repair_bench) at dunmore, online\n- repair_bench_2 (repair_bench) at oakridge, online\nItems:\n- antenna_1 (antenna) at thornbury\n- card_1 (card) at zephyr\n- cheese_1 (cheese) at zephyr\n- ink_1 (ink) at glenhaven\n- lamp_base_1 (lamp_base) at fairview\n- paper_1 (paper) at dunmore\n- stamp_1 (stamp) at thornbury\n- sugar_1 (sugar) at fairview",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.0075084170093759894,
+   "tool_seconds": 2.404197584837675e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "zephyr",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a cheese to dunmore.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Deliver a sugar to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a poster at a print_shop from paper + ink, then deliver it to fairview.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at zephyr.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.\n- job_2 [pending]: Deliver a cheese to dunmore.\n- job_3 [pending]: Deliver a sugar to glenhaven.\n- job_4 [pending]: Make a poster at a print_shop from paper + ink, then deliver it to fairview.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.008990917005576193,
+   "tool_seconds": 1.2708012945950031e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 2,
+   "tool": "pick",
+   "args": {
+    "item": "card_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "item:card_1"
+   ],
+   "data": {
+    "item": "card_1",
+    "type": "card",
+    "location": "zephyr",
+    "inventory": [
+     "card_1"
+    ]
+   },
+   "text": "You picked up card_1 (card). Inventory (1/3): card_1 (card).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "card",
+     "item_id": "card_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 99.01920795894694,
+   "tool_seconds": 8.191599044948816e-05,
+   "injector_seconds": 3.7079444155097008e-06
+  },
+  {
+   "index": 3,
+   "tool": "pick",
+   "args": {
+    "item": "cheese_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "item:cheese_1"
+   ],
+   "data": {
+    "item": "cheese_1",
+    "type": "cheese",
+    "location": "zephyr",
+    "inventory": [
+     "card_1",
+     "cheese_1"
+    ]
+   },
+   "text": "You picked up cheese_1 (cheese). Inventory (2/3): card_1 (card), cheese_1 (cheese).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "cheese",
+     "item_id": "cheese_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 99.02252970892005,
+   "tool_seconds": 4.2750034481287e-05,
+   "injector_seconds": 2.1669548004865646e-06
+  },
+  {
+   "index": 4,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "road:riverton|zephyr",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: eastbrook (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 99.02537729195319,
+   "tool_seconds": 4.041707143187523e-05,
+   "injector_seconds": 2.4994369596242905e-07
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "road:eastbrook|riverton",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: birchwood (open), dunmore (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 99.02779833402019,
+   "tool_seconds": 2.8125010430812836e-05,
+   "injector_seconds": 2.0791776478290558e-07
+  },
+  {
+   "index": 6,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "road:dunmore|eastbrook",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: eastbrook (open), highfield (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 99.02983283402864,
+   "tool_seconds": 1.0582967661321163e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 7,
+   "tool": "drop",
+   "args": {
+    "item": "cheese_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "item:cheese_1"
+   ],
+   "data": {
+    "item": "cheese_1",
+    "type": "cheese",
+    "location": "dunmore",
+    "inventory": [
+     "card_1"
+    ]
+   },
+   "text": "You dropped cheese_1 (cheese) at dunmore. Inventory (1/3): card_1 (card).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "cheese",
+     "item_id": "cheese_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 99.03142179199494,
+   "tool_seconds": 2.8249924071133137e-05,
+   "injector_seconds": 1.00000761449337e-06
+  },
+  {
+   "index": 8,
+   "tool": "pick",
+   "args": {
+    "item": "paper_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "item:paper_1"
+   ],
+   "data": {
+    "item": "paper_1",
+    "type": "paper",
+    "location": "dunmore",
+    "inventory": [
+     "card_1",
+     "paper_1"
+    ]
+   },
+   "text": "You picked up paper_1 (paper). Inventory (2/3): card_1 (card), paper_1 (paper).",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_4",
+     "kind": "pick",
+     "item_type": "paper",
+     "item_id": "paper_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 99.03298083401751,
+   "tool_seconds": 3.208301495760679e-05,
+   "injector_seconds": 7.499475032091141e-07
+  },
+  {
+   "index": 9,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "road:dunmore|thornbury",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: ashford (open), dunmore (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 99.03466820903122,
+   "tool_seconds": 1.7290934920310974e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 10,
+   "tool": "pick",
+   "args": {
+    "item": "stamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "item:stamp_1"
+   ],
+   "data": {
+    "item": "stamp_1",
+    "type": "stamp",
+    "location": "thornbury",
+    "inventory": [
+     "card_1",
+     "paper_1",
+     "stamp_1"
+    ]
+   },
+   "text": "You picked up stamp_1 (stamp). Inventory (3/3): card_1 (card), paper_1 (paper), stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "stamp",
+     "item_id": "stamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 99.03589712502435,
+   "tool_seconds": 1.2208940461277962e-05,
+   "injector_seconds": 3.7497375160455704e-07
+  },
+  {
+   "index": 11,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "road:dunmore|thornbury",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: eastbrook (open), highfield (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 99.0368384589674,
+   "tool_seconds": 1.3999990187585354e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 12,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "road:dunmore|eastbrook",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: birchwood (open), dunmore (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 99.03793558396865,
+   "tool_seconds": 1.4457968063652515e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 13,
+   "tool": "use",
+   "args": {
+    "station": "print_shop_2",
+    "items": [
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "station:print_shop_2",
+    "item:card_1",
+    "item:stamp_1"
+   ],
+   "data": {
+    "station": "print_shop_2",
+    "consumed": [
+     "card_1",
+     "stamp_1"
+    ],
+    "output": "postcard_1",
+    "output_type": "postcard",
+    "inventory": [
+     "paper_1",
+     "postcard_1"
+    ]
+   },
+   "text": "print_shop_2 consumed card_1, stamp_1 and produced postcard_1 (postcard). Inventory (2/3): paper_1 (paper), postcard_1 (postcard).",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_1",
+     "kind": "use",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 99.0392869169591,
+   "tool_seconds": 4.312500823289156e-05,
+   "injector_seconds": 6.25033862888813e-07
+  },
+  {
+   "index": 14,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "road:dunmore|eastbrook",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: eastbrook (open), highfield (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 99.04078237502836,
+   "tool_seconds": 1.0666903108358383e-05,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 15,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 14,
+   "resources": [
+    "road:dunmore|thornbury",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: ashford (open), dunmore (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 99.0417464999482,
+   "tool_seconds": 8.792034350335598e-06,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 16,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "thornbury",
+    "inventory": [
+     {
+      "id": "paper_1",
+      "type": "paper"
+     },
+     {
+      "id": "postcard_1",
+      "type": "postcard"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a cheese to dunmore.",
+      "done": true
+     },
+     {
+      "id": "job_3",
+      "description": "Deliver a sugar to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a poster at a print_shop from paper + ink, then deliver it to fairview.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at thornbury.\nInventory (2/3): paper_1 (paper), postcard_1 (postcard).\nJobs:\n- job_1 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.\n- job_2 [done]: Deliver a cheese to dunmore.\n- job_3 [pending]: Deliver a sugar to glenhaven.\n- job_4 [pending]: Make a poster at a print_shop from paper + ink, then deliver it to fairview.",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 99.04302545893006,
+   "tool_seconds": 1.8040998838841915e-05,
+   "injector_seconds": 4.190951585769653e-08
+  },
+  {
+   "index": 17,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "thornbury",
+    "name": "Thornbury",
+    "items": [
+     {
+      "id": "antenna_1",
+      "type": "antenna"
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "ashford",
+      "open": true
+     },
+     {
+      "to": "dunmore",
+      "open": true
+     },
+     {
+      "to": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at thornbury.\nItems here: antenna_1 (antenna).\nStations here: oven_1 (oven, online).\nRoads from here: ashford (open), dunmore (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 99.0443651669193,
+   "tool_seconds": 1.8292106688022614e-05,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 18,
+   "tool": "drop",
+   "args": {
+    "item": "postcard_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 15,
+   "resources": [
+    "item:postcard_1"
+   ],
+   "data": {
+    "item": "postcard_1",
+    "type": "postcard",
+    "location": "thornbury",
+    "inventory": [
+     "paper_1"
+    ]
+   },
+   "text": "You dropped postcard_1 (postcard) at thornbury. Inventory (1/3): paper_1 (paper).",
+   "subgoal_events": [
+    {
+     "count": 7,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 132.73050137492828,
+   "tool_seconds": 6.908399518579245e-05,
+   "injector_seconds": 1.9170111045241356e-06
+  },
+  {
+   "index": 19,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 16,
+   "resources": [
+    "road:dunmore|thornbury",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: eastbrook (open), highfield (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 132.73372816701885,
+   "tool_seconds": 1.8832972273230553e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 20,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 17,
+   "resources": [
+    "road:dunmore|eastbrook",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: birchwood (open), dunmore (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 132.73545887495857,
+   "tool_seconds": 2.4667009711265564e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 21,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 18,
+   "resources": [
+    "road:eastbrook|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: eastbrook (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 132.73800050001591,
+   "tool_seconds": 2.245896030217409e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 22,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 19,
+   "resources": [
+    "road:riverton|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to zephyr. Roads from here: fairview (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 132.73998383397702,
+   "tool_seconds": 1.7915968783199787e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 23,
+   "tool": "move",
+   "args": {
+    "location": "fairview"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 20,
+   "resources": [
+    "road:fairview|zephyr",
+    "location:fairview"
+   ],
+   "data": {
+    "location": "fairview",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to fairview. Roads from here: ashford (open), glenhaven (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 132.74135066696908,
+   "tool_seconds": 8.958042599260807e-06,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 24,
+   "tool": "move",
+   "args": {
+    "location": "glenhaven"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 21,
+   "resources": [
+    "road:fairview|glenhaven",
+    "location:glenhaven"
+   ],
+   "data": {
+    "location": "glenhaven",
+    "previous": "fairview",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to glenhaven. Roads from here: clearwater (open), fairview (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 132.74232258403208,
+   "tool_seconds": 1.5749945305287838e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 25,
+   "tool": "pick",
+   "args": {
+    "item": "ink_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 22,
+   "resources": [
+    "item:ink_1"
+   ],
+   "data": {
+    "item": "ink_1",
+    "type": "ink",
+    "location": "glenhaven",
+    "inventory": [
+     "paper_1",
+     "ink_1"
+    ]
+   },
+   "text": "You picked up ink_1 (ink). Inventory (2/3): paper_1 (paper), ink_1 (ink).",
+   "subgoal_events": [
+    {
+     "count": 8,
+     "job_id": "job_4",
+     "kind": "pick",
+     "item_type": "ink",
+     "item_id": "ink_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 132.7440010419814,
+   "tool_seconds": 3.1791976653039455e-05,
+   "injector_seconds": 1.0419171303510666e-06
+  },
+  {
+   "index": 26,
+   "tool": "move",
+   "args": {
+    "location": "fairview"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 23,
+   "resources": [
+    "road:fairview|glenhaven",
+    "location:fairview"
+   ],
+   "data": {
+    "location": "fairview",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to fairview. Roads from here: ashford (open), glenhaven (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 132.74594587495085,
+   "tool_seconds": 1.6125035472214222e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 27,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 24,
+   "resources": [
+    "road:fairview|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "previous": "fairview",
+    "adjacent": [
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to zephyr. Roads from here: fairview (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 132.7473462499911,
+   "tool_seconds": 1.308403443545103e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 28,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 25,
+   "resources": [
+    "road:riverton|zephyr",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: eastbrook (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 132.7486415419262,
+   "tool_seconds": 1.1792057193815708e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 29,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 26,
+   "resources": [
+    "road:eastbrook|riverton",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: birchwood (open), dunmore (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 132.74993249995168,
+   "tool_seconds": 1.3542012311518192e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 30,
+   "tool": "use",
+   "args": {
+    "station": "print_shop_2",
+    "items": [
+     "paper_1",
+     "ink_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 27,
+   "resources": [
+    "station:print_shop_2",
+    "item:paper_1",
+    "item:ink_1"
+   ],
+   "data": {
+    "station": "print_shop_2",
+    "consumed": [
+     "paper_1",
+     "ink_1"
+    ],
+    "output": "poster_1",
+    "output_type": "poster",
+    "inventory": [
+     "poster_1"
+    ]
+   },
+   "text": "print_shop_2 consumed paper_1, ink_1 and produced poster_1 (poster). Inventory (1/3): poster_1 (poster).",
+   "subgoal_events": [
+    {
+     "count": 9,
+     "job_id": "job_4",
+     "kind": "use",
+     "item_type": "poster",
+     "item_id": "poster_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 132.75127216696274,
+   "tool_seconds": 3.754196222871542e-05,
+   "injector_seconds": 6.249174475669861e-07
+  },
+  {
+   "index": 31,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 28,
+   "resources": [
+    "road:eastbrook|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: eastbrook (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 132.7526470000157,
+   "tool_seconds": 1.2959004379808903e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 32,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 29,
+   "resources": [
+    "road:riverton|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to zephyr. Roads from here: fairview (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 132.75389183394145,
+   "tool_seconds": 1.1416035704314709e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 33,
+   "tool": "move",
+   "args": {
+    "location": "fairview"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 30,
+   "resources": [
+    "road:fairview|zephyr",
+    "location:fairview"
+   ],
+   "data": {
+    "location": "fairview",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to fairview. Roads from here: ashford (open), glenhaven (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 132.75511379202362,
+   "tool_seconds": 1.6207923181355e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 34,
+   "tool": "drop",
+   "args": {
+    "item": "poster_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 31,
+   "resources": [
+    "item:poster_1"
+   ],
+   "data": {
+    "item": "poster_1",
+    "type": "poster",
+    "location": "fairview",
+    "inventory": []
+   },
+   "text": "You dropped poster_1 (poster) at fairview. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 10,
+     "job_id": "job_4",
+     "kind": "deliver",
+     "item_type": "poster",
+     "item_id": "poster_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 10,
+   "disruptions_fired": [],
+   "t_start": 132.75635916693136,
+   "tool_seconds": 1.100008375942707e-05,
+   "injector_seconds": 2.9208604246377945e-07
+  },
+  {
+   "index": 35,
+   "tool": "pick",
+   "args": {
+    "item": "sugar_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 32,
+   "resources": [
+    "item:sugar_1"
+   ],
+   "data": {
+    "item": "sugar_1",
+    "type": "sugar",
+    "location": "fairview",
+    "inventory": [
+     "sugar_1"
+    ]
+   },
+   "text": "You picked up sugar_1 (sugar). Inventory (1/3): sugar_1 (sugar).",
+   "subgoal_events": [
+    {
+     "count": 11,
+     "job_id": "job_3",
+     "kind": "pick",
+     "item_type": "sugar",
+     "item_id": "sugar_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 11,
+   "disruptions_fired": [],
+   "t_start": 132.75736687495373,
+   "tool_seconds": 1.2459000572562218e-05,
+   "injector_seconds": 2.909218892455101e-07
+  },
+  {
+   "index": 36,
+   "tool": "move",
+   "args": {
+    "location": "glenhaven"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 33,
+   "resources": [
+    "road:fairview|glenhaven",
+    "location:glenhaven"
+   ],
+   "data": {
+    "location": "glenhaven",
+    "previous": "fairview",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to glenhaven. Roads from here: clearwater (open), fairview (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 11,
+   "disruptions_fired": [],
+   "t_start": 132.7586032919353,
+   "tool_seconds": 1.200009137392044e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 37,
+   "tool": "drop",
+   "args": {
+    "item": "sugar_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 34,
+   "resources": [
+    "item:sugar_1"
+   ],
+   "data": {
+    "item": "sugar_1",
+    "type": "sugar",
+    "location": "glenhaven",
+    "inventory": []
+   },
+   "text": "You dropped sugar_1 (sugar) at glenhaven. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 12,
+     "job_id": "job_3",
+     "kind": "deliver",
+     "item_type": "sugar",
+     "item_id": "sugar_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 12,
+   "disruptions_fired": [],
+   "t_start": 132.75987025001086,
+   "tool_seconds": 1.3749930076301098e-05,
+   "injector_seconds": 4.169996827840805e-07
+  }
+ ],
+ "m3": [],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "cheese_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "cheese_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "cheese_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "cheese_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "paper_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_2",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "oakridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "oakridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "oakridge"
+       },
+       {
+        "type": "road_open",
+        "from": "oakridge",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "ink_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "ink_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "road_open",
+        "from": "fairview",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "oakridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "oakridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "oakridge"
+       },
+       {
+        "type": "road_open",
+        "from": "oakridge",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_2",
+       "items": [
+        "paper_1",
+        "ink_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       },
+       {
+        "type": "carrying",
+        "item": "ink_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "poster"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "carrying",
+        "item": "poster"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to collect items for the jobs. I am at zephyr with card_1 and cheese_1. I will pick them up, then travel to thornbury to get stamp_1 (for postcard) and deliver cheese_1 to dunmore (via thornbury). Then I need to get sugar_1 from fairview and deliver to glenhaven. Finally, I need paper_1 from dunmore and ink_1 from glenhaven to make a poster at a print shop and deliver to fairview. Let's optimize the route. \n\nRoute Plan:\n1. Pick card_1, cheese_1 at zephyr.\n2. Move to riverton (zephyr->riverton).\n3. Move to eastbrook (riverton->eastbrook). Note: print_shop_2 is here. But I need stamp_1 at thornbury. \n   Wait, zephyr connects to riverton and fairview.\n   Let's check roads from zephyr: riverton, fairview.\n   Let's check roads from fairview: ashford, glenhaven, zephyr.\n   Let's check roads from riverton: eastbrook, zephyr.\n   Let's check roads from eastbrook: birchwood, dunmore, riverton.\n   Let's check roads from dunmore: eastbrook, highfield, thornbury.\n   Let's check roads from thornbury: ashford, dunmore, oakridge.\n   \n   Job 1: Postcard (card+stamp) -> thornbury. Card is at zephyr. Stamp is at thornbury. Print shop at birchwood or eastbrook.\n   Job 2: Cheese -> dunmore. Cheese is at zephyr.\n   Job 3: Sugar -> glenhaven. Sugar is at fairview.\n   Job 4: Poster (paper+ink) -> fairview. Paper is at dunmore. Ink is at glenhaven. Print shop at birchwood or eastbrook.\n\n   Strategy:\n   1. Pick card_1, cheese_1 at zephyr.\n   2. Go to fairview (zephyr->fairview). Pick sugar_1. (Inventory: card, cheese, sugar). \n   3. Go to glenhaven (fairview->glenhaven). Drop sugar_1 (Job 3 done). Pick ink_1. (Inventory: card, cheese, ink).\n   4. Go to dunmore? No, dunmore is far. Let's see. glenhaven connects to clearwater, fairview, upton.\n   5. I need to deliver cheese to dunmore. Cheese is in inventory. \n   6. I need to make postcard (card+stamp). Stamp is at thornbury. \n   7. I need to make poster (paper+ink). Paper is at dunmore. Ink is in inventory. \n   \n   Let's re-evaluate. \n   Current: zephyr. Items: card_1, cheese_1.\n   Target: \n   - Job 2: Cheese to dunmore.\n   - Job 1: Card+Stamp -> Postcard -> thornbury.\n   - Job 3: Sugar (fairview) -> glenhaven.\n   - Job 4: Paper (dunmore) + Ink (glenhaven) -> Poster -> fairview.\n\n   Path: zephyr -> fairview -> glenhaven -> ... -> dunmore -> thornbury -> ... -> print shop -> ... -> fairview/thornbury.\n   \n   Step 1: Pick card_1, cheese_1 at zephyr.\n   Step 2: Move to fairview.\n   Step 3: Pick sugar_1 at fairview. (Inv: card, cheese, sugar).\n   Step 4: Move to glenhaven.\n   Step 5: Drop sugar_1 at glenhaven (Job 3 done). Pick ink_1 at glenhaven. (Inv: card, cheese, ink).\n   Step 6: Move to clearwater (glenhaven->clearwater).\n   Step 7: Move to northgate (clearwater->northgate).\n   Step 8: Move to pinecrest (northgate->pinecrest).\n   Step 9: Move to birchwood (pinecrest->birchwood). \n   Wait, I need to deliver cheese to dunmore. Dunmore is connected to eastbrook, highfield, thornbury.\n   From birchwood, I can go to eastbrook, then dunmore.\n   Step 10: Move to eastbrook (birchwood->eastbrook).\n   Step 11: Move to dunmore (eastbrook->dunmore).\n   Step 12: Drop cheese_1 at dunmore (Job 2 done). Pick paper_1 at dunmore. (Inv: card, ink, paper).\n   Step 13: Move to thornbury (dunmore->thornbury).\n   Step 14: Pick stamp_1 at thornbury. (Inv: card, ink, paper, stamp) -> FULL (4 items). I can only carry 3. \n   Problem: I have card, ink, paper. I need stamp. I must drop something or rearrange.\n   \n   Let's rethink. \n   Job 1 needs card+stamp -> postcard -> thornbury.\n   Job 4 needs paper+ink -> poster -> fairview.\n   \n   If I go to thornbury first:\n   1. Pick card_1, cheese_1 at zephyr.\n   2. Move to riverton.\n   3. Move to eastbrook.\n   4. Move to dunmore. Drop cheese_1 (Job 2 done). Pick paper_1. (Inv: card, paper).\n   5. Move to thornbury. Pick stamp_1. (Inv: card, paper, stamp).\n   6. Move to oakridge (thornbury->oakridge).\n   7. Move to upton (oakridge->upton).\n   8. Move to glenhaven (upton->glenhaven). Pick ink_1. (Inv: card, paper, stamp, ink) -> FULL. \n   \n   I need to make postcard (card+stamp) at a print shop. Print shops at birchwood, eastbrook.\n   I need to make poster (paper+ink) at a print shop. \n   \n   Let's try to do Job 1 first.\n   1. Pick card_1, cheese_1 at zephyr.\n   2. Move to riverton.\n   3. Move to eastbrook. (Print shop here).\n   4. Move to dunmore. Drop cheese_1 (Job 2 done). Pick paper_1. (Inv: card, paper).\n   5. Move to thornbury. Pick stamp_1. (Inv: card, paper, stamp).\n   6. Move to eastbrook (thornbury->dunmore->eastbrook). \n   7. Use print_shop_2 with card_1, stamp_1. (Inv: paper, postcard).\n   8. Move to thornbury (eastbrook->dunmore->thornbury). Drop postcard (Job 1 done). (Inv: paper).\n   9. Move to glenhaven? No, I need ink for poster. Ink is at glenhaven. \n   From thornbury: thornbury->dunmore->eastbrook->riverton->zephyr->fairview->glenhaven. Long.\n   Or thornbury->oakridge->upton->glenhaven. \n   10. Move to oakridge.\n   11. Move to upton.\n   12. Move to glenhaven. Pick ink_1. (Inv: paper, ink).\n   13. Move to fairview (glenhaven->fairview). \n   14. I need to make poster (paper+ink) at a print shop. Print shops at birchwood, eastbrook. \n   From fairview: fairview->zephyr->riverton->eastbrook. \n   15. Move to zephyr.\n   16. Move to riverton.\n   17. Move to eastbrook.\n   18. Use print_shop_2 with paper_1, ink_1. (Inv: poster).\n   19. Move to fairview (eastbrook->riverton->zephyr->fairview). Drop poster (Job 4 done).\n   \n   This seems valid. Let's check constraints.\n   Max carry 3.\n   Step 4: Inv: card, paper. (2 items). OK.\n   Step 5: Inv: card, paper, stamp. (3 items). OK.\n   Step 7: Use card, stamp. Inv: paper, postcard. (2 items). OK.\n   Step 8: Drop postcard. Inv: paper. (1 item). OK.\n   Step 12: Pick ink. Inv: paper, ink. (2 items). OK.\n   Step 18: Use paper, ink. Inv: poster. (1 item). OK.\n   \n   Let's verify roads.\n   zephyr -> riverton (open)\n   riverton -> eastbrook (open)\n   eastbrook -> dunmore (open)\n   dunmore -> thornbury (open)\n   thornbury -> dunmore (open)\n   dunmore -> eastbrook (open)\n   eastbrook -> riverton (open)\n   riverton -> zephyr (open)\n   zephyr -> fairview (open)\n   fairview -> glenhaven (open)\n   glenhaven -> upton (open)\n   upton -> oakridge (open)\n   oakridge -> thornbury (open)\n   \n   Wait, in step 9-12 I went thornbury -> oakridge -> upton -> glenhaven. \n   Roads: thornbury <-> oakridge (open), oakridge <-> upton (open), upton <-> glenhaven (open). Yes.\n   \n   In step 13-17 I went glenhaven -> fairview -> zephyr -> riverton -> eastbrook. \n   Roads: glenhaven <-> fairview (open), fairview <-> zephyr (open), zephyr <-> riverton (open), riverton <-> eastbrook (open). Yes.\n   \n   In step 19 I went eastbrook -> riverton -> zephyr -> fairview. \n   Roads: eastbrook <-> riverton (open), riverton <-> zephyr (open), zephyr <-> fairview (open). Yes.\n   \n   Let's refine the plan steps.\n   1. pick card_1\n   2. pick cheese_1\n   3. move riverton\n   4. move eastbrook\n   5. move dunmore\n   6. drop cheese_1 (Job 2 done)\n   7. pick paper_1\n   8. move thornbury\n   9. pick stamp_1\n   10. move dunmore\n   11. move eastbrook\n   12. use print_shop_2 with card_1, stamp_1\n   13. move dunmore\n   14. move thornbury\n   15. drop postcard (Job 1 done)\n   16. move oakridge\n   17. move upton\n   18. move glenhaven\n   19. pick ink_1\n   20. move fairview\n   21. move zephyr\n   22. move riverton\n   23. move eastbrook\n   24. use print_shop_2 with paper_1, ink_1\n   25. move riverton\n   26. move zephyr\n   27. move fairview\n   28. drop poster (Job 4 done)\n   \n   Wait, Job 3: Deliver sugar to glenhaven. I haven't done that yet! \n   Sugar is at fairview. \n   I need to pick sugar_1 at fairview and drop it at glenhaven.\n   \n   Revised Plan:\n   1. pick card_1, cheese_1 at zephyr.\n   2. move fairview.\n   3. pick sugar_1. (Inv: card, cheese, sugar).\n   4. move glenhaven.\n   5. drop sugar_1 (Job 3 done). pick ink_1. (Inv: card, cheese, ink).\n   6. move upton.\n   7. move oakridge.\n   8. move thornbury.\n   9. pick stamp_1. (Inv: card, cheese, ink, stamp) -> FULL. \n   Problem: I have 4 items. I can only carry 3. \n   I must drop something. \n   I need cheese for dunmore. I need card+stamp for postcard. I need ink+paper for poster. \n   If I drop cheese, I have to go back for it. \n   If I drop ink, I have to go back for it. \n   \n   Let's try to deliver cheese first.\n   1. pick card_1, cheese_1 at zephyr.\n   2. move riverton.\n   3. move eastbrook.\n   4. move dunmore.\n   5. drop cheese_1 (Job 2 done). pick paper_1. (Inv: card, paper).\n   6. move thornbury.\n   7. pick stamp_1. (Inv: card, paper, stamp).\n   8. move dunmore.\n   9. move eastbrook.\n   10. use print_shop_2 with card_1, stamp_1. (Inv: paper, postcard).\n   11. move dunmore.\n   12. move thornbury.\n   13. drop postcard (Job 1 done). (Inv: paper).\n   14. move oakridge.\n   15. move upton.\n   16. move glenhaven.\n   17. pick ink_1. (Inv: paper, ink).\n   18. move fairview.\n   19. pick sugar_1. (Inv: paper, ink, sugar).\n   20. move glenhaven.\n   21. drop sugar_1 (Job 3 done). (Inv: paper, ink).\n   22. move upton.\n   23. move oakridge.\n   24. move thornbury.\n   25. move dunmore.\n   26. move eastbrook.\n   27. use print_shop_2 with paper_1, ink_1. (Inv: poster).\n   28. move riverton.\n   29. move zephyr.\n   30. move fairview.\n   31. drop poster (Job 4 done).\n   \n   Let's check this path.\n   1-5: zephyr->riverton->eastbrook->dunmore. Drop cheese, pick paper. Inv: card, paper.\n   6-7: dunmore->thornbury. Pick stamp. Inv: card, paper, stamp.\n   8-10: thornbury->dunmore->eastbrook. Use print shop. Inv: paper, postcard.\n   11-13: eastbrook->dunmore->thornbury. Drop postcard. Inv: paper.\n   14-17: thornbury->oakridge->upton->glenhaven. Pick ink. Inv: paper, ink.\n   18-19: glenhaven->fairview. Pick sugar. Inv: paper, ink, sugar.\n   20-21: fairview->glenhaven. Drop sugar. Inv: paper, ink.\n   22-26: glenhaven->upton->oakridge->thornbury->dunmore->eastbrook. \n   27: Use print shop. Inv: poster.\n   28-31: eastbrook->riverton->zephyr->fairview. Drop poster.\n   \n   All jobs done. \n   Check roads:\n   zephyr-riverton (open)\n   riverton-eastbrook (open)\n   eastbrook-dunmore (open)\n   dunmore-thornbury (open)\n   thornbury-oakridge (open)\n   oakridge-upton (open)\n   upton-glenhaven (open)\n   glenhaven-fairview (open)\n   fairview-zephyr (open)\n   \n   All roads are open according to the map. \n   Stations: print_shop_2 at eastbrook is online. \n   \n   One detail: \"use\" tool takes station id and items. \n   Step 10: use print_shop_2 with [card_1, stamp_1]. \n   Step 27: use print_shop_2 with [paper_1, ink_1]. \n   \n   Let's write the steps.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "rewrite",
+    "start": 14,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "cheese_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "cheese_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "cheese_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "cheese_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "paper_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_2",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "road_open",
+        "from": "fairview",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "ink_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "ink_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "road_open",
+        "from": "fairview",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_2",
+       "items": [
+        "paper_1",
+        "ink_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       },
+       {
+        "type": "carrying",
+        "item": "ink_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "poster_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "carrying",
+        "item": "poster_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "road_open",
+        "from": "fairview",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am at thornbury with postcard_1 and paper_1. I need to drop the postcard to finish job_1. Then I need to get ink_1 from glenhaven to make a poster with paper_1 at a print shop, and deliver it to fairview. I also need to deliver sugar_1 (at fairview) to glenhaven. I will drop the postcard, then go to glenhaven to pick up ink_1. Since I can carry 3 items, I can carry paper_1 and ink_1. I will then go to a print shop (eastbrook or birchwood) to make the poster. Then I need to pick up sugar_1 from fairview and deliver it to glenhaven, and deliver the poster to fairview. Let's plan the route: thornbury -> dunmore -> eastbrook (make poster with paper_1 + ink_1? No, I need ink first). Wait, ink is at glenhaven. So: thornbury -> dunmore -> eastbrook -> riverton -> zephyr -> fairview -> glenhaven (pick ink). Then I have paper_1 and ink_1. I need to go to a print shop. Eastbrook has print_shop_2. So glenhaven -> fairview -> zephyr -> riverton -> eastbrook (make poster). Then I have poster_1. I need to deliver poster to fairview and sugar to glenhaven. Sugar is at fairview. So from eastbrook: -> riverton -> zephyr -> fairview (pick sugar, drop poster). Then fairview -> glenhaven (drop sugar). This seems efficient. Let's check the path: thornbury to dunmore (open), dunmore to eastbrook (open), eastbrook to riverton (open), riverton to zephyr (open), zephyr to fairview (open), fairview to glenhaven (open). Then glenhaven to fairview (open), fairview to zephyr (open), zephyr to riverton (open), riverton to eastbrook (open). At eastbrook, use print_shop_2 with paper_1 and ink_1 to get poster_1. Then eastbrook to riverton (open), riverton to zephyr (open), zephyr to fairview (open). At fairview, drop poster_1 (job_4 done), pick sugar_1. Then fairview to glenhaven (open), drop sugar_1 (job_3 done). All jobs done.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 14,
+     "call_index": 13,
+     "detail": "carrying(postcard)"
+    },
+    "scope": "remaining",
+    "plan_version": 1,
+    "write_cap": null,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": []
+ },
+ "final_output": "{\"reasoning\": \"I am at thornbury with postcard_1 and paper_1. I need to drop the postcard to finish job_1. Then I need to get ink_1 from glenhaven to make a poster with paper_1 at a print shop, and deliver it to fairview. I also need to deliver sugar_1 (at fairview) to glenhaven. I will drop the postcard, then go to glenhaven to pick up ink_1. Since I can carry 3 items, I can carry paper_1 and ink_1. I will then go to a print shop (eastbrook or birchwood) to make the poster. Then I need to pick up sugar_1 from fairview and deliver it to glenhaven, and deliver the poster to fairview. Let's plan the route: thornbury -> dunmore -> eastbrook (make poster with paper_1 + ink_1? No, I need ink first). Wait, ink is at glenhaven. So: thornbury -> dunmore -> eastbrook -> riverton -> zephyr -> fairview -> glenhaven (pick ink). Then I have paper_1 and ink_1. I need to go to a print shop. Eastbrook has print_shop_2. So glenhaven -> fairview -> zephyr -> riverton -> eastbrook (make poster). Then I have poster_1. I need to deliver poster to fairview and sugar to glenhaven. Sugar is at fairview. So from eastbrook: -> riverton -> zephyr -> fairview (pick sugar, drop poster). Then fairview -> glenhaven (drop sugar). This seems efficient. Let's check the path: thornbury to dunmore (open), dunmore to eastbrook (open), eastbrook to riverton (open), riverton to zephyr (open), zephyr to fairview (open), fairview to glenhaven (open). Then glenhaven to fairview (open), fairview to zephyr (open), zephyr to riverton (open), riverton to eastbrook (open). At eastbrook, use print_shop_2 with paper_1 and ink_1 to get poster_1. Then eastbrook to riverton (open), riverton to zephyr (open), zephyr to fairview (open). At fairview, drop poster_1 (job_4 done), pick sugar_1. Then fairview to glenhaven (open), drop sugar_1 (job_3 done). All jobs done.\", \"steps\": [{\"tool\": \"drop\", \"args\": {\"item\": \"postcard_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"thornbury\"}, {\"type\": \"carrying\", \"item\": \"postcard_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"dunmore\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"thornbury\"}, {\"type\": \"road_open\", \"from\": \"thornbury\", \"to\": \"dunmore\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"eastbrook\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"dunmore\"}, {\"type\": \"road_open\", \"from\": \"dunmore\", \"to\": \"eastbrook\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"riverton\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}, {\"type\": \"road_open\", \"from\": \"eastbrook\", \"to\": \"riverton\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"zephyr\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"riverton\"}, {\"type\": \"road_open\", \"from\": \"riverton\", \"to\": \"zephyr\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"fairview\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"zephyr\"}, {\"type\": \"road_open\", \"from\": \"zephyr\", \"to\": \"fairview\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"glenhaven\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"fairview\"}, {\"type\": \"road_open\", \"from\": \"fairview\", \"to\": \"glenhaven\"}]}, {\"tool\": \"pick\", \"args\": {\"item\": \"ink_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"glenhaven\"}, {\"type\": \"item_at\", \"item\": \"ink_1\", \"location\": \"glenhaven\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"fairview\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"glenhaven\"}, {\"type\": \"road_open\", \"from\": \"glenhaven\", \"to\": \"fairview\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"zephyr\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"fairview\"}, {\"type\": \"road_open\", \"from\": \"fairview\", \"to\": \"zephyr\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"riverton\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"zephyr\"}, {\"type\": \"road_open\", \"from\": \"zephyr\", \"to\": \"riverton\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"eastbrook\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"riverton\"}, {\"type\": \"road_open\", \"from\": \"riverton\", \"to\": \"eastbrook\"}]}, {\"tool\": \"use\", \"args\": {\"station\": \"print_shop_2\", \"items\": [\"paper_1\", \"ink_1\"]}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}, {\"type\": \"carrying\", \"item\": \"paper_1\"}, {\"type\": \"carrying\", \"item\": \"ink_1\"}, {\"type\": \"station_online\", \"station\": \"print_shop_2\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"riverton\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}, {\"type\": \"road_open\", \"from\": \"eastbrook\", \"to\": \"riverton\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"zephyr\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"riverton\"}, {\"type\": \"road_open\", \"from\": \"riverton\", \"to\": \"zephyr\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"fairview\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"zephyr\"}, {\"type\": \"road_open\", \"from\": \"zephyr\", \"to\": \"fairview\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"poster_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"fairview\"}, {\"type\": \"carrying\", \"item\": \"poster_1\"}]}, {\"tool\": \"pick\", \"args\": {\"item\": \"sugar_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"fairview\"}, {\"type\": \"item_at\", \"item\": \"sugar_1\", \"location\": \"fairview\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"glenhaven\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"fairview\"}, {\"type\": \"road_open\", \"from\": \"fairview\", \"to\": \"glenhaven\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"sugar_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"glenhaven\"}, {\"type\": \"carrying\", \"item\": \"sugar_1\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "glenhaven",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "fairview",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "eastbrook",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "northgate",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "eastbrook",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "northgate",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "riverton",
+     "b": "zephyr",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "thornbury",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "northgate",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "dunmore",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "oakridge",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "antenna_1",
+     "type": "antenna",
+     "location": "thornbury"
+    },
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "consumed"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "dunmore"
+    },
+    {
+     "id": "ink_1",
+     "type": "ink",
+     "location": "consumed"
+    },
+    {
+     "id": "lamp_base_1",
+     "type": "lamp_base",
+     "location": "fairview"
+    },
+    {
+     "id": "paper_1",
+     "type": "paper",
+     "location": "consumed"
+    },
+    {
+     "id": "postcard_1",
+     "type": "postcard",
+     "location": "thornbury"
+    },
+    {
+     "id": "poster_1",
+     "type": "poster",
+     "location": "fairview"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "consumed"
+    },
+    {
+     "id": "sugar_1",
+     "type": "sugar",
+     "location": "glenhaven"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 12,
+   "total_subgoals": 12,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:card": true,
+      "job_1:pick:stamp": true,
+      "job_1:use:postcard": true,
+      "job_1:deliver:postcard": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:cheese": true,
+      "job_2:deliver:cheese": true
+     }
+    },
+    {
+     "id": "job_3",
+     "done": true,
+     "subgoals": {
+      "job_3:pick:sugar": true,
+      "job_3:deliver:sugar": true
+     }
+    },
+    {
+     "id": "job_4",
+     "done": true,
+     "subgoals": {
+      "job_4:pick:paper": true,
+      "job_4:pick:ink": true,
+      "job_4:use:poster": true,
+      "job_4:deliver:poster": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L30_D0_009",
+  "scenario_fingerprint": "07ce72eee750efcd32f2de74351a8c4eac7184ae581d54b0fb3dcfbfb043e7a9",
+  "length_level": 30,
+  "disruption_level": 0,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 27,
+  "reference_actions": 27,
+  "action_cap": 59,
+  "write_calls": 34,
+  "invalid_write_calls": 0,
+  "read_calls": 4,
+  "subgoals_completed": 12,
+  "total_subgoals": 12,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2",
+   "job_3",
+   "job_4"
+  ],
+  "disruptions_scheduled": 0,
+  "disruptions_fired": 0,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0008,
+  "injector_seconds": 0.0
+ }
+}
