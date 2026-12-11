@@ -1,0 +1,3427 @@
+{
+ "header": {
+  "scenario_id": "test_L20_D0_007",
+  "strategy": "adaptive",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L20_D0_007.json",
+  "scenario_fingerprint": "72ee64c39fe86ace51d4a561c5a87ee8f2f6fbb182c8075991eee1458ce1113c",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 278766,
+   "action_cap": 49,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at birchwood. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Deliver a paper to stonehill.\n- job_2: Make a radio at a repair_bench from radio_shell + battery, then deliver it to birchwood.\n- job_3: Make a bread at a oven from flour + water, then deliver it to birchwood.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1979,
+   "cached_input_tokens": 0,
+   "output_tokens": 4861,
+   "latency_s": 89.31257333303802,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 4623,
+   "cached_input_tokens": 0,
+   "output_tokens": 1897,
+   "latency_s": 39.00339033291675,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 12
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "juniper",
+      "name": "Juniper"
+     },
+     {
+      "id": "millbrook",
+      "name": "Millbrook"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "yarrow",
+      "name": "Yarrow"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "birchwood",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "juniper",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "juniper",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "juniper",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "juniper",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "millbrook",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "thornbury",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "thornbury",
+      "b": "zephyr",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "oakridge",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "dunmore",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "highfield",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "juniper",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "glenhaven"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour",
+      "location": "zephyr"
+     },
+     {
+      "id": "frame_1",
+      "type": "frame",
+      "location": "stonehill"
+     },
+     {
+      "id": "paper_1",
+      "type": "paper",
+      "location": "highfield"
+     },
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell",
+      "location": "glenhaven"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "stonehill"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "eastbrook"
+     }
+    ]
+   },
+   "text": "Locations: birchwood, dunmore, eastbrook, fairview, glenhaven, highfield, juniper, millbrook, oakridge, pinecrest, riverton, stonehill, thornbury, yarrow, zephyr.\nRoads:\n- birchwood <-> highfield (open)\n- birchwood <-> stonehill (open)\n- birchwood <-> thornbury (open)\n- dunmore <-> stonehill (open)\n- dunmore <-> yarrow (open)\n- eastbrook <-> juniper (open)\n- eastbrook <-> riverton (open)\n- fairview <-> millbrook (open)\n- fairview <-> riverton (open)\n- glenhaven <-> juniper (open)\n- glenhaven <-> oakridge (open)\n- highfield <-> oakridge (open)\n- juniper <-> yarrow (open)\n- juniper <-> zephyr (open)\n- millbrook <-> pinecrest (open)\n- pinecrest <-> zephyr (open)\n- thornbury <-> yarrow (open)\n- thornbury <-> zephyr (open)\nStations:\n- oven_1 (oven) at oakridge, online\n- oven_2 (oven) at dunmore, online\n- print_shop_1 (print_shop) at highfield, online\n- print_shop_2 (print_shop) at riverton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at juniper, online\nItems:\n- battery_1 (battery) at glenhaven\n- flour_1 (flour) at zephyr\n- frame_1 (frame) at stonehill\n- paper_1 (paper) at highfield\n- radio_shell_1 (radio_shell) at glenhaven\n- stamp_1 (stamp) at stonehill\n- water_1 (water) at eastbrook",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.006428458029404283,
+   "tool_seconds": 2.433406189084053e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "birchwood",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a paper to stonehill.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to birchwood.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Make a bread at a oven from flour + water, then deliver it to birchwood.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at birchwood.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a paper to stonehill.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to birchwood.\n- job_3 [pending]: Make a bread at a oven from flour + water, then deliver it to birchwood.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007710792007856071,
+   "tool_seconds": 1.2208009138703346e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 2,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "road:birchwood|thornbury",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: birchwood (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 89.32390225003473,
+   "tool_seconds": 7.458298932760954e-05,
+   "injector_seconds": 2.50060111284256e-07
+  },
+  {
+   "index": 3,
+   "tool": "move",
+   "args": {
+    "location": "yarrow"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:thornbury|yarrow",
+    "location:yarrow"
+   ],
+   "data": {
+    "location": "yarrow",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to yarrow. Roads from here: dunmore (open), juniper (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 89.32761112507433,
+   "tool_seconds": 3.7792022339999676e-05,
+   "injector_seconds": 2.909218892455101e-07
+  },
+  {
+   "index": 4,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "road:juniper|yarrow",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "yarrow",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), glenhaven (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 89.32979616709054,
+   "tool_seconds": 1.3249926269054413e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "glenhaven"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "road:glenhaven|juniper",
+    "location:glenhaven"
+   ],
+   "data": {
+    "location": "glenhaven",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to glenhaven. Roads from here: juniper (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 89.33095008309465,
+   "tool_seconds": 9.708921425044537e-06,
+   "injector_seconds": 4.0978193283081055e-08
+  },
+  {
+   "index": 6,
+   "tool": "pick",
+   "args": {
+    "item": "radio_shell_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "item:radio_shell_1"
+   ],
+   "data": {
+    "item": "radio_shell_1",
+    "type": "radio_shell",
+    "location": "glenhaven",
+    "inventory": [
+     "radio_shell_1"
+    ]
+   },
+   "text": "You picked up radio_shell_1 (radio_shell). Inventory (1/3): radio_shell_1 (radio_shell).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "radio_shell",
+     "item_id": "radio_shell_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 89.33205479208846,
+   "tool_seconds": 4.158297087997198e-05,
+   "injector_seconds": 5.041947588324547e-06
+  },
+  {
+   "index": 7,
+   "tool": "pick",
+   "args": {
+    "item": "battery_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "item:battery_1"
+   ],
+   "data": {
+    "item": "battery_1",
+    "type": "battery",
+    "location": "glenhaven",
+    "inventory": [
+     "radio_shell_1",
+     "battery_1"
+    ]
+   },
+   "text": "You picked up battery_1 (battery). Inventory (2/3): radio_shell_1 (radio_shell), battery_1 (battery).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "battery",
+     "item_id": "battery_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 89.33400920801796,
+   "tool_seconds": 2.7292058803141117e-05,
+   "injector_seconds": 1.2909295037388802e-06
+  },
+  {
+   "index": 8,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "road:glenhaven|juniper",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), glenhaven (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 89.33554995805025,
+   "tool_seconds": 1.9417027942836285e-05,
+   "injector_seconds": 2.0791776478290558e-07
+  },
+  {
+   "index": 9,
+   "tool": "use",
+   "args": {
+    "station": "repair_bench_2",
+    "items": [
+     "radio_shell_1",
+     "battery_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "station:repair_bench_2",
+    "item:radio_shell_1",
+    "item:battery_1"
+   ],
+   "data": {
+    "station": "repair_bench_2",
+    "consumed": [
+     "radio_shell_1",
+     "battery_1"
+    ],
+    "output": "radio_1",
+    "output_type": "radio",
+    "inventory": [
+     "radio_1"
+    ]
+   },
+   "text": "repair_bench_2 consumed radio_shell_1, battery_1 and produced radio_1 (radio). Inventory (1/3): radio_1 (radio).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_2",
+     "kind": "use",
+     "item_type": "radio",
+     "item_id": "radio_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 89.33700133301318,
+   "tool_seconds": 4.687509499490261e-05,
+   "injector_seconds": 7.920898497104645e-07
+  },
+  {
+   "index": 10,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "juniper",
+    "inventory": [
+     {
+      "id": "radio_1",
+      "type": "radio"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a paper to stonehill.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to birchwood.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Make a bread at a oven from flour + water, then deliver it to birchwood.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at juniper.\nInventory (1/3): radio_1 (radio).\nJobs:\n- job_1 [pending]: Deliver a paper to stonehill.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to birchwood.\n- job_3 [pending]: Make a bread at a oven from flour + water, then deliver it to birchwood.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 89.33867866708897,
+   "tool_seconds": 2.166593912988901e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 11,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "juniper",
+    "name": "Juniper",
+    "items": [],
+    "stations": [
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "eastbrook",
+      "open": true
+     },
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "yarrow",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at juniper.\nItems here: none.\nStations here: repair_bench_2 (repair_bench, online).\nRoads from here: eastbrook (open), glenhaven (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 89.34034020802937,
+   "tool_seconds": 1.366704236716032e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 12,
+   "tool": "move",
+   "args": {
+    "location": "yarrow"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "road:juniper|yarrow",
+    "location:yarrow"
+   ],
+   "data": {
+    "location": "yarrow",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to yarrow. Roads from here: dunmore (open), juniper (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 128.34752604202367,
+   "tool_seconds": 3.8624973967671394e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 13,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "road:thornbury|yarrow",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "yarrow",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: birchwood (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 128.3508290000027,
+   "tool_seconds": 3.2250070944428444e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 14,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "road:birchwood|thornbury",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: highfield (open), stonehill (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 128.353266332997,
+   "tool_seconds": 2.804200630635023e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 15,
+   "tool": "drop",
+   "args": {
+    "item": "radio_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "item:radio_1"
+   ],
+   "data": {
+    "item": "radio_1",
+    "type": "radio",
+    "location": "birchwood",
+    "inventory": []
+   },
+   "text": "You dropped radio_1 (radio) at birchwood. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "radio",
+     "item_id": "radio_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 128.3552781670587,
+   "tool_seconds": 1.850002445280552e-05,
+   "injector_seconds": 6.670597940683365e-07
+  },
+  {
+   "index": 16,
+   "tool": "move",
+   "args": {
+    "location": "highfield"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "road:birchwood|highfield",
+    "location:highfield"
+   ],
+   "data": {
+    "location": "highfield",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to highfield. Roads from here: birchwood (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 128.3568020000821,
+   "tool_seconds": 2.0249979570508003e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 17,
+   "tool": "pick",
+   "args": {
+    "item": "paper_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 14,
+   "resources": [
+    "item:paper_1"
+   ],
+   "data": {
+    "item": "paper_1",
+    "type": "paper",
+    "location": "highfield",
+    "inventory": [
+     "paper_1"
+    ]
+   },
+   "text": "You picked up paper_1 (paper). Inventory (1/3): paper_1 (paper).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "paper",
+     "item_id": "paper_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 128.35845629207324,
+   "tool_seconds": 2.520799171179533e-05,
+   "injector_seconds": 8.329516276717186e-07
+  },
+  {
+   "index": 18,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 15,
+   "resources": [
+    "road:birchwood|highfield",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "highfield",
+    "adjacent": [
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: highfield (open), stonehill (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 128.36005991708953,
+   "tool_seconds": 1.9415980204939842e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 19,
+   "tool": "move",
+   "args": {
+    "location": "stonehill"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 16,
+   "resources": [
+    "road:birchwood|stonehill",
+    "location:stonehill"
+   ],
+   "data": {
+    "location": "stonehill",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "dunmore",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to stonehill. Roads from here: birchwood (open), dunmore (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 128.36156525008846,
+   "tool_seconds": 1.7000013031065464e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 20,
+   "tool": "drop",
+   "args": {
+    "item": "paper_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 17,
+   "resources": [
+    "item:paper_1"
+   ],
+   "data": {
+    "item": "paper_1",
+    "type": "paper",
+    "location": "stonehill",
+    "inventory": []
+   },
+   "text": "You dropped paper_1 (paper) at stonehill. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "paper",
+     "item_id": "paper_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 128.36305545805953,
+   "tool_seconds": 2.4999957531690598e-05,
+   "injector_seconds": 7.080379873514175e-07
+  },
+  {
+   "index": 21,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 18,
+   "resources": [
+    "road:dunmore|stonehill",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "stonehill",
+    "adjacent": [
+     {
+      "location": "stonehill",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: stonehill (open), yarrow (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 128.36462345800828,
+   "tool_seconds": 1.433398574590683e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 22,
+   "tool": "move",
+   "args": {
+    "location": "yarrow"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 19,
+   "resources": [
+    "road:dunmore|yarrow",
+    "location:yarrow"
+   ],
+   "data": {
+    "location": "yarrow",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to yarrow. Roads from here: dunmore (open), juniper (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 128.36595737503376,
+   "tool_seconds": 1.5874975360929966e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 23,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 20,
+   "resources": [
+    "road:juniper|yarrow",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "yarrow",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), glenhaven (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 128.36720833310392,
+   "tool_seconds": 1.4458899386227131e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 24,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 21,
+   "resources": [
+    "road:eastbrook|juniper",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: juniper (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 128.368547125021,
+   "tool_seconds": 1.2958073057234287e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 25,
+   "tool": "pick",
+   "args": {
+    "item": "water_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 22,
+   "resources": [
+    "item:water_1"
+   ],
+   "data": {
+    "item": "water_1",
+    "type": "water",
+    "location": "eastbrook",
+    "inventory": [
+     "water_1"
+    ]
+   },
+   "text": "You picked up water_1 (water). Inventory (1/3): water_1 (water).",
+   "subgoal_events": [
+    {
+     "count": 7,
+     "job_id": "job_3",
+     "kind": "pick",
+     "item_type": "water",
+     "item_id": "water_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 128.36979112506378,
+   "tool_seconds": 1.5832949429750443e-05,
+   "injector_seconds": 5.420297384262085e-07
+  },
+  {
+   "index": 26,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 23,
+   "resources": [
+    "road:eastbrook|juniper",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), glenhaven (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 128.3709641250316,
+   "tool_seconds": 1.2582982890307903e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 27,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 24,
+   "resources": [
+    "road:juniper|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to zephyr. Roads from here: juniper (open), pinecrest (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 128.37206045805942,
+   "tool_seconds": 9.041978046298027e-06,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 28,
+   "tool": "pick",
+   "args": {
+    "item": "flour_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 25,
+   "resources": [
+    "item:flour_1"
+   ],
+   "data": {
+    "item": "flour_1",
+    "type": "flour",
+    "location": "zephyr",
+    "inventory": [
+     "water_1",
+     "flour_1"
+    ]
+   },
+   "text": "You picked up flour_1 (flour). Inventory (2/3): water_1 (water), flour_1 (flour).",
+   "subgoal_events": [
+    {
+     "count": 8,
+     "job_id": "job_3",
+     "kind": "pick",
+     "item_type": "flour",
+     "item_id": "flour_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 128.37306091701612,
+   "tool_seconds": 1.4458084478974342e-05,
+   "injector_seconds": 4.5797787606716156e-07
+  },
+  {
+   "index": 29,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 26,
+   "resources": [
+    "road:juniper|zephyr",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), glenhaven (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 128.37429795810021,
+   "tool_seconds": 1.2499978765845299e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 30,
+   "tool": "move",
+   "args": {
+    "location": "yarrow"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 27,
+   "resources": [
+    "road:juniper|yarrow",
+    "location:yarrow"
+   ],
+   "data": {
+    "location": "yarrow",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to yarrow. Roads from here: dunmore (open), juniper (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 128.3755623330362,
+   "tool_seconds": 1.1958996765315533e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 31,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 28,
+   "resources": [
+    "road:dunmore|yarrow",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "yarrow",
+    "adjacent": [
+     {
+      "location": "stonehill",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: stonehill (open), yarrow (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 128.3767775830347,
+   "tool_seconds": 1.108401920646429e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 32,
+   "tool": "use",
+   "args": {
+    "station": "oven_2",
+    "items": [
+     "flour_1",
+     "water_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 29,
+   "resources": [
+    "station:oven_2",
+    "item:flour_1",
+    "item:water_1"
+   ],
+   "data": {
+    "station": "oven_2",
+    "consumed": [
+     "flour_1",
+     "water_1"
+    ],
+    "output": "bread_1",
+    "output_type": "bread",
+    "inventory": [
+     "bread_1"
+    ]
+   },
+   "text": "oven_2 consumed flour_1, water_1 and produced bread_1 (bread). Inventory (1/3): bread_1 (bread).",
+   "subgoal_events": [
+    {
+     "count": 9,
+     "job_id": "job_3",
+     "kind": "use",
+     "item_type": "bread",
+     "item_id": "bread_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 128.378041167045,
+   "tool_seconds": 3.0250055715441704e-05,
+   "injector_seconds": 4.5797787606716156e-07
+  },
+  {
+   "index": 33,
+   "tool": "move",
+   "args": {
+    "location": "yarrow"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 30,
+   "resources": [
+    "road:dunmore|yarrow",
+    "location:yarrow"
+   ],
+   "data": {
+    "location": "yarrow",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to yarrow. Roads from here: dunmore (open), juniper (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 128.3792948750779,
+   "tool_seconds": 8.124974556267262e-06,
+   "injector_seconds": 8.288770914077759e-08
+  },
+  {
+   "index": 34,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 31,
+   "resources": [
+    "road:thornbury|yarrow",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "yarrow",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: birchwood (open), yarrow (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 128.3803485420067,
+   "tool_seconds": 1.0707997716963291e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 35,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 32,
+   "resources": [
+    "road:birchwood|thornbury",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: highfield (open), stonehill (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 128.38147675001528,
+   "tool_seconds": 1.0500079952180386e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 36,
+   "tool": "drop",
+   "args": {
+    "item": "bread_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 33,
+   "resources": [
+    "item:bread_1"
+   ],
+   "data": {
+    "item": "bread_1",
+    "type": "bread",
+    "location": "birchwood",
+    "inventory": []
+   },
+   "text": "You dropped bread_1 (bread) at birchwood. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 10,
+     "job_id": "job_3",
+     "kind": "deliver",
+     "item_type": "bread",
+     "item_id": "bread_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 10,
+   "disruptions_fired": [],
+   "t_start": 128.38266429200303,
+   "tool_seconds": 1.2750038877129555e-05,
+   "injector_seconds": 3.7497375160455704e-07
+  }
+ ],
+ "m3": [],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "juniper"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_2",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "paper_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "stonehill"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "water_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "item_at",
+        "item": "water_1",
+        "location": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "riverton"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "fairview"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "millbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "road_open",
+        "from": "fairview",
+        "to": "millbrook"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "millbrook",
+        "to": "pinecrest"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "zephyr"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "zephyr"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "oven_2",
+       "items": [
+        "flour_1",
+        "water_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "station_online",
+        "station": "oven_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "bread"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "bread"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "bread"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "bread"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to complete three jobs: deliver paper to stonehill, make a radio (radio_shell + battery) and deliver to birchwood, and make bread (flour + water) and deliver to birchwood. I'm at birchwood. Let me plan the most efficient route. \n\nItems needed:\n- paper_1 at highfield -> deliver to stonehill\n- radio_shell_1 at glenhaven, battery_1 at glenhaven -> make radio at repair_bench (eastbrook or juniper) -> deliver to birchwood\n- flour_1 at zephyr, water_1 at eastbrook -> make bread at oven (oakridge or dunmore) -> deliver to birchwood\n\nLet me think about the route:\n1. First, get paper from highfield and deliver to stonehill.\n   - birchwood -> highfield (get paper_1) -> stonehill (drop paper_1)\n   \n2. Then get radio_shell and battery from glenhaven, make radio at repair_bench, deliver to birchwood.\n   - stonehill -> dunmore -> yarrow -> juniper -> glenhaven (get radio_shell_1, battery_1)\n   - glenhaven -> juniper (repair_bench_2) -> use to make radio\n   - juniper -> yarrow -> thornbury -> birchwood (drop radio)\n   \n3. Then get flour from zephyr and water from eastbrook, make bread at oven, deliver to birchwood.\n   - birchwood -> thornbury -> zephyr (get flour_1)\n   - zephyr -> thornbury -> yarrow -> juniper -> eastbrook (get water_1)\n   - eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr... wait, that's not right.\n   \nLet me reconsider. After making the radio and delivering to birchwood:\n- birchwood -> thornbury -> zephyr (get flour_1)\n- zephyr -> thornbury -> yarrow -> juniper -> eastbrook (get water_1)\n- Now I have flour_1 and water_1. I need to go to an oven. oven_1 at oakridge or oven_2 at dunmore.\n- eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr -> thornbury -> yarrow -> juniper -> glenhaven -> oakridge (oven_1)\n  That's a long way. \n- Or eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr -> thornbury -> yarrow -> juniper -> glenhaven -> oakridge\n  Actually, let me check: eastbrook <-> riverton, riverton <-> fairview, fairview <-> millbrook, millbrook <-> pinecrest, pinecrest <-> zephyr, zephyr <-> thornbury, thornbury <-> yarrow, yarrow <-> juniper, juniper <-> glenhaven, glenhaven <-> oakridge. That's 10 moves.\n- Or from eastbrook: eastbrook <-> riverton <-> fairview <-> millbrook <-> pinecrest <-> zephyr <-> thornbury <-> yarrow <-> juniper <-> glenhaven <-> oakridge. Still long.\n- What about oven_2 at dunmore? From eastbrook: eastbrook <-> riverton <-> fairview <-> millbrook <-> pinecrest <-> zephyr <-> thornbury <-> yarrow <-> juniper <-> glenhaven <-> oakridge... no, dunmore is connected to stonehill and yarrow. So from eastbrook to dunmore: eastbrook <-> riverton <-> fairview <-> millbrook <-> pinecrest <-> zephyr <-> thornbury <-> yarrow <-> dunmore. That's 8 moves.\n\nActually, let me reconsider the whole plan. Maybe I should do things in a different order to minimize travel.\n\nLet me think about what's where:\n- paper_1: highfield\n- radio_shell_1: glenhaven\n- battery_1: glenhaven\n- flour_1: zephyr\n- water_1: eastbrook\n\nStations:\n- repair_bench_1: eastbrook\n- repair_bench_2: juniper\n- oven_1: oakridge\n- oven_2: dunmore\n\nI'm at birchwood.\n\nOption A: Do paper first, then radio, then bread.\n1. birchwood -> highfield (get paper) -> stonehill (drop paper) [2 moves + 1 pick + 1 drop = 4 actions]\n2. stonehill -> dunmore -> yarrow -> juniper -> glenhaven (get radio_shell, battery) [4 moves + 2 picks = 6 actions]\n3. glenhaven -> juniper (use repair_bench_2) [1 move + 1 use = 2 actions]\n4. juniper -> yarrow -> thornbury -> birchwood (drop radio) [3 moves + 1 drop = 4 actions]\n5. birchwood -> thornbury -> zephyr (get flour) [2 moves + 1 pick = 3 actions]\n6. zephyr -> thornbury -> yarrow -> juniper -> eastbrook (get water) [4 moves + 1 pick = 5 actions]\n7. Now I have flour and water. Go to oven. oven_2 at dunmore: eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr -> thornbury -> yarrow -> dunmore [8 moves]\n   Or oven_1 at oakridge: eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr -> thornbury -> yarrow -> juniper -> glenhaven -> oakridge [10 moves]\n   dunmore is closer. So go to dunmore.\n8. dunmore (use oven_2) [1 use = 1 action]\n9. dunmore -> yarrow -> thornbury -> birchwood (drop bread) [3 moves + 1 drop = 4 actions]\n\nTotal moves: 2+4+1+3+2+4+8+3 = 27 moves\nTotal actions: 27 moves + 2 picks (paper, radio_shell) + 1 pick (battery) + 1 use (radio) + 1 drop (radio) + 1 pick (flour) + 1 pick (water) + 1 use (bread) + 1 drop (bread) + 1 drop (paper) = 27 + 10 = 37 actions\n\nWait, let me recount. Actually, I can carry 3 items. Let me see if I can combine some trips.\n\nActually, the issue is that I need to pick up items at different locations. Let me see if there's a better order.\n\nWhat if I do the radio first? \n1. birchwood -> thornbury -> yarrow -> juniper -> glenhaven (get radio_shell, battery) [4 moves + 2 picks]\n2. glenhaven -> juniper (use repair_bench_2) [1 move + 1 use]\n3. juniper -> yarrow -> thornbury -> birchwood (drop radio) [3 moves + 1 drop]\n4. birchwood -> highfield (get paper) [1 move + 1 pick]\n5. highfield -> birchwood -> stonehill (drop paper) [2 moves + 1 drop]\n6. stonehill -> dunmore -> yarrow -> juniper -> eastbrook (get water) [4 moves + 1 pick]\n7. eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr (get flour) [5 moves + 1 pick]\n8. zephyr -> thornbury -> yarrow -> dunmore (use oven_2) [3 moves + 1 use]\n9. dunmore -> yarrow -> thornbury -> birchwood (drop bread) [3 moves + 1 drop]\n\nTotal moves: 4+1+3+1+2+4+5+3+3 = 26 moves\nTotal actions: 26 + 2+1+1+1+1+1+1+1+1 = 26 + 10 = 36 actions\n\nHmm, similar. Let me think about whether I can do better.\n\nActually, wait. For job 3, I need flour and water. flour is at zephyr, water is at eastbrook. I need to pick up both and take them to an oven. \n\nWhat if I pick up water first, then flour, then go to oven? Or flour first, then water?\n\nLet me try: After delivering radio to birchwood:\n- birchwood -> thornbury -> zephyr (get flour) [2 moves + 1 pick]\n- zephyr -> thornbury -> yarrow -> juniper -> eastbrook (get water) [4 moves + 1 pick]\n- Now I have flour and water. I need to go to an oven. \n  - oven_2 at dunmore: from eastbrook, eastbrook <-> riverton <-> fairview <-> millbrook <-> pinecrest <-> zephyr <-> thornbury <-> yarrow <-> dunmore [8 moves]\n  - oven_1 at oakridge: from eastbrook, eastbrook <-> riverton <-> fairview <-> millbrook <-> pinecrest <-> zephyr <-> thornbury <-> yarrow <-> juniper <-> glenhaven <-> oakridge [10 moves]\n  \n  So dunmore is closer. \n- eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr -> thornbury -> yarrow -> dunmore [8 moves]\n- dunmore (use oven_2) [1 use]\n- dunmore -> yarrow -> thornbury -> birchwood (drop bread) [3 moves + 1 drop]\n\nThat's 2+4+8+3 = 17 moves for the bread part, plus 4 picks/uses/drops.\n\nAlternatively, what if I go to oven_1 at oakridge? That's 10 moves from eastbrook, which is worse.\n\nWhat if I pick up water first, then flour?\n- birchwood -> thornbury -> yarrow -> juniper -> eastbrook (get water) [4 moves + 1 pick]\n- eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr (get flour) [5 moves + 1 pick]\n- zephyr -> thornbury -> yarrow -> dunmore (use oven_2) [3 moves + 1 use]\n- dunmore -> yarrow -> thornbury -> birchwood (drop bread) [3 moves + 1 drop]\n\nThat's 4+5+3+3 = 15 moves, plus 4 actions. Better!\n\nSo the plan:\n1. birchwood -> thornbury -> yarrow -> juniper -> glenhaven (get radio_shell_1, battery_1) [4 moves + 2 picks]\n2. glenhaven -> juniper (use repair_bench_2) [1 move + 1 use]\n3. juniper -> yarrow -> thornbury -> birchwood (drop radio) [3 moves + 1 drop]\n4. birchwood -> highfield (get paper_1) [1 move + 1 pick]\n5. highfield -> birchwood -> stonehill (drop paper_1) [2 moves + 1 drop]\n6. stonehill -> dunmore -> yarrow -> juniper -> eastbrook (get water_1) [4 moves + 1 pick]\n7. eastbrook -> riverton -> fairview -> millbrook -> pinecrest -> zephyr (get flour_1) [5 moves + 1 pick]\n8. zephyr -> thornbury -> yarrow -> dunmore (use oven_2) [3 moves + 1 use]\n9. dunmore -> yarrow -> thornbury -> birchwood (drop bread) [3 moves + 1 drop]\n\nTotal moves: 4+1+3+1+2+4+5+3+3 = 26 moves\nTotal actions: 26 + 2+1+1+1+1+1+1+1+1 = 26 + 10 = 36 actions\n\nWait, I need to double-check the roads. Let me verify each move:\n1. birchwood -> thornbury: open\n   thornbury -> yarrow: open\n   yarrow -> juniper: open\n   juniper -> glenhaven: open\n2. glenhaven -> juniper: open\n3. juniper -> yarrow: open\n   yarrow -> thornbury: open\n   thornbury -> birchwood: open\n4. birchwood -> highfield: open\n5. highfield -> birchwood: open\n   birchwood -> stonehill: open\n6. stonehill -> dunmore: open\n   dunmore -> yarrow: open\n   yarrow -> juniper: open\n   juniper -> eastbrook: open\n7. eastbrook -> riverton: open\n   riverton -> fairview: open\n   fairview -> millbrook: open\n   millbrook -> pinecrest: open\n   pinecrest -> zephyr: open\n8. zephyr -> thornbury: open\n   thornbury -> yarrow: open\n   yarrow -> dunmore: open\n9. dunmore -> yarrow: open\n   yarrow -> thornbury: open\n   thornbury -> birchwood: open\n\nAll roads are open. Good.\n\nNow let me write the plan with preconditions.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "rewrite",
+    "start": 8,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "juniper"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_2",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "paper_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "stonehill"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "water_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "item_at",
+        "item": "water_1",
+        "location": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "juniper"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "zephyr"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "zephyr"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "juniper"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "oven_2",
+       "items": [
+        "flour_1",
+        "water_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "station_online",
+        "station": "oven_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am at juniper carrying radio_1. I need to deliver it to birchwood (job_2). Then I need to pick up paper_1 from highfield and deliver it to stonehill (job_1). Finally, I need to make bread from flour_1 (zephyr) and water_1 (eastbrook) at an oven and deliver it to birchwood (job_3). I will route efficiently: Juniper -> Yarrow -> Thornbury -> Birchwood (drop radio). Then Birchwood -> Highfield (pick paper) -> Birchwood -> Stonehill (drop paper). Then Stonehill -> Dunmore -> Yarrow -> Juniper -> Eastbrook (pick water) -> Juniper -> Zephyr (pick flour) -> Juniper -> Yarrow -> Dunmore (use oven_2) -> Yarrow -> Thornbury -> Birchwood (drop bread).",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 8,
+     "call_index": 9,
+     "detail": "carrying(radio)"
+    },
+    "scope": "remaining",
+    "plan_version": 1,
+    "write_cap": null,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": []
+ },
+ "final_output": "{\"reasoning\": \"I am at juniper carrying radio_1. I need to deliver it to birchwood (job_2). Then I need to pick up paper_1 from highfield and deliver it to stonehill (job_1). Finally, I need to make bread from flour_1 (zephyr) and water_1 (eastbrook) at an oven and deliver it to birchwood (job_3). I will route efficiently: Juniper -> Yarrow -> Thornbury -> Birchwood (drop radio). Then Birchwood -> Highfield (pick paper) -> Birchwood -> Stonehill (drop paper). Then Stonehill -> Dunmore -> Yarrow -> Juniper -> Eastbrook (pick water) -> Juniper -> Zephyr (pick flour) -> Juniper -> Yarrow -> Dunmore (use oven_2) -> Yarrow -> Thornbury -> Birchwood (drop bread).\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"yarrow\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"juniper\"}, {\"type\": \"road_open\", \"from\": \"juniper\", \"to\": \"yarrow\"}, {\"type\": \"carrying\", \"item\": \"radio_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"thornbury\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"yarrow\"}, {\"type\": \"road_open\", \"from\": \"yarrow\", \"to\": \"thornbury\"}, {\"type\": \"carrying\", \"item\": \"radio_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"birchwood\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"thornbury\"}, {\"type\": \"road_open\", \"from\": \"thornbury\", \"to\": \"birchwood\"}, {\"type\": \"carrying\", \"item\": \"radio_1\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"radio_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"birchwood\"}, {\"type\": \"carrying\", \"item\": \"radio_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"highfield\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"birchwood\"}, {\"type\": \"road_open\", \"from\": \"birchwood\", \"to\": \"highfield\"}]}, {\"tool\": \"pick\", \"args\": {\"item\": \"paper_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"highfield\"}, {\"type\": \"item_at\", \"item\": \"paper_1\", \"location\": \"highfield\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"birchwood\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"highfield\"}, {\"type\": \"road_open\", \"from\": \"highfield\", \"to\": \"birchwood\"}, {\"type\": \"carrying\", \"item\": \"paper_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"stonehill\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"birchwood\"}, {\"type\": \"road_open\", \"from\": \"birchwood\", \"to\": \"stonehill\"}, {\"type\": \"carrying\", \"item\": \"paper_1\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"paper_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"stonehill\"}, {\"type\": \"carrying\", \"item\": \"paper_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"dunmore\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"stonehill\"}, {\"type\": \"road_open\", \"from\": \"stonehill\", \"to\": \"dunmore\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"yarrow\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"dunmore\"}, {\"type\": \"road_open\", \"from\": \"dunmore\", \"to\": \"yarrow\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"juniper\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"yarrow\"}, {\"type\": \"road_open\", \"from\": \"yarrow\", \"to\": \"juniper\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"eastbrook\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"juniper\"}, {\"type\": \"road_open\", \"from\": \"juniper\", \"to\": \"eastbrook\"}]}, {\"tool\": \"pick\", \"args\": {\"item\": \"water_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}, {\"type\": \"item_at\", \"item\": \"water_1\", \"location\": \"eastbrook\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"juniper\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}, {\"type\": \"road_open\", \"from\": \"eastbrook\", \"to\": \"juniper\"}, {\"type\": \"carrying\", \"item\": \"water_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"zephyr\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"juniper\"}, {\"type\": \"road_open\", \"from\": \"juniper\", \"to\": \"zephyr\"}, {\"type\": \"carrying\", \"item\": \"water_1\"}]}, {\"tool\": \"pick\", \"args\": {\"item\": \"flour_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"zephyr\"}, {\"type\": \"item_at\", \"item\": \"flour_1\", \"location\": \"zephyr\"}, {\"type\": \"carrying\", \"item\": \"water_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"juniper\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"zephyr\"}, {\"type\": \"road_open\", \"from\": \"zephyr\", \"to\": \"juniper\"}, {\"type\": \"carrying\", \"item\": \"water_1\"}, {\"type\": \"carrying\", \"item\": \"flour_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"yarrow\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"juniper\"}, {\"type\": \"road_open\", \"from\": \"juniper\", \"to\": \"yarrow\"}, {\"type\": \"carrying\", \"item\": \"water_1\"}, {\"type\": \"carrying\", \"item\": \"flour_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"dunmore\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"yarrow\"}, {\"type\": \"road_open\", \"from\": \"yarrow\", \"to\": \"dunmore\"}, {\"type\": \"carrying\", \"item\": \"water_1\"}, {\"type\": \"carrying\", \"item\": \"flour_1\"}]}, {\"tool\": \"use\", \"args\": {\"station\": \"oven_2\", \"items\": [\"flour_1\", \"water_1\"]}, \"preconditions\": [{\"type\": \"at\", \"location\": \"dunmore\"}, {\"type\": \"carrying\", \"item\": \"flour_1\"}, {\"type\": \"carrying\", \"item\": \"water_1\"}, {\"type\": \"station_online\", \"station\": \"oven_2\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"yarrow\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"dunmore\"}, {\"type\": \"road_open\", \"from\": \"dunmore\", \"to\": \"yarrow\"}, {\"type\": \"carrying\", \"item\": \"bread_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"thornbury\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"yarrow\"}, {\"type\": \"road_open\", \"from\": \"yarrow\", \"to\": \"thornbury\"}, {\"type\": \"carrying\", \"item\": \"bread_1\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"birchwood\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"thornbury\"}, {\"type\": \"road_open\", \"from\": \"thornbury\", \"to\": \"birchwood\"}, {\"type\": \"carrying\", \"item\": \"bread_1\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"bread_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"birchwood\"}, {\"type\": \"carrying\", \"item\": \"bread_1\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "birchwood",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "birchwood",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "juniper",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "millbrook",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "juniper",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "oakridge",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "oakridge",
+     "open": true
+    },
+    {
+     "a": "juniper",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "juniper",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "millbrook",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "thornbury",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "thornbury",
+     "b": "zephyr",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "oakridge",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "dunmore",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "highfield",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "riverton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "juniper",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "battery_1",
+     "type": "battery",
+     "location": "consumed"
+    },
+    {
+     "id": "bread_1",
+     "type": "bread",
+     "location": "birchwood"
+    },
+    {
+     "id": "flour_1",
+     "type": "flour",
+     "location": "consumed"
+    },
+    {
+     "id": "frame_1",
+     "type": "frame",
+     "location": "stonehill"
+    },
+    {
+     "id": "paper_1",
+     "type": "paper",
+     "location": "stonehill"
+    },
+    {
+     "id": "radio_1",
+     "type": "radio",
+     "location": "birchwood"
+    },
+    {
+     "id": "radio_shell_1",
+     "type": "radio_shell",
+     "location": "consumed"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "stonehill"
+    },
+    {
+     "id": "water_1",
+     "type": "water",
+     "location": "consumed"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 10,
+   "total_subgoals": 10,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:paper": true,
+      "job_1:deliver:paper": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:radio_shell": true,
+      "job_2:pick:battery": true,
+      "job_2:use:radio": true,
+      "job_2:deliver:radio": true
+     }
+    },
+    {
+     "id": "job_3",
+     "done": true,
+     "subgoals": {
+      "job_3:pick:flour": true,
+      "job_3:pick:water": true,
+      "job_3:use:bread": true,
+      "job_3:deliver:bread": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L20_D0_007",
+  "scenario_fingerprint": "72ee64c39fe86ace51d4a561c5a87ee8f2f6fbb182c8075991eee1458ce1113c",
+  "length_level": 20,
+  "disruption_level": 0,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 22,
+  "reference_actions": 22,
+  "action_cap": 49,
+  "write_calls": 33,
+  "invalid_write_calls": 0,
+  "read_calls": 4,
+  "subgoals_completed": 10,
+  "total_subgoals": 10,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2",
+   "job_3"
+  ],
+  "disruptions_scheduled": 0,
+  "disruptions_fired": 0,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0008,
+  "injector_seconds": 0.0
+ }
+}

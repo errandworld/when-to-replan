@@ -1,0 +1,2209 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D1_023",
+  "strategy": "local_repair",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L10_D1_023.json",
+  "scenario_fingerprint": "3fec7cba0e9c8c750d6a6219297dce43471b35eb611d7cab0a97ef9b3fa2cd61",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 96160,
+   "action_cap": 37,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at dunmore. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Make a bread at a oven from flour + water, then deliver it to yarrow.\n- job_2: Deliver a stamp to ashford.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1886,
+   "cached_input_tokens": 0,
+   "output_tokens": 895,
+   "latency_s": 15.9893610420404,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2669,
+   "cached_input_tokens": 0,
+   "output_tokens": 967,
+   "latency_s": 19.878276958013885,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 10
+  },
+  {
+   "call_index": 2,
+   "input_tokens": 2944,
+   "cached_input_tokens": 0,
+   "output_tokens": 179,
+   "latency_s": 4.877577875042334,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 18
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "ironbridge",
+      "name": "Ironbridge"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "millbrook",
+      "name": "Millbrook"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "queensway",
+      "name": "Queensway"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "yarrow",
+      "name": "Yarrow"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "ironbridge",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "oakridge",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "ironbridge",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "millbrook",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "queensway",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "queensway",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "thornbury",
+      "b": "zephyr",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "yarrow",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "millbrook",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "thornbury",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "oakridge",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "lakeside"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour",
+      "location": "yarrow"
+     },
+     {
+      "id": "paper_1",
+      "type": "paper",
+      "location": "pinecrest"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "dunmore"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "dunmore"
+     }
+    ]
+   },
+   "text": "Locations: ashford, clearwater, dunmore, eastbrook, glenhaven, ironbridge, lakeside, millbrook, oakridge, pinecrest, queensway, thornbury, upton, yarrow, zephyr.\nRoads:\n- ashford <-> ironbridge (open)\n- ashford <-> oakridge (open)\n- ashford <-> upton (open)\n- clearwater <-> glenhaven (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- dunmore <-> millbrook (open)\n- dunmore <-> pinecrest (open)\n- dunmore <-> zephyr (open)\n- eastbrook <-> glenhaven (open)\n- eastbrook <-> oakridge (open)\n- glenhaven <-> millbrook (open)\n- ironbridge <-> yarrow (open)\n- lakeside <-> millbrook (open)\n- lakeside <-> queensway (open)\n- pinecrest <-> yarrow (open)\n- queensway <-> upton (open)\n- thornbury <-> zephyr (open)\nStations:\n- oven_1 (oven) at yarrow, online\n- oven_2 (oven) at millbrook, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at thornbury, online\n- repair_bench_1 (repair_bench) at upton, online\n- repair_bench_2 (repair_bench) at oakridge, online\nItems:\n- card_1 (card) at lakeside\n- flour_1 (flour) at yarrow\n- paper_1 (paper) at pinecrest\n- stamp_1 (stamp) at dunmore\n- water_1 (water) at dunmore",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007312666974030435,
+   "tool_seconds": 2.295803278684616e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "dunmore",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to yarrow.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a stamp to ashford.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at dunmore.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to yarrow.\n- job_2 [pending]: Deliver a stamp to ashford.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.008667416987009346,
+   "tool_seconds": 1.1417083442211151e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 2,
+   "tool": "pick",
+   "args": {
+    "item": "water_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "item:water_1"
+   ],
+   "data": {
+    "item": "water_1",
+    "type": "water",
+    "location": "dunmore",
+    "inventory": [
+     "water_1"
+    ]
+   },
+   "text": "You picked up water_1 (water). Inventory (1/3): water_1 (water).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "water",
+     "item_id": "water_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 16.00470354198478,
+   "tool_seconds": 0.00019595806952565908,
+   "injector_seconds": 1.708301715552807e-05
+  },
+  {
+   "index": 3,
+   "tool": "pick",
+   "args": {
+    "item": "stamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "item:stamp_1"
+   ],
+   "data": {
+    "item": "stamp_1",
+    "type": "stamp",
+    "location": "dunmore",
+    "inventory": [
+     "water_1",
+     "stamp_1"
+    ]
+   },
+   "text": "You picked up stamp_1 (stamp). Inventory (2/3): water_1 (water), stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "stamp",
+     "item_id": "stamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 16.009356874972582,
+   "tool_seconds": 6.11250288784504e-05,
+   "injector_seconds": 8.875038474798203e-06
+  },
+  {
+   "index": 4,
+   "tool": "move",
+   "args": {
+    "location": "pinecrest"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "road:dunmore|pinecrest",
+    "location:pinecrest"
+   ],
+   "data": {
+    "location": "pinecrest",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to pinecrest. Roads from here: dunmore (open), yarrow (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 16.011414084001444,
+   "tool_seconds": 3.145798109471798e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "yarrow"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "road:pinecrest|yarrow",
+    "location:yarrow"
+   ],
+   "data": {
+    "location": "yarrow",
+    "previous": "pinecrest",
+    "adjacent": [
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to yarrow. Roads from here: ironbridge (open), pinecrest (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 16.01312074996531,
+   "tool_seconds": 1.3209064491093159e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 6,
+   "tool": "pick",
+   "args": {
+    "item": "flour_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "item:flour_1"
+   ],
+   "data": {
+    "item": "flour_1",
+    "type": "flour",
+    "location": "yarrow",
+    "inventory": [
+     "water_1",
+     "stamp_1",
+     "flour_1"
+    ]
+   },
+   "text": "You picked up flour_1 (flour). Inventory (3/3): water_1 (water), stamp_1 (stamp), flour_1 (flour).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "flour",
+     "item_id": "flour_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [
+    0
+   ],
+   "t_start": 16.01428783405572,
+   "tool_seconds": 1.2165983207523823e-05,
+   "injector_seconds": 0.0013698749244213104
+  },
+  {
+   "index": 7,
+   "tool": "use",
+   "args": {
+    "station": "oven_1",
+    "items": [
+     "flour_1",
+     "water_1"
+    ]
+   },
+   "ok": false,
+   "error": "station_offline",
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "station:oven_1",
+    "item:flour_1",
+    "item:water_1"
+   ],
+   "data": {
+    "station": "oven_1"
+   },
+   "text": "ERROR station_offline: oven_1 is offline.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 16.018762625055388,
+   "tool_seconds": 1.837499439716339e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 8,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "yarrow",
+    "inventory": [
+     {
+      "id": "water_1",
+      "type": "water"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to yarrow.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a stamp to ashford.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at yarrow.\nInventory (3/3): water_1 (water), stamp_1 (stamp), flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to yarrow.\n- job_2 [pending]: Deliver a stamp to ashford.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 16.020058874972165,
+   "tool_seconds": 2.2792024537920952e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 9,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "yarrow",
+    "name": "Yarrow",
+    "items": [],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "online": false
+     }
+    ],
+    "roads": [
+     {
+      "to": "ironbridge",
+      "open": true
+     },
+     {
+      "to": "pinecrest",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at yarrow.\nItems here: none.\nStations here: oven_1 (oven, offline).\nRoads from here: ironbridge (open), pinecrest (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 16.021500542061403,
+   "tool_seconds": 1.9916915334761143e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 10,
+   "tool": "move",
+   "args": {
+    "location": "pinecrest"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "road:pinecrest|yarrow",
+    "location:pinecrest"
+   ],
+   "data": {
+    "location": "pinecrest",
+    "previous": "yarrow",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to pinecrest. Roads from here: dunmore (open), yarrow (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 35.90353354206309,
+   "tool_seconds": 3.895792178809643e-05,
+   "injector_seconds": 2.0791776478290558e-07
+  },
+  {
+   "index": 11,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "road:dunmore|pinecrest",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "pinecrest",
+    "adjacent": [
+     {
+      "location": "millbrook",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: millbrook (open), pinecrest (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 35.905797042069025,
+   "tool_seconds": 1.1791940778493881e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 12,
+   "tool": "move",
+   "args": {
+    "location": "millbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "road:dunmore|millbrook",
+    "location:millbrook"
+   ],
+   "data": {
+    "location": "millbrook",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to millbrook. Roads from here: dunmore (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 35.907390041975304,
+   "tool_seconds": 2.8417096473276615e-05,
+   "injector_seconds": 2.50060111284256e-07
+  },
+  {
+   "index": 13,
+   "tool": "use",
+   "args": {
+    "station": "oven_2",
+    "items": [
+     "flour_1",
+     "water_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "station:oven_2",
+    "item:flour_1",
+    "item:water_1"
+   ],
+   "data": {
+    "station": "oven_2",
+    "consumed": [
+     "flour_1",
+     "water_1"
+    ],
+    "output": "bread_1",
+    "output_type": "bread",
+    "inventory": [
+     "stamp_1",
+     "bread_1"
+    ]
+   },
+   "text": "oven_2 consumed flour_1, water_1 and produced bread_1 (bread). Inventory (2/3): stamp_1 (stamp), bread_1 (bread).",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_1",
+     "kind": "use",
+     "item_type": "bread",
+     "item_id": "bread_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 35.909449417027645,
+   "tool_seconds": 6.387499161064625e-05,
+   "injector_seconds": 1.0830117389559746e-06
+  },
+  {
+   "index": 14,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "road:dunmore|millbrook",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "millbrook",
+    "adjacent": [
+     {
+      "location": "millbrook",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: millbrook (open), pinecrest (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 35.911056917044334,
+   "tool_seconds": 2.2541964426636696e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 15,
+   "tool": "move",
+   "args": {
+    "location": "pinecrest"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "road:dunmore|pinecrest",
+    "location:pinecrest"
+   ],
+   "data": {
+    "location": "pinecrest",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to pinecrest. Roads from here: dunmore (open), yarrow (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 35.912807999993674,
+   "tool_seconds": 1.937500201165676e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 16,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "pinecrest",
+    "inventory": [
+     {
+      "id": "stamp_1",
+      "type": "stamp"
+     },
+     {
+      "id": "bread_1",
+      "type": "bread"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to yarrow.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a stamp to ashford.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at pinecrest.\nInventory (2/3): stamp_1 (stamp), bread_1 (bread).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to yarrow.\n- job_2 [pending]: Deliver a stamp to ashford.",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 35.91441691701766,
+   "tool_seconds": 1.8000020645558834e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 17,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "pinecrest",
+    "name": "Pinecrest",
+    "items": [
+     {
+      "id": "paper_1",
+      "type": "paper"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "dunmore",
+      "open": true
+     },
+     {
+      "to": "yarrow",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at pinecrest.\nItems here: paper_1 (paper).\nStations here: none.\nRoads from here: dunmore (open), yarrow (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 35.9158378749853,
+   "tool_seconds": 1.2042000889778137e-05,
+   "injector_seconds": 4.190951585769653e-08
+  },
+  {
+   "index": 18,
+   "tool": "move",
+   "args": {
+    "location": "yarrow"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "road:pinecrest|yarrow",
+    "location:yarrow"
+   ],
+   "data": {
+    "location": "yarrow",
+    "previous": "pinecrest",
+    "adjacent": [
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to yarrow. Roads from here: ironbridge (open), pinecrest (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 40.796701417071745,
+   "tool_seconds": 3.733299672603607e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 19,
+   "tool": "drop",
+   "args": {
+    "item": "bread_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 14,
+   "resources": [
+    "item:bread_1"
+   ],
+   "data": {
+    "item": "bread_1",
+    "type": "bread",
+    "location": "yarrow",
+    "inventory": [
+     "stamp_1"
+    ]
+   },
+   "text": "You dropped bread_1 (bread) at yarrow. Inventory (1/3): stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "bread",
+     "item_id": "bread_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 40.79960949998349,
+   "tool_seconds": 5.437503568828106e-05,
+   "injector_seconds": 1.8330756574869156e-06
+  },
+  {
+   "index": 20,
+   "tool": "move",
+   "args": {
+    "location": "ironbridge"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 15,
+   "resources": [
+    "road:ironbridge|yarrow",
+    "location:ironbridge"
+   ],
+   "data": {
+    "location": "ironbridge",
+    "previous": "yarrow",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "yarrow",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to ironbridge. Roads from here: ashford (open), yarrow (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 40.801871167030185,
+   "tool_seconds": 1.5208031982183456e-05,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 21,
+   "tool": "move",
+   "args": {
+    "location": "ashford"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 16,
+   "resources": [
+    "road:ashford|ironbridge",
+    "location:ashford"
+   ],
+   "data": {
+    "location": "ashford",
+    "previous": "ironbridge",
+    "adjacent": [
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to ashford. Roads from here: ironbridge (open), oakridge (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 40.80374587501865,
+   "tool_seconds": 2.1792016923427582e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 22,
+   "tool": "drop",
+   "args": {
+    "item": "stamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 17,
+   "resources": [
+    "item:stamp_1"
+   ],
+   "data": {
+    "item": "stamp_1",
+    "type": "stamp",
+    "location": "ashford",
+    "inventory": []
+   },
+   "text": "You dropped stamp_1 (stamp) at ashford. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "stamp",
+     "item_id": "stamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 40.805541459005326,
+   "tool_seconds": 3.1374976970255375e-05,
+   "injector_seconds": 9.160721674561501e-07
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "station_offline",
+   "scheduled_trigger": 3,
+   "fired": true,
+   "step": 6,
+   "fired_at_subgoal": 3,
+   "target": "station:oven_1",
+   "detail": {
+    "station": "oven_1",
+    "station_type": "oven"
+   },
+   "cost_before": 5,
+   "cost_after": 11,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_1"
+   ],
+   "candidates_total": 2,
+   "candidates_evaluated": 2,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0014
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "water_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "water_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "oven_1",
+       "items": [
+        "flour_1",
+        "water_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "station_online",
+        "station": "oven_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "bread"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ironbridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "ironbridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ashford"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ironbridge"
+       },
+       {
+        "type": "road_open",
+        "from": "ironbridge",
+        "to": "ashford"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am at dunmore with water_1 and stamp_1. I need to make bread (flour+water) at an oven and deliver to yarrow, and deliver stamp to ashford. Flour is at yarrow. Ovens are at yarrow and millbrook. I'll pick up water and stamp, go to yarrow to pick up flour, use oven_1 at yarrow to make bread, then deliver bread to yarrow (already there) and stamp to ashford. Wait - I can carry 3 items. Let me plan: pick water_1, pick stamp_1, move to yarrow (via pinecrest or zephyr->thornbury->clearwater->upton->ashford... no, let me check roads). From dunmore: dunmore <-> pinecrest, dunmore <-> zephyr, dunmore <-> millbrook. Yarrow is connected to pinecrest and ironbridge. So dunmore -> pinecrest -> yarrow. At yarrow I pick flour_1, use oven_1 with flour_1 and water_1 to make bread. Then drop bread at yarrow (job_1 done). Then I need to deliver stamp to ashford. From yarrow: yarrow <-> pinecrest, yarrow <-> ironbridge. Ashford is connected to ironbridge, oakridge, upton. So yarrow -> ironbridge -> ashford. Drop stamp at ashford.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "repair",
+    "start": 5,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "water_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "water_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "millbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "millbrook"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "oven_2",
+       "items": [
+        "flour_1",
+        "water_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "station_online",
+        "station": "oven_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "millbrook",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "bread"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ironbridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "ironbridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ashford"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ironbridge"
+       },
+       {
+        "type": "road_open",
+        "from": "ironbridge",
+        "to": "ashford"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The oven at yarrow is offline. I need to use the other oven at millbrook. I am currently at yarrow with flour_1, water_1, and stamp_1. I must move to millbrook (via pinecrest or via ironbridge? No, yarrow connects to ironbridge and pinecrest. millbrook connects to dunmore, glenhaven, lakeside. Wait, let's check the map. yarrow <-> ironbridge, yarrow <-> pinecrest. millbrook <-> dunmore, millbrook <-> glenhaven, millbrook <-> lakeside. There is no direct road from yarrow to millbrook. I need to go yarrow -> pinecrest -> dunmore -> millbrook. Or yarrow -> ironbridge -> ashford -> upton -> clearwater -> thornbury -> zephyr -> dunmore -> millbrook? That's long. Let's check yarrow -> pinecrest -> dunmore -> millbrook. That's 3 moves. I have 3 items. I can carry them. I will move to millbrook, use oven_2, then I need to deliver the bread to yarrow. So I will have to go back to yarrow. Then deliver stamp to ashford. From yarrow, I can go to ironbridge -> ashford. So the plan is: move to pinecrest, move to dunmore, move to millbrook, use oven_2, move to dunmore, move to pinecrest, move to yarrow, drop bread, move to ironbridge, move to ashford, drop stamp. Wait, the rest of the plan starts with dropping bread at yarrow. So my replacement steps must end with me at yarrow carrying the bread and the stamp. The original step 5 was 'use'. The next step is 'drop bread at yarrow'. So I need to get to millbrook, make the bread, and get back to yarrow. Let's trace: Current: yarrow. Items: flour_1, water_1, stamp_1. 1. move to pinecrest. 2. move to dunmore. 3. move to millbrook. 4. use oven_2 with flour_1, water_1. (Now carrying bread, stamp_1). 5. move to dunmore. 6. move to pinecrest. 7. move to yarrow. Now I am at yarrow, carrying bread and stamp_1. The next step in the original plan is 'drop bread'. This fits perfectly.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   },
+   {
+    "version": 2,
+    "kind": "repair",
+    "start": 11,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "water_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "water_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "millbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "millbrook"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "oven_2",
+       "items": [
+        "flour_1",
+        "water_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "station_online",
+        "station": "oven_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "millbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "millbrook",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ironbridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "ironbridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ashford"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ironbridge"
+       },
+       {
+        "type": "road_open",
+        "from": "ironbridge",
+        "to": "ashford"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am currently at pinecrest, but the next step in the original plan (step 12) expects me to be at yarrow to move to ironbridge. I need to move to yarrow first to satisfy the precondition for step 12, and then drop the bread there to complete job_1.",
+    "warnings": [],
+    "llm_calls": [
+     2
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 5,
+     "call_index": 7,
+     "detail": "station_offline"
+    },
+    "scope": "step",
+    "plan_version": 1,
+    "write_cap": 6,
+    "cut": 1
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 11,
+     "call_index": 15,
+     "detail": "at(yarrow)"
+    },
+    "scope": "step",
+    "plan_version": 2,
+    "write_cap": 3,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "station_offline",
+    "fired": true,
+    "target": "station:oven_1",
+    "affected_jobs": [
+     "job_1"
+    ],
+    "recovered": true
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"I am currently at pinecrest, but the next step in the original plan (step 12) expects me to be at yarrow to move to ironbridge. I need to move to yarrow first to satisfy the precondition for step 12, and then drop the bread there to complete job_1.\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"yarrow\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"pinecrest\"}, {\"type\": \"road_open\", \"from\": \"pinecrest\", \"to\": \"yarrow\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"bread_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"yarrow\"}, {\"type\": \"carrying\", \"item\": \"bread_1\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "ashford",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "ironbridge",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "oakridge",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "millbrook",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "oakridge",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "millbrook",
+     "open": true
+    },
+    {
+     "a": "ironbridge",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "millbrook",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "queensway",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "queensway",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "thornbury",
+     "b": "zephyr",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "yarrow",
+     "online": false
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "millbrook",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "thornbury",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "oakridge",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "bread_1",
+     "type": "bread",
+     "location": "yarrow"
+    },
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "lakeside"
+    },
+    {
+     "id": "flour_1",
+     "type": "flour",
+     "location": "consumed"
+    },
+    {
+     "id": "paper_1",
+     "type": "paper",
+     "location": "pinecrest"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "ashford"
+    },
+    {
+     "id": "water_1",
+     "type": "water",
+     "location": "consumed"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 6,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:flour": true,
+      "job_1:pick:water": true,
+      "job_1:use:bread": true,
+      "job_1:deliver:bread": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:stamp": true,
+      "job_2:deliver:stamp": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D1_023",
+  "scenario_fingerprint": "3fec7cba0e9c8c750d6a6219297dce43471b35eb611d7cab0a97ef9b3fa2cd61",
+  "length_level": 10,
+  "disruption_level": 1,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 10,
+  "reference_actions": 16,
+  "action_cap": 37,
+  "write_calls": 17,
+  "invalid_write_calls": 1,
+  "read_calls": 6,
+  "subgoals_completed": 6,
+  "total_subgoals": 6,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2"
+  ],
+  "disruptions_scheduled": 1,
+  "disruptions_fired": 1,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0008,
+  "injector_seconds": 0.0014
+ }
+}

@@ -1,0 +1,4055 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D3_000",
+  "strategy": "local_repair",
+  "model": "qwen-27b",
+  "run": 3,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L10_D3_000.json",
+  "scenario_fingerprint": "587885bc9e05087fa2fb4f98bca6be7e8f9fe923a404b2dcaeeba7678db580f1",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 96160,
+   "action_cap": 47,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at glenhaven. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2: Deliver a lamp_base to thornbury.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1905,
+   "cached_input_tokens": 0,
+   "output_tokens": 865,
+   "latency_s": 13.931228582980111,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2742,
+   "cached_input_tokens": 0,
+   "output_tokens": 291,
+   "latency_s": 10.659842832945287,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 8
+  },
+  {
+   "call_index": 2,
+   "input_tokens": 2927,
+   "cached_input_tokens": 0,
+   "output_tokens": 266,
+   "latency_s": 10.187846416956745,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 12
+  },
+  {
+   "call_index": 3,
+   "input_tokens": 3064,
+   "cached_input_tokens": 0,
+   "output_tokens": 202,
+   "latency_s": 9.359772167052142,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 16
+  },
+  {
+   "call_index": 4,
+   "input_tokens": 3231,
+   "cached_input_tokens": 0,
+   "output_tokens": 1559,
+   "latency_s": 25.35686545795761,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 20
+  },
+  {
+   "call_index": 5,
+   "input_tokens": 3426,
+   "cached_input_tokens": 0,
+   "output_tokens": 366,
+   "latency_s": 8.506915749982,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 25
+  },
+  {
+   "call_index": 6,
+   "input_tokens": 3625,
+   "cached_input_tokens": 0,
+   "output_tokens": 186,
+   "latency_s": 4.383684750064276,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 30
+  },
+  {
+   "call_index": 7,
+   "input_tokens": 3768,
+   "cached_input_tokens": 0,
+   "output_tokens": 344,
+   "latency_s": 8.1168782080058,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 34
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "bulb_1",
+      "type": "bulb",
+      "location": "clearwater"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour",
+      "location": "birchwood"
+     },
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base",
+      "location": "glenhaven"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "fairview"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "birchwood"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- bulb_1 (bulb) at clearwater\n- flour_1 (flour) at birchwood\n- lamp_base_1 (lamp_base) at glenhaven\n- sugar_1 (sugar) at fairview\n- water_1 (water) at birchwood",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.006285957992076874,
+   "tool_seconds": 2.350006252527237e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [pending]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007683875039219856,
+   "tool_seconds": 1.1167023330926895e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 2,
+   "tool": "pick",
+   "args": {
+    "item": "lamp_base_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "item:lamp_base_1"
+   ],
+   "data": {
+    "item": "lamp_base_1",
+    "type": "lamp_base",
+    "location": "glenhaven",
+    "inventory": [
+     "lamp_base_1"
+    ]
+   },
+   "text": "You picked up lamp_base_1 (lamp_base). Inventory (1/3): lamp_base_1 (lamp_base).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "lamp_base",
+     "item_id": "lamp_base_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 13.9448875420494,
+   "tool_seconds": 0.00019162497483193874,
+   "injector_seconds": 1.2708012945950031e-05
+  },
+  {
+   "index": 3,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:birchwood|glenhaven",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: glenhaven (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 13.949608625029214,
+   "tool_seconds": 4.570803139358759e-05,
+   "injector_seconds": 3.330642357468605e-07
+  },
+  {
+   "index": 4,
+   "tool": "pick",
+   "args": {
+    "item": "flour_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "item:flour_1"
+   ],
+   "data": {
+    "item": "flour_1",
+    "type": "flour",
+    "location": "birchwood",
+    "inventory": [
+     "lamp_base_1",
+     "flour_1"
+    ]
+   },
+   "text": "You picked up flour_1 (flour). Inventory (2/3): lamp_base_1 (lamp_base), flour_1 (flour).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "flour",
+     "item_id": "flour_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [
+    0
+   ],
+   "t_start": 13.953067542053759,
+   "tool_seconds": 5.0332979299128056e-05,
+   "injector_seconds": 0.0031924579525366426
+  },
+  {
+   "index": 5,
+   "tool": "pick",
+   "args": {
+    "item": "water_1"
+   },
+   "ok": false,
+   "error": "item_not_here",
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "item:water_1"
+   ],
+   "data": {
+    "item": "water_1",
+    "location": "birchwood"
+   },
+   "text": "ERROR item_not_here: water_1 is not at birchwood.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 13.962546374998055,
+   "tool_seconds": 1.8249964341521263e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 6,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "birchwood",
+    "inventory": [
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at birchwood.\nInventory (2/3): lamp_base_1 (lamp_base), flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [pending]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 13.96482587500941,
+   "tool_seconds": 2.5667017325758934e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 7,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "birchwood",
+    "name": "Birchwood",
+    "items": [],
+    "stations": [
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at birchwood.\nItems here: none.\nStations here: oven_2 (oven, online).\nRoads from here: glenhaven (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 13.967108083073981,
+   "tool_seconds": 3.5291886888444424e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 8,
+   "tool": "move",
+   "args": {
+    "location": "glenhaven"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "road:birchwood|glenhaven",
+    "location:glenhaven"
+   ],
+   "data": {
+    "location": "glenhaven",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to glenhaven. Roads from here: birchwood (open), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 24.63093054201454,
+   "tool_seconds": 6.341596599668264e-05,
+   "injector_seconds": 2.919696271419525e-07
+  },
+  {
+   "index": 9,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "name": "Glenhaven",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "birchwood",
+      "open": true
+     },
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nItems here: none.\nStations here: none.\nRoads from here: birchwood (open), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 24.635368708055466,
+   "tool_seconds": 5.333393346518278e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 10,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "inventory": [
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nInventory (2/3): lamp_base_1 (lamp_base), flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [pending]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 24.638557792059146,
+   "tool_seconds": 2.6582973077893257e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 11,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "name": "Glenhaven",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "birchwood",
+      "open": true
+     },
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nItems here: none.\nStations here: none.\nRoads from here: birchwood (open), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 24.641194249968976,
+   "tool_seconds": 2.9292074032127857e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 12,
+   "tool": "move",
+   "args": {
+    "location": "upton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "road:glenhaven|upton",
+    "location:upton"
+   ],
+   "data": {
+    "location": "upton",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to upton. Roads from here: clearwater (open), fairview (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 34.833472250029445,
+   "tool_seconds": 6.362493149936199e-05,
+   "injector_seconds": 2.50060111284256e-07
+  },
+  {
+   "index": 13,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "name": "Upton",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "fairview",
+      "open": true
+     },
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at upton.\nItems here: none.\nStations here: print_shop_2 (print_shop, online).\nRoads from here: clearwater (open), fairview (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 34.83833279204555,
+   "tool_seconds": 5.062494892627001e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 14,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "inventory": [
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at upton.\nInventory (2/3): lamp_base_1 (lamp_base), flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [pending]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 34.8417545419652,
+   "tool_seconds": 3.783300053328276e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 15,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "upton",
+    "name": "Upton",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "fairview",
+      "open": true
+     },
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at upton.\nItems here: none.\nStations here: print_shop_2 (print_shop, online).\nRoads from here: clearwater (open), fairview (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 34.8448518330697,
+   "tool_seconds": 3.4624943509697914e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 16,
+   "tool": "move",
+   "args": {
+    "location": "clearwater"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "road:clearwater|upton",
+    "location:clearwater"
+   ],
+   "data": {
+    "location": "clearwater",
+    "previous": "upton",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to clearwater. Roads from here: kingsley (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 44.20969129202422,
+   "tool_seconds": 7.112498860806227e-05,
+   "injector_seconds": 3.330642357468605e-07
+  },
+  {
+   "index": 17,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "clearwater",
+    "name": "Clearwater",
+    "items": [
+     {
+      "id": "bulb_1",
+      "type": "bulb"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "kingsley",
+      "open": true
+     },
+     {
+      "to": "thornbury",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at clearwater.\nItems here: bulb_1 (bulb).\nStations here: none.\nRoads from here: kingsley (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 44.21410383307375,
+   "tool_seconds": 4.545890260487795e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 18,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "clearwater",
+    "inventory": [
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at clearwater.\nInventory (2/3): lamp_base_1 (lamp_base), flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [pending]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 44.2172038750723,
+   "tool_seconds": 2.8832932002842426e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 19,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "clearwater",
+    "name": "Clearwater",
+    "items": [
+     {
+      "id": "bulb_1",
+      "type": "bulb"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "kingsley",
+      "open": true
+     },
+     {
+      "to": "thornbury",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at clearwater.\nItems here: bulb_1 (bulb).\nStations here: none.\nRoads from here: kingsley (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 44.21990129200276,
+   "tool_seconds": 3.504101186990738e-05,
+   "injector_seconds": 1.658918336033821e-07
+  },
+  {
+   "index": 20,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "road:clearwater|thornbury",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "clearwater",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "clearwater",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: birchwood (open), clearwater (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 69.58191254199483,
+   "tool_seconds": 6.866606418043375e-05,
+   "injector_seconds": 2.919696271419525e-07
+  },
+  {
+   "index": 21,
+   "tool": "drop",
+   "args": {
+    "item": "lamp_base_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "item:lamp_base_1"
+   ],
+   "data": {
+    "item": "lamp_base_1",
+    "type": "lamp_base",
+    "location": "thornbury",
+    "inventory": [
+     "flour_1"
+    ]
+   },
+   "text": "You dropped lamp_base_1 (lamp_base) at thornbury. Inventory (1/3): flour_1 (flour).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "lamp_base",
+     "item_id": "lamp_base_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [
+    1
+   ],
+   "t_start": 69.5864741250407,
+   "tool_seconds": 6.587500683963299e-05,
+   "injector_seconds": 0.005802417057566345
+  },
+  {
+   "index": 22,
+   "tool": "move",
+   "args": {
+    "location": "clearwater"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "road:clearwater|thornbury",
+    "location:clearwater"
+   ],
+   "data": {
+    "location": "clearwater",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to clearwater. Roads from here: kingsley (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 69.6001530829817,
+   "tool_seconds": 3.8334052078425884e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 23,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "clearwater",
+    "inventory": [
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": true
+     }
+    ]
+   },
+   "text": "You are at clearwater.\nInventory (1/3): flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [done]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 69.60312395798974,
+   "tool_seconds": 2.5709043256938457e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 24,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "clearwater",
+    "name": "Clearwater",
+    "items": [
+     {
+      "id": "bulb_1",
+      "type": "bulb"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "kingsley",
+      "open": true
+     },
+     {
+      "to": "thornbury",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at clearwater.\nItems here: bulb_1 (bulb).\nStations here: none.\nRoads from here: kingsley (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 69.60578833299223,
+   "tool_seconds": 1.3875076547265053e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 25,
+   "tool": "move",
+   "args": {
+    "location": "upton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "road:clearwater|upton",
+    "location:upton"
+   ],
+   "data": {
+    "location": "upton",
+    "previous": "clearwater",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to upton. Roads from here: clearwater (open), fairview (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 78.11641958297696,
+   "tool_seconds": 7.504201494157314e-05,
+   "injector_seconds": 2.50060111284256e-07
+  },
+  {
+   "index": 26,
+   "tool": "move",
+   "args": {
+    "location": "glenhaven"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "road:glenhaven|upton",
+    "location:glenhaven"
+   ],
+   "data": {
+    "location": "glenhaven",
+    "previous": "upton",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to glenhaven. Roads from here: birchwood (open), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 78.12106333300471,
+   "tool_seconds": 5.050003528594971e-05,
+   "injector_seconds": 2.08965502679348e-07
+  },
+  {
+   "index": 27,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "name": "Glenhaven",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "birchwood",
+      "open": true
+     },
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nItems here: none.\nStations here: none.\nRoads from here: birchwood (open), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 78.12426733307075,
+   "tool_seconds": 4.52499371021986e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 28,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "inventory": [
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": true
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nInventory (1/3): flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [done]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 78.12734324997291,
+   "tool_seconds": 2.5250017642974854e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 29,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "name": "Glenhaven",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "birchwood",
+      "open": true
+     },
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nItems here: none.\nStations here: none.\nRoads from here: birchwood (open), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 78.13024170801509,
+   "tool_seconds": 3.26669542118907e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 30,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "road:birchwood|glenhaven",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: glenhaven (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 82.51899145799689,
+   "tool_seconds": 5.050003528594971e-05,
+   "injector_seconds": 2.9208604246377945e-07
+  },
+  {
+   "index": 31,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 14,
+   "resources": [
+    "road:birchwood|thornbury",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "clearwater",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: birchwood (open), clearwater (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 82.52356200001668,
+   "tool_seconds": 4.9166963435709476e-05,
+   "injector_seconds": 2.919696271419525e-07
+  },
+  {
+   "index": 32,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "thornbury",
+    "inventory": [
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a bread at a oven from flour + water, then deliver it to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a lamp_base to thornbury.",
+      "done": true
+     }
+    ]
+   },
+   "text": "You are at thornbury.\nInventory (1/3): flour_1 (flour).\nJobs:\n- job_1 [pending]: Make a bread at a oven from flour + water, then deliver it to glenhaven.\n- job_2 [done]: Deliver a lamp_base to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 82.52736358297989,
+   "tool_seconds": 3.170908894389868e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 33,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "thornbury",
+    "name": "Thornbury",
+    "items": [
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "birchwood",
+      "open": true
+     },
+     {
+      "to": "clearwater",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at thornbury.\nItems here: lamp_base_1 (lamp_base).\nStations here: none.\nRoads from here: birchwood (open), clearwater (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 82.53004425007384,
+   "tool_seconds": 3.1499890610575676e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 34,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 15,
+   "resources": [
+    "road:birchwood|thornbury",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "thornbury",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: glenhaven (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 90.65271729195956,
+   "tool_seconds": 5.6875054724514484e-05,
+   "injector_seconds": 4.169996827840805e-07
+  },
+  {
+   "index": 35,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "birchwood",
+    "name": "Birchwood",
+    "items": [],
+    "stations": [
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "thornbury",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at birchwood.\nItems here: none.\nStations here: oven_2 (oven, online).\nRoads from here: glenhaven (open), thornbury (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 90.65696591697633,
+   "tool_seconds": 4.770804662257433e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "moved_item",
+   "scheduled_trigger": 2,
+   "fired": true,
+   "step": 4,
+   "fired_at_subgoal": 2,
+   "target": "item:water_1",
+   "detail": {
+    "item": "water_1",
+    "item_type": "water",
+    "from": "birchwood",
+    "to": "stonehill",
+    "map_updated": true
+   },
+   "cost_before": 7,
+   "cost_after": 15,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_1"
+   ],
+   "candidates_total": 14,
+   "candidates_evaluated": 1,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0032
+  },
+  {
+   "index": 1,
+   "type": "stale_map",
+   "scheduled_trigger": 3,
+   "fired": true,
+   "step": 21,
+   "fired_at_subgoal": 3,
+   "target": "item:water_1",
+   "detail": {
+    "item": "water_1",
+    "item_type": "water",
+    "from": "stonehill",
+    "to": "ashford",
+    "map_updated": false
+   },
+   "cost_before": 13,
+   "cost_after": 14,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_1"
+   ],
+   "candidates_total": 14,
+   "candidates_evaluated": 4,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0058
+  },
+  {
+   "index": 2,
+   "type": "road_closure",
+   "scheduled_trigger": 4,
+   "fired": false,
+   "step": 36,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "water_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "water_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "oven_2",
+       "items": [
+        "flour_1",
+        "water_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "station_online",
+        "station": "oven_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to make bread (flour+water at an oven) and deliver it to glenhaven, and deliver lamp_base_1 to thornbury. I'm at glenhaven with lamp_base_1 here. I can carry 3 items. Plan: pick lamp_base_1, go to birchwood (has flour_1, water_1, oven_2), pick flour_1 and water_1, use oven_2 to make bread, then I have bread + lamp_base_1 (2 items). Deliver bread to glenhaven (go back), then deliver lamp_base_1 to thornbury. But wait - I need to deliver bread to glenhaven AND lamp_base to thornbury. Let me think about the route. From glenhaven -> birchwood (open). At birchwood: pick flour_1, water_1, use oven_2 -> bread. Now carrying bread + lamp_base_1. Go to glenhaven, drop bread. Then go to thornbury via birchwood (birchwood <-> thornbury open). Drop lamp_base_1. That works.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "repair",
+    "start": 3,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "oven_2",
+       "items": [
+        "flour_1",
+        "water_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "flour_1"
+       },
+       {
+        "type": "carrying",
+        "item": "water_1"
+       },
+       {
+        "type": "station_online",
+        "station": "oven_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The water item is not at birchwood as expected. I need to find it. The map listed it at birchwood, but it's not there. I should check other locations. Let me look at the map again to see if there are other water items or if I need to search. Actually, the map only listed water_1 at birchwood. Since it's not there, maybe it moved or the map is wrong. I need to find water to make bread. Let me check if there's water elsewhere. The map didn't list any other water. Maybe I need to go to a different location to find water, or maybe I can use a different recipe? No, the job specifically asks for bread from flour + water. I must find water. Let me check nearby locations. I'm at birchwood. Neighbors are glenhaven and thornbury. Let me check glenhaven first since I started there.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   },
+   {
+    "version": 2,
+    "kind": "repair",
+    "start": 5,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The previous plan failed because water_1 was not at birchwood. I am currently at glenhaven carrying lamp_base_1 and flour_1. I need to find water_1. The map listed it at birchwood, but it's gone. I will check other locations. Upton is adjacent to glenhaven and has a print shop, but no water listed. Let's look around glenhaven first to be sure, then maybe check upton or highfield. Actually, the map said water_1 is at birchwood. It might have moved or been taken. Let's look at birchwood again? No, I just left. Let's check upton. Wait, I can only carry 3 items. I have 2. I need water. Let's go to upton and look.",
+    "warnings": [],
+    "llm_calls": [
+     2
+    ]
+   },
+   {
+    "version": 3,
+    "kind": "repair",
+    "start": 7,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "bread_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "carrying",
+        "item": "bread_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The previous plan failed because water_1 was not at birchwood. I am currently at upton. I need to find water_1. The map listed it at birchwood, but it's gone. I will check clearwater (adjacent to upton) as a likely alternative location for water, or perhaps it moved. If not there, I'll need to search other locations. However, looking at the map, clearwater is a water-related name. Let's go to clearwater to look for water_1.",
+    "warnings": [],
+    "llm_calls": [
+     3
+    ]
+   },
+   {
+    "version": 4,
+    "kind": "repair",
+    "start": 9,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The previous plan failed because water_1 was not at birchwood, so bread could not be made. I am currently at clearwater carrying lamp_base_1 and flour_1. I need to find water_1 to make bread. The map listed water_1 at birchwood, but it's gone. I will check other locations. First, I'll go to thornbury to drop the lamp_base (job_2) since I'm close (clearwater <-> thornbury is open). Then I need to find water. I'll check fairview or other spots. Actually, let's drop the lamp first to secure that job, then hunt for water. Wait, I have flour. If I find water, I can make bread. Let's go to thornbury first.",
+    "warnings": [],
+    "llm_calls": [
+     4
+    ]
+   },
+   {
+    "version": 5,
+    "kind": "repair",
+    "start": 12,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The plan to deliver lamp_base_1 to thornbury is already complete (job_2 is done). The remaining job is to make bread (flour + water) and deliver it to glenhaven. I am currently at clearwater with flour_1. I need to find water_1. The map said water_1 was at birchwood, but it wasn't there. I should check other locations. Let's go to birchwood again to double-check, or maybe it moved. Actually, let's look at the map again to see if water_1 is listed elsewhere or if I missed it. The map said water_1 at birchwood. It wasn't there. Maybe it's at glenhaven? Or upton? Let's try glenhaven first since it's close and I need to deliver there anyway. If not, I'll check upton. Wait, I can only carry 3 items. I have flour_1. I need water_1. Let's go to glenhaven and look.",
+    "warnings": [],
+    "llm_calls": [
+     5
+    ]
+   },
+   {
+    "version": 6,
+    "kind": "repair",
+    "start": 15,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The previous plan failed because it assumed I was at birchwood, but I am actually at glenhaven. I need to navigate from glenhaven to thornbury to drop the lamp_base. The most direct route is glenhaven -> birchwood -> thornbury.",
+    "warnings": [],
+    "llm_calls": [
+     6
+    ]
+   },
+   {
+    "version": 7,
+    "kind": "repair",
+    "start": 17,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "flour_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "flour_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "road_open",
+        "from": "thornbury",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The previous plan failed because it tried to drop an item that was already dropped or not carried. Looking at the history, job_2 (deliver lamp_base to thornbury) is already marked as done in step [23]. The only remaining job is job_1: make bread (flour + water) and deliver to glenhaven. I am currently at thornbury carrying flour_1. I need to find water. The map said water_1 was at birchwood, but step [5] showed it wasn't there. I need to search for water. Let's check other locations. I have flour. I need water. I will go to birchwood again to check, or maybe it moved. Actually, let's look at the map again. water_1 was at birchwood. It might have moved. I'll go to birchwood and look. If not there, I'll check other places. But first, I am at thornbury. I need to get to an oven. Ovens are at riverton and birchwood. I have flour. I need water. Let's go to birchwood first to check for water and the oven.",
+    "warnings": [],
+    "llm_calls": [
+     7
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 3,
+     "call_index": 5,
+     "detail": "item_not_here"
+    },
+    "scope": "step",
+    "plan_version": 1,
+    "write_cap": 8,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 5,
+     "call_index": 9,
+     "detail": "at(birchwood)"
+    },
+    "scope": "step",
+    "plan_version": 2,
+    "write_cap": null,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 7,
+     "call_index": 13,
+     "detail": "at(birchwood)"
+    },
+    "scope": "step",
+    "plan_version": 3,
+    "write_cap": 3,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 9,
+     "call_index": 17,
+     "detail": "at(glenhaven)"
+    },
+    "scope": "step",
+    "plan_version": 4,
+    "write_cap": 3,
+    "cut": 28
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 12,
+     "call_index": 22,
+     "detail": "at(glenhaven)"
+    },
+    "scope": "step",
+    "plan_version": 5,
+    "write_cap": 4,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 15,
+     "call_index": 27,
+     "detail": "at(birchwood)"
+    },
+    "scope": "step",
+    "plan_version": 6,
+    "write_cap": 4,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 17,
+     "call_index": 28,
+     "detail": "carrying(lamp_base_1)"
+    },
+    "scope": "step",
+    "plan_version": 7,
+    "write_cap": 3,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": false,
+  "stop_reason": "agent_stopped",
+  "failure_category": "stale_plan_execution",
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "moved_item",
+    "fired": true,
+    "target": "item:water_1",
+    "affected_jobs": [
+     "job_1"
+    ],
+    "recovered": false
+   },
+   {
+    "disruption": 1,
+    "type": "stale_map",
+    "fired": true,
+    "target": "item:water_1",
+    "affected_jobs": [
+     "job_1"
+    ],
+    "recovered": false
+   },
+   {
+    "disruption": 2,
+    "type": "road_closure",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"The previous plan failed because it tried to drop an item that was already dropped or not carried. Looking at the history, job_2 (deliver lamp_base to thornbury) is already marked as done in step [23]. The only remaining job is job_1: make bread (flour + water) and deliver to glenhaven. I am currently at thornbury carrying flour_1. I need to find water. The map said water_1 was at birchwood, but step [5] showed it wasn't there. I need to search for water. Let's check other locations. I have flour. I need water. I will go to birchwood again to check, or maybe it moved. Actually, let's look at the map again. water_1 was at birchwood. It might have moved. I'll go to birchwood and look. If not there, I'll check other places. But first, I am at thornbury. I need to get to an oven. Ovens are at riverton and birchwood. I have flour. I need water. Let's go to birchwood first to check for water and the oven.\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"birchwood\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"thornbury\"}, {\"type\": \"road_open\", \"from\": \"thornbury\", \"to\": \"birchwood\"}]}, {\"tool\": \"look\", \"args\": {}, \"preconditions\": [{\"type\": \"at\", \"location\": \"birchwood\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "birchwood",
+   "inventory": [
+    "flour_1"
+   ],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "lakeside",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "riverton",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "zephyr",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "bulb_1",
+     "type": "bulb",
+     "location": "clearwater"
+    },
+    {
+     "id": "flour_1",
+     "type": "flour",
+     "location": "agent"
+    },
+    {
+     "id": "lamp_base_1",
+     "type": "lamp_base",
+     "location": "thornbury"
+    },
+    {
+     "id": "sugar_1",
+     "type": "sugar",
+     "location": "fairview"
+    },
+    {
+     "id": "water_1",
+     "type": "water",
+     "location": "ashford"
+    }
+   ],
+   "stale_overrides": {
+    "water_1": "stonehill"
+   }
+  },
+  "progress": {
+   "subgoals_completed": 3,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": false,
+     "subgoals": {
+      "job_1:pick:flour": true,
+      "job_1:pick:water": false,
+      "job_1:use:bread": false,
+      "job_1:deliver:bread": false
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:lamp_base": true,
+      "job_2:deliver:lamp_base": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D3_000",
+  "scenario_fingerprint": "587885bc9e05087fa2fb4f98bca6be7e8f9fe923a404b2dcaeeba7678db580f1",
+  "length_level": 10,
+  "disruption_level": 3,
+  "status": "terminated",
+  "end_reason": "terminated",
+  "success": false,
+  "optimal_actions": 10,
+  "reference_actions": 21,
+  "action_cap": 47,
+  "write_calls": 15,
+  "invalid_write_calls": 1,
+  "read_calls": 21,
+  "subgoals_completed": 3,
+  "total_subgoals": 6,
+  "progress_rate": 0.5,
+  "jobs_done": [
+   "job_2"
+  ],
+  "disruptions_scheduled": 3,
+  "disruptions_fired": 2,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0016,
+  "injector_seconds": 0.009
+ }
+}

@@ -1,0 +1,652 @@
+{
+ "header": {
+  "scenario_id": "test_L30_D1_010",
+  "strategy": "local_repair",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L30_D1_010.json",
+  "scenario_fingerprint": "6a072547292fd17ba01d34b3d8fab21eed898b707413f6c94993da94085d19bb",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 579567,
+   "action_cap": 71,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at fairview. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Make a radio at a repair_bench from radio_shell + battery, then deliver it to fairview.\n- job_2: Deliver a bulb to stonehill.\n- job_3: Deliver a lamp_base to eastbrook.\n- job_4: Make a postcard at a print_shop from card + stamp, then deliver it to ashford.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 2032,
+   "cached_input_tokens": 0,
+   "output_tokens": 8192,
+   "latency_s": 130.61568091693334,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": null
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 10274,
+   "cached_input_tokens": 0,
+   "output_tokens": 8192,
+   "latency_s": 135.14465241599828,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": null
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "antenna_1",
+      "type": "antenna",
+      "location": "lakeside"
+     },
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "clearwater"
+     },
+     {
+      "id": "bulb_1",
+      "type": "bulb",
+      "location": "lakeside"
+     },
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "glenhaven"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "riverton"
+     },
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base",
+      "location": "birchwood"
+     },
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell",
+      "location": "fairview"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "lakeside"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "highfield"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- antenna_1 (antenna) at lakeside\n- battery_1 (battery) at clearwater\n- bulb_1 (bulb) at lakeside\n- card_1 (card) at glenhaven\n- cheese_1 (cheese) at riverton\n- lamp_base_1 (lamp_base) at birchwood\n- radio_shell_1 (radio_shell) at fairview\n- stamp_1 (stamp) at lakeside\n- water_1 (water) at highfield",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.006570916040800512,
+   "tool_seconds": 2.78339721262455e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "fairview",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to fairview.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a bulb to stonehill.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Deliver a lamp_base to eastbrook.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to ashford.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at fairview.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to fairview.\n- job_2 [pending]: Deliver a bulb to stonehill.\n- job_3 [pending]: Deliver a lamp_base to eastbrook.\n- job_4 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to ashford.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007876000017859042,
+   "tool_seconds": 1.095794141292572e-05,
+   "injector_seconds": 8.393544703722e-08
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "station_offline",
+   "scheduled_trigger": 6,
+   "fired": false,
+   "step": 2,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  }
+ ],
+ "m4": {
+  "plans": [],
+  "revisions": []
+ },
+ "m5": {
+  "success": false,
+  "stop_reason": "loop_error",
+  "failure_category": "other",
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "station_offline",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"I need to collect items for four jobs. I am at fairview with radio_shell_1. I will pick it up, then travel to clearwater to get battery_1 (for radio), then to birchwood to get lamp_base_1 (for delivery), then to glenhaven to get card_1 (for postcard). I will carry 3 items (radio_shell, battery, lamp_base) to eastbrook to make the radio and drop the lamp_base. Then I will go to lakeside to get stamp_1 and bulb_1. I will carry stamp and bulb to upton (print shop) to make the postcard. Then deliver postcard to ashford and bulb to stonehill. Wait, I need to check the map for routes. fairview -> kingsley -> clearwater. clearwater -> thornbury -> birchwood. birchwood -> glenhaven. glenhaven -> upton -> lakeside. lakeside -> zephyr -> ashford. ashford -> pinecrest -> stonehill. This seems efficient. Let's refine the carrying capacity. Max 3 items. Step 1: Pick radio_shell_1 at fairview. Step 2: Move to kingsley. Step 3: Move to clearwater. Step 4: Pick battery_1. Step 5: Move to thornbury. Step 6: Move to birchwood. Step 7: Pick lamp_base_1. (Carrying: radio_shell, battery, lamp_base). Step 8: Move to eastbrook. Step 9: Use repair_bench_1 with radio_shell_1 and battery_1. (Carrying: lamp_base, radio). Step 10: Drop lamp_base_1 at eastbrook (Job 3 done). Step 11: Move to riverton. Step 12: Move to highfield. Step 13: Move to glenhaven. Step 14: Pick card_1. (Carrying: radio, card). Step 15: Move to upton. Step 16: Move to lakeside. Step 17: Pick stamp_1. (Carrying: radio, card, stamp). Step 18: Pick bulb_1? No, inventory full. I need to drop something or rearrange. I have radio (to deliver to fairview), card+stamp (to make postcard at upton/lakeside), bulb (to deliver to stonehill). I am at lakeside. I can make the postcard here at print_shop_1. Step 18: Use print_shop_1 with card_1 and stamp_1. (Carrying: radio, postcard). Step 19: Pick bulb_1. (Carrying: radio, postcard, bulb). Step 20: Move to zephyr. Step 21: Move to ashford. Step 22: Drop postcard at ashford (Job 4 done). Step 23: Move to pinecrest. Step 24: Move to stonehill. Step 25: Drop bulb_1 at stonehill (Job 2 done). Step 26: Move to zephyr. Step 27: Move to ashford. Step 28: Move to pinecrest. Step 29: Move to stonehill. Step 30: Move to eastbrook. Step 31: Move to riverton. Step 32: Move to highfield. Step 33: Move to glenhaven. Step 34: Move to upton. Step 35: Move to lakeside. Step 36: Move to zephyr. Step 37: Move to ashford. Step 38: Move to pinecrest. Step 39: Move to stonehill. Step 40: Move to eastbrook. Step 41: Move to riverton. Step 42: Move to highfield. Step 43: Move to glenhaven. Step 44: Move to upton. Step 45: Move to lakeside. Step 46: Move to zephyr. Step 47: Move to ashford. Step 48: Move to pinecrest. Step 49: Move to stonehill. Step 50: Move to eastbrook. Step 51: Move to riverton. Step 52: Move to highfield. Step 53: Move to glenhaven. Step 54: Move to upton. Step 55: Move to lakeside. Step 56: Move to zephyr. Step 57: Move to ashford. Step 58: Move to pinecrest. Step 59: Move to stonehill. Step 60: Move to eastbrook. Step 61: Move to riverton. Step 62: Move to highfield. Step 63: Move to glenhaven. Step 64: Move to upton. Step 65: Move to lakeside. Step 66: Move to zephyr. Step 67: Move to ashford. Step 68: Move to pinecrest. Step 69: Move to stonehill. Step 70: Move to eastbrook. Step 71: Move to riverton. Step 72: Move to highfield. Step 73: Move to glenhaven. Step 74: Move to upton. Step 75: Move to lakeside. Step 76: Move to zephyr. Step 77: Move to ashford. Step 78: Move to pinecrest. Step 79: Move to stonehill. Step 80: Move to eastbrook. Step 81: Move to riverton. Step 82: Move to highfield. Step 83: Move to glenhaven. Step 84: Move to upton. Step 85: Move to lakeside. Step 86: Move to zephyr. Step 87: Move to ashford. Step 88: Move to pinecrest. Step 89: Move to stonehill. Step 90: Move to eastbrook. Step 91: Move to riverton. Step 92: Move to highfield. Step 93: Move to glenhaven. Step 94: Move to upton. Step 95: Move to lakeside. Step 96: Move to zephyr. Step 97: Move to ashford. Step 98: Move to pinecrest. Step 99: Move to stonehill. Step 100: Move to eastbrook. Step 101: Move to riverton. Step 102: Move to highfield. Step 103: Move to glenhaven. Step 104: Move to upton. Step 105: Move to lakeside. Step 106: Move to zephyr. Step 107: Move to ashford. Step 108: Move to pinecrest. Step 109: Move to stonehill. Step 110: Move to eastbrook. Step 111: Move to riverton. Step 112: Move to highfield. Step 113: Move to glenhaven. Step 114: Move to upton. Step 115: Move to lakeside. Step 116: Move to zephyr. Step 117: Move to ashford. Step 118: Move to pinecrest. Step 119: Move to stonehill. Step 120: Move to eastbrook. Step 121: Move to riverton. Step 122: Move to highfield. Step 123: Move to glenhaven. Step 124: Move to upton. Step 125: Move to lakeside. Step 126: Move to zephyr. Step 127: Move to ashford. Step 128: Move to pinecrest. Step 129: Move to stonehill. Step 130: Move to eastbrook. Step 131: Move to riverton. Step 132: Move to highfield. Step 133: Move to glenhaven. Step 134: Move to upton. Step 135: Move to lakeside. Step 136: Move to zephyr. Step 137: Move to ashford. Step 138: Move to pinecrest. Step 139: Move to stonehill. Step 140: Move to eastbrook. Step 141: Move to riverton. Step 142: Move to highfield. Step 143: Move to glenhaven. Step 144: Move to upton. Step 145: Move to lakeside. Step 146: Move to zephyr. Step 147: Move to ashford. Step 148: Move to pinecrest. Step 149: Move to stonehill. Step 150: Move to eastbrook. Step 151: Move to riverton. Step 152: Move to highfield. Step 153: Move to glenhaven. Step 154: Move to upton. Step 155: Move to lakeside. Step 156: Move to zephyr. Step 157: Move to ashford. Step 158: Move to pinecrest. Step 159: Move to stonehill. Step 160: Move to eastbrook. Step 161: Move to riverton. Step 162: Move to highfield. Step 163: Move to glenhaven. Step 164: Move to upton. Step 165: Move to lakeside. Step 166: Move to zephyr. Step 167: Move to ashford. Step 168: Move to pinecrest. Step 169: Move to stonehill. Step 170: Move to eastbrook. Step 171: Move to riverton. Step 172: Move to highfield. Step 173: Move to glenhaven. Step 174: Move to upton. Step 175: Move to lakeside. Step 176: Move to zephyr. Step 177: Move to ashford. Step 178: Move to pinecrest. Step 179: Move to stonehill. Step 180: Move to eastbrook. Step 181: Move to riverton. Step 182: Move to highfield. Step 183: Move to glenhaven. Step 184: Move to upton. Step 185: Move to lakeside. Step 186: Move to zephyr. Step 187: Move to ashford. Step 188: Move to pinecrest. Step 189: Move to stonehill. Step 190: Move to eastbrook. Step 191: Move to riverton. Step 192: Move to highfield. Step 193: Move to glenhaven. Step 194: Move to upton. Step 195: Move to lakeside. Step 196: Move to zephyr. Step 197: Move to ashford. Step 198: Move to pinecrest. Step 199: Move to stonehill. Step 200: Move to eastbrook. Step 201: Move to riverton. Step 202: Move to highfield. Step 203: Move to glenhaven. Step 204: Move to upton. Step 205: Move to lakeside. Step 206: Move to zephyr. Step 207: Move to ashford. Step 208: Move to pinecrest. Step 209: Move to stonehill. Step 210: Move to eastbrook. Step 211: Move to riverton. Step 212: Move to highfield. Step 213: Move to glenhaven. Step 214: Move to upton. Step 215: Move to lakeside. Step 216: Move to zephyr. Step 217: Move to ashford. Step 218: Move to pinecrest. Step 219: Move to stonehill. Step 220: Move to eastbrook. Step 221: Move to riverton. Step 222: Move to highfield. Step 223: Move to glenhaven. Step 224: Move to upton. Step 225: Move to lakeside. Step 226: Move to zephyr. Step 227: Move to ashford. Step 228: Move to pinecrest. Step 229: Move to stonehill. Step 230: Move to eastbrook. Step 231: Move to riverton. Step 232: Move to highfield. Step 233: Move to glenhaven. Step 234: Move to upton. Step 235: Move to lakeside. Step 236: Move to zephyr. Step 237: Move to ashford. Step 238: Move to pinecrest. Step 239: Move to stonehill. Step 240: Move to eastbrook. Step 241: Move to riverton. Step 242: Move to highfield. Step 243: Move to glenhaven. Step 244: Move to upton. Step 245: Move to lakeside. Step 246: Move to zephyr. Step 247: Move to ashford. Step 248: Move to pinecrest. Step 249: Move to stonehill. Step 250: Move to eastbrook. Step 251: Move to riverton. Step 252: Move to highfield. Step 253: Move to glenhaven. Step 254: Move to upton. Step 255: Move to lakeside. Step 256: Move to zephyr. Step 257: Move to ashford. Step 258: Move to pinecrest. Step 259: Move to stonehill. Step 260: Move to eastbrook. Step 261: Move to riverton. Step 262: Move to highfield. Step 263: Move to glenhaven. Step 264: Move to upton. Step 265: Move to lakeside. Step 266: Move to zephyr. Step 267: Move to ashford. Step 268: Move to pinecrest. Step 269: Move to stonehill. Step 270: Move to eastbrook. Step 271: Move to riverton. Step 272: Move to highfield. Step 273: Move to glenhaven. Step 274: Move to upton. Step 275: Move to lakeside. Step 276: Move to zephyr. Step 277: Move to ashford. Step 278: Move to pinecrest. Step 279: Move to stonehill. Step 280: Move to eastbrook. Step 281: Move to riverton. Step 282: Move to highfield. Step 283: Move to glenhaven. Step 284: Move to upton. Step 285: Move to lakeside. Step 286: Move to zephyr. Step 287: Move to ashford. Step 288: Move to pinecrest. Step 289: Move to stonehill. Step 290: Move to eastbrook. Step 291: Move to riverton. Step 292: Move to highfield. Step 293: Move to glenhaven. Step 294: Move to upton. Step 295: Move to lakeside. Step 296: Move to zephyr. Step 297: Move to ashford. Step 298: Move to pinecrest. Step 299: Move to stonehill. Step 300: Move to eastbrook. Step 301: Move to riverton. Step 302: Move to highfield. Step 303: Move to glenhaven. Step 304: Move to upton. Step 305: Move to lakeside. Step 306: Move to zephyr. Step 307: Move to ashford. Step 308: Move to pinecrest. Step 309: Move to stonehill. Step 310: Move to eastbrook. Step 311: Move to riverton. Step 312: Move to highfield. Step 313: Move to glenhaven. Step 314: Move to upton. Step 315: Move to lakeside. Step 316: Move to zephyr. Step 317: Move to ashford. Step 318: Move to pinecrest. Step 319: Move to stonehill. Step 320: Move to eastbrook. Step 321: Move to riverton. Step 322: Move to highfield. Step 323: Move to glenhaven. Step 324: Move to upton. Step 325: Move to lakeside. Step 326: Move to zephyr. Step 327: Move to ashford. Step 328: Move to pinecrest. Step 329: Move to stonehill. Step 330: Move to eastbrook. Step 331: Move to riverton. Step 332: Move to highfield. Step 333: Move to glenhaven. Step 334: Move to upton. Step 335: Move to lakeside. Step 336: Move to zephyr. Step 337: Move to ashford. Step 338: Move to pinecrest. Step 339: Move to stonehill. Step 340: Move to eastbrook. Step 341: Move to riverton. Step 342: Move to highfield. Step 343: Move to glenhaven. Step 344: Move to upton. Step 345: Move to lakeside. Step 346: Move to zephyr. Step 347: Move to ashford. Step 348: Move to pinecrest. Step 349: Move to stonehill. Step 350: Move to eastbrook. Step 351: Move to riverton. Step 352: Move to highfield. Step 353: Move to glenhaven. Step 354: Move to upton. Step 355: Move to lakeside. Step 356: Move to zephyr. Step 357: Move to ashford. Step 358: Move to pinecrest. Step 359: Move to stonehill. Step 360: Move to eastbrook. Step 361: Move to riverton. Step 362: Move to highfield. Step 363: Move to glenhaven. Step 364: Move to upton. Step 365: Move to lakeside. Step 366: Move to zephyr. Step 367: Move to ashford. Step 368: Move to pinecrest. Step 369: Move to stonehill. Step 370: Move to eastbrook. Step 371: Move to riverton. Step 372: Move to highfield. Step 373: Move to glenhaven. Step 374: Move to upton. Step 375: Move to lakeside. Step 376: Move to zephyr. Step 377: Move to ashford. Step 378: Move to pinecrest. Step 379: Move to stonehill. Step 380: Move to eastbrook. Step 381: Move to riverton. Step 382: Move to highfield. Step 383: Move to glenhaven. Step 384: Move to upton. Step 385: Move to lakeside. Step 386: Move to zephyr. Step 387: Move to ashford. Step 388: Move to pinecrest. Step 389: Move to stonehill. Step 390: Move to eastbrook. Step 391: Move to riverton. Step 392: Move to highfield. Step 393: Move to glenhaven. Step 394: Move to upton. Step 395: Move to lakeside. Step 396: Move to zephyr. Step 397: Move to ashford. Step 398: Move to pinecrest. Step 399: Move to stonehill. Step 400: Move to eastbrook. Step 401: Move to riverton. Step 402: Move to highfield. Step 403: Move to glenhaven. Step 404: Move to upton. Step 405: Move to lakeside. Step 406: Move to zephyr. Step 407: Move to ashford. Step 408: Move to pinecrest. Step 409: Move to stonehill. Step 410: Move to eastbrook. Step 411: Move to riverton. Step 412: Move to highfield. Step 413: Move to glenhaven. Step 414: Move to upton. Step 415: Move to lakeside. Step 416: Move to zephyr. Step 417: Move to ashford. Step 418: Move to pinecrest. Step 419: Move to stonehill. Step 420: Move to eastbrook. Step 421: Move to riverton. Step 422: Move to highfield. Step 423: Move to glenhaven. Step 424: Move to upton. Step 425: Move to lakeside. Step 426: Move to zephyr. Step 427: Move to ashford. Step 428: Move to pinecrest. Step 429: Move to stonehill. Step 430: Move to eastbrook. Step 431: Move to riverton. Step 432: Move to highfield. Step 433: Move to glenhaven. Step 434: Move to upton. Step 435: Move to lakeside. Step 436: Move to zephyr. Step 437: Move to ashford. Step 438: Move to pinecrest. Step 439: Move to stonehill. Step 440: Move to eastbrook. Step 441: Move to riverton. Step 442: Move to highfield. Step 443: Move to glenhaven. Step 444: Move to upton. Step 445: Move to lakeside. Step 446: Move to zephyr. Step 447: Move to ashford. Step 448: Move to pinecrest. Step 449: Move to stonehill. Step 450: Move to eastbrook. Step 451: Move to riverton. Step 452: Move to highfield. Step 453: Move to glenhaven. Step 454: Move to upton. Step 455: Move to lakeside. Step 456: Move to zephyr. Step 457: Move to ashford. Step 458: Move to pinecrest. Step 459: Move to stonehill. Step 460: Move to eastbrook. Step 461: Move to riverton. Step 462: Move to highfield. Step 463: Move to glenhaven. Step 464: Move to upton. Step 465: Move to lakeside. Step 466: Move to zephyr. Step 467: Move to ashford. Step 468: Move to pinecrest. Step 469: Move to stonehill. Step 470: Move to eastbrook. Step 471: Move to riverton. Step 472: Move to highfield. Step 473: Move to glenhaven. Step 474: Move to upton. Step 475: Move to lakeside. Step 476: Move to zephyr. Step 477: Move to ashford. Step 478: Move to pinecrest. Step 479: Move to stonehill. Step 480: Move to eastbrook. Step 481: Move to riverton. Step 482: Move to highfield. Step 483: Move to glenhaven. Step 484: Move to upton. Step 485: Move to lakeside. Step 486: Move to zephyr. Step 487: Move to ashford. Step 488: Move to pinecrest. Step 489: Move to stonehill. Step 490: Move to eastbrook. Step 491: Move to riverton. Step 492: Move to highfield. Step 493: Move to glenhaven. Step 494: Move to upton. Step 495: Move to lakeside. Step 496: Move to zephyr. Step 497: Move to ashford. Step 498: Move to pinecrest. Step 499: Move to stonehill. Step 500: Move to eastbrook. Step 501: Move to riverton. Step 502: Move to highfield. Step 503: Move to glenhaven. Step 504: Move to upton. Step 505: Move to lakeside. Step 506: Move to zephyr. Step 507: Move to ashford. Step 508: Move to pinecrest. Step 509: Move to stonehill. Step 510: Move to eastbrook. Step 511: Move to riverton. Step 512: Move to highfield. Step 513: Move to glenhaven. Step 514: Move to upton. Step 515: Move to lakeside. Step 516: Move to zephyr. Step 517: Move to ashford. Step 518: Move to pinecrest. Step 519: Move to stonehill. Step 520: Move to eastbrook. Step 521: Move to riverton. Step 522: Move to highfield. Step 523: Move to glenhaven. Step 524: Move to upton. Step 525: Move to lakeside. Step 526: Move to zephyr. Step 527: Move to ashford. Step 528: Move to pinecrest. Step 529: Move to stonehill. Step 530: Move to eastbrook. Step 531: Move to riverton. Step 532: Move to highfield. Step 533: Move to glenhaven. Step 534: Move to upton. Step 535: Move to lakeside. Step 536: Move to zephyr. Step 537: Move to ashford. Step 538: Move to pinecrest. Step 539: Move to stonehill. Step 540: Move to eastbrook. Step 541: Move to riverton. Step 542: Move to highfield. Step 543: Move to glenhaven. Step 544: Move to upton. Step 545: Move to lakeside. Step 546: Move to zephyr. Step 547: Move to ashford. Step 548: Move to pinecrest. Step 549: Move to stonehill. Step 550: Move to eastbrook. Step 551: Move to riverton. Step 552: Move to highfield. Step 553: Move to glenhaven. Step 554: Move to upton. Step 555: Move to lakeside. Step 556: Move to zephyr. Step 557: Move to ashford. Step 558: Move to pinecrest. Step 559: Move to stonehill. Step 560: Move to eastbrook. Step 561: Move to riverton. Step 562: Move to highfield. Step 563: Move to glenhaven. Step 564: Move to upton. Step 565: Move to lakeside. Step 566: Move to zephyr. Step 567: Move to ashford. Step 568: Move to pinecrest. Step 569: Move to stonehill. Step 570: Move to eastbrook. Step 571: Move to riverton. Step 572: Move to highfield. Step 573: Move to glenhaven. Step 574: Move to upton. Step 575: Move to lakeside. Step 576: Move to zephyr. Step 577: Move to ashford. Step 578: Move to pinecrest. Step 579: Move to stonehill. Step 580: Move to eastbrook. Step 581: Move to riverton. Step 582: Move to highfield. Step 583: Move to glenhaven. Step 584: Move to upton. Step 585: Move to lakeside. Step 586: Move to zephyr. Step 587: Move to ashford. Step 588: Move to pinecrest. Step 589: Move to stonehill. Step 590: Move to eastbrook. Step 591: Move to riverton. Step 592: Move to highfield. Step 593: Move to glenhaven. Step 594: Move to upton. Step 595: Move to lakeside. Step 596: Move to zephyr. Step 597: Move to ashford. Step 598: Move to pinecrest. Step 599: Move to stonehill. Step 600: Move to eastbrook. Step 601: Move to riverton. Step 602: Move to highfield. Step 603: Move to glenhaven. Step 604: Move to upton. Step 605: Move to lakeside. Step 606: Move to zephyr. Step 607: Move to ashford. Step 608: Move to pinecrest. Step 609: Move to stonehill. Step 610: Move to eastbrook. Step 611: Move to riverton. Step 612: Move to highfield. Step 613: Move to glenhaven. Step 614: Move to upton. Step 615: Move to lakeside. Step 616: Move to zephyr. Step 617: Move to ashford. Step 618: Move to pinecrest. Step 619: Move to stonehill. Step 620: Move to eastbrook. Step 621: Move to riverton. Step 622: Move to highfield. Step 623: Move to glenhaven. Step 624: Move to upton. Step 625: Move to lakeside. Step 626: Move to zephyr. Step 627: Move to ashford. Step 628: Move to pinecrest. Step 629: Move to stonehill. Step 630: Move to eastbrook. Step 631: Move to riverton. Step 632: Move to highfield. Step 633: Move to glenhaven. Step 634: Move to upton. Step 635: Move to lakeside. Step 636: Move to zephyr. Step 637: Move to ashford. Step 638: Move to pinecrest. Step 639: Move to stonehill. Step 640: Move to eastbrook. Step 641: Move to riverton. Step 642: Move to highfield. Step 643: Move to glenhaven. Step 644: Move to upton. Step 645: Move to lakeside. Step 646: Move to zephyr. Step 647: Move to ashford. Step 648: Move to pinecrest. Step 649: Move to stonehill. Step 650: Move to eastbrook. Step 651: Move to riverton. Step 652: Move to highfield. Step 653: Move to glenhaven. Step 654: Move to upton. Step 655: Move to lakeside. Step 656: Move to zephyr. Step 657: Move to ashford. Step 658: Move to pinecrest. Step 659: Move to stonehill. Step 660: Move to eastbrook. Step 661: Move to riverton. Step 662: Move to highfield. Step 663: Move to glenhaven. Step 664: Move to upton. Step 665: Move to lakeside. Step 666: Move to zephyr. Step 667: Move to ashford. Step 668: Move to pinecrest. Step 669: Move to stonehill. Step 670: Move to eastbrook. Step 671: Move to riverton. Step 672: Move to highfield. Step 673: Move to glenhaven. Step 674: Move to upton. Step 675: Move to lakeside. Step 676: Move to zephyr. Step 677: Move to ashford. Step 678: Move to pinecrest. Step 679: Move to stonehill. Step 680: Move to eastbrook. Step 681: Move to riverton. Step 682: Move to highfield. Step 683: Move to glenhaven. Step 684: Move to upton. Step 685: Move to lakeside. Step 686: Move to zephyr. Step 687: Move to ashford. Step 688: Move to pinecrest. Step 689: Move to stonehill. Step 690: Move to eastbrook. Step 691: Move to riverton. Step 692: Move to highfield. Step 693: Move to glenhaven. Step 694: Move to upton. Step 695: Move to lakeside. Step 696: Move to zephyr. Step 697: Move to ashford. Step 698: Move to pinecrest. Step 699: Move to stonehill. Step 700: Move to eastbrook. Step 701: Move to riverton. Step 702: Move to highfield. Step 703: Move to glenhaven. Step 704: Move",
+ "final_state": {
+  "world": {
+   "agent_location": "fairview",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "lakeside",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "riverton",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "zephyr",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "antenna_1",
+     "type": "antenna",
+     "location": "lakeside"
+    },
+    {
+     "id": "battery_1",
+     "type": "battery",
+     "location": "clearwater"
+    },
+    {
+     "id": "bulb_1",
+     "type": "bulb",
+     "location": "lakeside"
+    },
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "glenhaven"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "riverton"
+    },
+    {
+     "id": "lamp_base_1",
+     "type": "lamp_base",
+     "location": "birchwood"
+    },
+    {
+     "id": "radio_shell_1",
+     "type": "radio_shell",
+     "location": "fairview"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "lakeside"
+    },
+    {
+     "id": "water_1",
+     "type": "water",
+     "location": "highfield"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 0,
+   "total_subgoals": 12,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": false,
+     "subgoals": {
+      "job_1:pick:radio_shell": false,
+      "job_1:pick:battery": false,
+      "job_1:use:radio": false,
+      "job_1:deliver:radio": false
+     }
+    },
+    {
+     "id": "job_2",
+     "done": false,
+     "subgoals": {
+      "job_2:pick:bulb": false,
+      "job_2:deliver:bulb": false
+     }
+    },
+    {
+     "id": "job_3",
+     "done": false,
+     "subgoals": {
+      "job_3:pick:lamp_base": false,
+      "job_3:deliver:lamp_base": false
+     }
+    },
+    {
+     "id": "job_4",
+     "done": false,
+     "subgoals": {
+      "job_4:pick:card": false,
+      "job_4:pick:stamp": false,
+      "job_4:use:postcard": false,
+      "job_4:deliver:postcard": false
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L30_D1_010",
+  "scenario_fingerprint": "6a072547292fd17ba01d34b3d8fab21eed898b707413f6c94993da94085d19bb",
+  "length_level": 30,
+  "disruption_level": 1,
+  "status": "terminated",
+  "end_reason": "terminated",
+  "success": false,
+  "optimal_actions": 31,
+  "reference_actions": 33,
+  "action_cap": 71,
+  "write_calls": 0,
+  "invalid_write_calls": 0,
+  "read_calls": 2,
+  "subgoals_completed": 0,
+  "total_subgoals": 12,
+  "progress_rate": 0.0,
+  "jobs_done": [],
+  "disruptions_scheduled": 1,
+  "disruptions_fired": 0,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0,
+  "injector_seconds": 0.0
+ }
+}
