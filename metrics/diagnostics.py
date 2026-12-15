@@ -3,7 +3,7 @@
     python -m metrics.diagnostics results/gemini-flash-lite --set pilot
     python -m metrics.diagnostics results/* --set pilot --per-cell
 
-Three tables over the episodes that finished: behaviour, budget and time, and the four failure
+Three tables over the episodes that finished: behaviour, budget and time, and the five failure
 categories in the order the rules apply in. `metrics.summarize` answers the research question;
 this describes the behaviour behind the answer.
 
@@ -18,14 +18,14 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from metrics.summarize import STRATEGIES, load_records
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGET_CAPS = ("token_cap", "action_cap")
-CATEGORIES = ("stale_plan_execution", "goal_drift", "budget_exhaustion", "other")
+CATEGORIES = ("step_cap", "stale_plan_execution", "goal_drift", "budget_exhaustion", "other")
 
 
 def load_trace(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | None":
@@ -36,7 +36,8 @@ def load_trace(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | N
         return None
     path = Path(raw)
     if not path.is_file():
-        parts = Path(raw).parts
+        # PureWindowsPath splits on both separators, so a path recorded on Windows is found too.
+        parts = PureWindowsPath(raw).parts
         if "results" in parts:
             path = root.joinpath(*parts[parts.index("results"):])
     if not path.is_file():
