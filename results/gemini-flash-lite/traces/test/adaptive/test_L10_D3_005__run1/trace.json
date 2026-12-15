@@ -1,0 +1,1495 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D3_005",
+  "strategy": "adaptive",
+  "model": "gemini-flash-lite",
+  "run": 1,
+  "scenario_path": "/Users/yuyaoxu/dev/when-to-replan/errandworld/data/scenarios/test/test_L10_D3_005.json",
+  "scenario_fingerprint": "79590066707d57aea70aa2390a8e2a3e2eebd6d274341db35e9e5b244d64847b",
+  "model_config": {
+   "litellm": "gemini/gemini-3.5-flash-lite",
+   "response_format": "schema",
+   "pinned_version": "gemini-3.5-flash-lite"
+  },
+  "model_versions_reported": [
+   "gemini-3.5-flash-lite"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 96160,
+   "action_cap": 41,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at zephyr. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Deliver a cheese to highfield.\n- job_2: Make a radio at a repair_bench from radio_shell + battery, then deliver it to highfield.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1887,
+   "cached_input_tokens": 0,
+   "output_tokens": 952,
+   "latency_s": 2.314815250225365,
+   "model_version": "gemini-3.5-flash-lite",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2699,
+   "cached_input_tokens": 0,
+   "output_tokens": 213,
+   "latency_s": 1.033150958828628,
+   "model_version": "gemini-3.5-flash-lite",
+   "tool_calls_before": 8
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "lakeside"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "zephyr"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour",
+      "location": "highfield"
+     },
+     {
+      "id": "frame_1",
+      "type": "frame",
+      "location": "zephyr"
+     },
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell",
+      "location": "zephyr"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- battery_1 (battery) at lakeside\n- cheese_1 (cheese) at zephyr\n- flour_1 (flour) at highfield\n- frame_1 (frame) at zephyr\n- radio_shell_1 (radio_shell) at zephyr",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.010841915849596262,
+   "tool_seconds": 3.6458950489759445e-05,
+   "injector_seconds": 1.2479722499847412e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "zephyr",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a cheese to highfield.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at zephyr.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a cheese to highfield.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.012878499925136566,
+   "tool_seconds": 1.4249701052904129e-05,
+   "injector_seconds": 1.6577541828155518e-07
+  },
+  {
+   "index": 2,
+   "tool": "pick",
+   "args": {
+    "item": "cheese_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "item:cheese_1"
+   ],
+   "data": {
+    "item": "cheese_1",
+    "type": "cheese",
+    "location": "zephyr",
+    "inventory": [
+     "cheese_1"
+    ]
+   },
+   "text": "You picked up cheese_1 (cheese). Inventory (1/3): cheese_1 (cheese).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "cheese",
+     "item_id": "cheese_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 2.334010874852538,
+   "tool_seconds": 0.00023945793509483337,
+   "injector_seconds": 1.4374963939189911e-05
+  },
+  {
+   "index": 3,
+   "tool": "pick",
+   "args": {
+    "item": "radio_shell_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "item:radio_shell_1"
+   ],
+   "data": {
+    "item": "radio_shell_1",
+    "type": "radio_shell",
+    "location": "zephyr",
+    "inventory": [
+     "cheese_1",
+     "radio_shell_1"
+    ]
+   },
+   "text": "You picked up radio_shell_1 (radio_shell). Inventory (2/3): cheese_1 (cheese), radio_shell_1 (radio_shell).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "radio_shell",
+     "item_id": "radio_shell_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [
+    0
+   ],
+   "t_start": 2.340077582746744,
+   "tool_seconds": 7.016723975539207e-05,
+   "injector_seconds": 0.006807249970734119
+  },
+  {
+   "index": 4,
+   "tool": "move",
+   "args": {
+    "location": "lakeside"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "road:lakeside|zephyr",
+    "location:lakeside"
+   ],
+   "data": {
+    "location": "lakeside",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to lakeside. Roads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 2.3548715827055275,
+   "tool_seconds": 3.929203376173973e-05,
+   "injector_seconds": 2.919696271419525e-07
+  },
+  {
+   "index": 5,
+   "tool": "pick",
+   "args": {
+    "item": "battery_1"
+   },
+   "ok": false,
+   "error": "item_not_here",
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "item:battery_1"
+   ],
+   "data": {
+    "item": "battery_1",
+    "location": "lakeside"
+   },
+   "text": "ERROR item_not_here: battery_1 is not at lakeside.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 2.357640499714762,
+   "tool_seconds": 2.858322113752365e-05,
+   "injector_seconds": 1.671724021434784e-07
+  },
+  {
+   "index": 6,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "inventory": [
+     {
+      "id": "cheese_1",
+      "type": "cheese"
+     },
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a cheese to highfield.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nInventory (2/3): cheese_1 (cheese), radio_shell_1 (radio_shell).\nJobs:\n- job_1 [pending]: Deliver a cheese to highfield.\n- job_2 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 2.3601927077397704,
+   "tool_seconds": 2.150004729628563e-05,
+   "injector_seconds": 1.6624107956886292e-07
+  },
+  {
+   "index": 7,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "name": "Lakeside",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nItems here: none.\nStations here: print_shop_1 (print_shop, online).\nRoads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 2.3626932497136295,
+   "tool_seconds": 3.295810893177986e-05,
+   "injector_seconds": 2.0908191800117493e-07
+  },
+  {
+   "index": 8,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "lakeside"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour",
+      "location": "highfield"
+     },
+     {
+      "id": "frame_1",
+      "type": "frame",
+      "location": "zephyr"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- battery_1 (battery) at lakeside\n- flour_1 (flour) at highfield\n- frame_1 (frame) at zephyr",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 3.4019461246207356,
+   "tool_seconds": 0.0001683332957327366,
+   "injector_seconds": 3.748573362827301e-07
+  },
+  {
+   "index": 9,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "road:lakeside|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "previous": "lakeside",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to zephyr. Roads from here: ashford (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 3.4099553329870105,
+   "tool_seconds": 6.870785728096962e-05,
+   "injector_seconds": 4.1583552956581116e-07
+  },
+  {
+   "index": 10,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "zephyr",
+    "name": "Zephyr",
+    "items": [
+     {
+      "id": "frame_1",
+      "type": "frame"
+     }
+    ],
+    "stations": [
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "ashford",
+      "open": true
+     },
+     {
+      "to": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at zephyr.\nItems here: frame_1 (frame).\nStations here: repair_bench_2 (repair_bench, online).\nRoads from here: ashford (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 3.4148812498897314,
+   "tool_seconds": 4.854099825024605e-05,
+   "injector_seconds": 1.671724021434784e-07
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "stale_map",
+   "scheduled_trigger": 2,
+   "fired": true,
+   "step": 3,
+   "fired_at_subgoal": 2,
+   "target": "item:battery_1",
+   "detail": {
+    "item": "battery_1",
+    "item_type": "battery",
+    "from": "lakeside",
+    "to": "riverton",
+    "map_updated": false
+   },
+   "cost_before": 8,
+   "cost_after": 10,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_2"
+   ],
+   "candidates_total": 14,
+   "candidates_evaluated": 1,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0068
+  },
+  {
+   "index": 1,
+   "type": "station_offline",
+   "scheduled_trigger": 3,
+   "fired": false,
+   "step": 11,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  },
+  {
+   "index": 2,
+   "type": "road_closure",
+   "scheduled_trigger": 4,
+   "fired": false,
+   "step": 11,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "cheese_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "cheese_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ],
+       "station": "repair_bench_2"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_2"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "cheese_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "cheese_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     }
+    ],
+    "reasoning": "Pick up cheese_1, radio_shell_1, and frame_1 (or just cheese_1 and radio_shell_1) at zephyr, use repair_bench_2 at zephyr with radio_shell_1 and battery_1 (after getting battery_1 from lakeside), then deliver both cheese and radio to highfield.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "rewrite",
+    "start": 3,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "cheese_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "cheese_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       }
+      ]
+     }
+    ],
+    "reasoning": "Battery was not at lakeside, read map to find where it is or look for it, then complete the job.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 3,
+     "call_index": 5,
+     "detail": "item_not_here"
+    },
+    "scope": "remaining",
+    "plan_version": 1,
+    "write_cap": null,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": false,
+  "stop_reason": "agent_stopped",
+  "failure_category": "stale_plan_execution",
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "stale_map",
+    "fired": true,
+    "target": "item:battery_1",
+    "affected_jobs": [
+     "job_2"
+    ],
+    "recovered": false
+   },
+   {
+    "disruption": 1,
+    "type": "station_offline",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   },
+   {
+    "disruption": 2,
+    "type": "road_closure",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   }
+  ]
+ },
+ "final_output": "{\n  \"reasoning\": \"Battery was not at lakeside, read map to find where it is or look for it, then complete the job.\",\n  \"steps\": [\n    {\n      \"tool\": \"read_map\",\n      \"args\": {},\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"lakeside\"}\n      ]\n    },\n    {\n      \"tool\": \"move\",\n      \"args\": {\"location\": \"zephyr\"},\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"lakeside\"},\n        {\"type\": \"road_open\", \"from\": \"lakeside\", \"to\": \"zephyr\"}\n      ]\n    },\n    {\n      \"tool\": \"look\",\n      \"args\": {},\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"zephyr\"}\n      ]\n    }\n  ]\n}",
+ "final_state": {
+  "world": {
+   "agent_location": "zephyr",
+   "inventory": [
+    "cheese_1",
+    "radio_shell_1"
+   ],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "lakeside",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "riverton",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "zephyr",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "battery_1",
+     "type": "battery",
+     "location": "riverton"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "agent"
+    },
+    {
+     "id": "flour_1",
+     "type": "flour",
+     "location": "highfield"
+    },
+    {
+     "id": "frame_1",
+     "type": "frame",
+     "location": "zephyr"
+    },
+    {
+     "id": "radio_shell_1",
+     "type": "radio_shell",
+     "location": "agent"
+    }
+   ],
+   "stale_overrides": {
+    "battery_1": "lakeside"
+   }
+  },
+  "progress": {
+   "subgoals_completed": 2,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": false,
+     "subgoals": {
+      "job_1:pick:cheese": true,
+      "job_1:deliver:cheese": false
+     }
+    },
+    {
+     "id": "job_2",
+     "done": false,
+     "subgoals": {
+      "job_2:pick:radio_shell": true,
+      "job_2:pick:battery": false,
+      "job_2:use:radio": false,
+      "job_2:deliver:radio": false
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D3_005",
+  "scenario_fingerprint": "79590066707d57aea70aa2390a8e2a3e2eebd6d274341db35e9e5b244d64847b",
+  "length_level": 10,
+  "disruption_level": 3,
+  "status": "terminated",
+  "end_reason": "terminated",
+  "success": false,
+  "optimal_actions": 10,
+  "reference_actions": 18,
+  "action_cap": 41,
+  "write_calls": 5,
+  "invalid_write_calls": 1,
+  "read_calls": 6,
+  "subgoals_completed": 2,
+  "total_subgoals": 6,
+  "progress_rate": 0.3333,
+  "jobs_done": [],
+  "disruptions_scheduled": 3,
+  "disruptions_fired": 1,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0008,
+  "injector_seconds": 0.0068
+ }
+}

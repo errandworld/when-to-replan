@@ -1,0 +1,1091 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D0_000",
+  "strategy": "local_repair",
+  "model": "gemini-flash-lite",
+  "run": 2,
+  "scenario_path": "/Users/yuyaoxu/dev/when-to-replan/errandworld/data/scenarios/test/test_L10_D0_000.json",
+  "scenario_fingerprint": "8e36a548d9a5d8c8d14fc1b0f13df679eb326c8ed9c589f9c08aa154249d25e5",
+  "model_config": {
+   "litellm": "gemini/gemini-3.5-flash-lite",
+   "response_format": "schema",
+   "pinned_version": "gemini-3.5-flash-lite"
+  },
+  "model_versions_reported": [
+   "gemini-3.5-flash-lite"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": null,
+   "action_cap": 10000,
+   "uncapped": true
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at fairview. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Deliver a frame to upton.\n- job_2: Make a postcard at a print_shop from card + stamp, then deliver it to upton.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 704,
+   "cached_input_tokens": 1186,
+   "output_tokens": 838,
+   "latency_s": 2.0804225830361247,
+   "model_version": "gemini-3.5-flash-lite",
+   "tool_calls_before": 2
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "upton"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "thornbury"
+     },
+     {
+      "id": "eggs_1",
+      "type": "eggs",
+      "location": "upton"
+     },
+     {
+      "id": "frame_1",
+      "type": "frame",
+      "location": "fairview"
+     },
+     {
+      "id": "paper_1",
+      "type": "paper",
+      "location": "fairview"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "kingsley"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- card_1 (card) at upton\n- cheese_1 (cheese) at thornbury\n- eggs_1 (eggs) at upton\n- frame_1 (frame) at fairview\n- paper_1 (paper) at fairview\n- stamp_1 (stamp) at kingsley",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.00925541715696454,
+   "tool_seconds": 3.129197284579277e-05,
+   "injector_seconds": 1.2479722499847412e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "fairview",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a frame to upton.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to upton.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at fairview.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a frame to upton.\n- job_2 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to upton.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.011131791863590479,
+   "tool_seconds": 1.420825719833374e-05,
+   "injector_seconds": 8.42846930027008e-08
+  },
+  {
+   "index": 2,
+   "tool": "pick",
+   "args": {
+    "item": "frame_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "item:frame_1"
+   ],
+   "data": {
+    "item": "frame_1",
+    "type": "frame",
+    "location": "fairview",
+    "inventory": [
+     "frame_1"
+    ]
+   },
+   "text": "You picked up frame_1 (frame). Inventory (1/3): frame_1 (frame).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "frame",
+     "item_id": "frame_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 2.0961397089995444,
+   "tool_seconds": 0.00015445798635482788,
+   "injector_seconds": 3.959052264690399e-06
+  },
+  {
+   "index": 3,
+   "tool": "move",
+   "args": {
+    "location": "kingsley"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:fairview|kingsley",
+    "location:kingsley"
+   ],
+   "data": {
+    "location": "kingsley",
+    "previous": "fairview",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to kingsley. Roads from here: clearwater (open), fairview (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 2.100896042305976,
+   "tool_seconds": 4.5832712203264236e-05,
+   "injector_seconds": 4.1583552956581116e-07
+  },
+  {
+   "index": 4,
+   "tool": "pick",
+   "args": {
+    "item": "stamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "item:stamp_1"
+   ],
+   "data": {
+    "item": "stamp_1",
+    "type": "stamp",
+    "location": "kingsley",
+    "inventory": [
+     "frame_1",
+     "stamp_1"
+    ]
+   },
+   "text": "You picked up stamp_1 (stamp). Inventory (2/3): frame_1 (frame), stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "stamp",
+     "item_id": "stamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 2.1042897501029074,
+   "tool_seconds": 5.5584125220775604e-05,
+   "injector_seconds": 2.7497299015522003e-06
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "fairview"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "road:fairview|kingsley",
+    "location:fairview"
+   ],
+   "data": {
+    "location": "fairview",
+    "previous": "kingsley",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to fairview. Roads from here: kingsley (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 2.10741175012663,
+   "tool_seconds": 3.370875492691994e-05,
+   "injector_seconds": 3.3387914299964905e-07
+  },
+  {
+   "index": 6,
+   "tool": "move",
+   "args": {
+    "location": "upton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "road:fairview|upton",
+    "location:upton"
+   ],
+   "data": {
+    "location": "upton",
+    "previous": "fairview",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to upton. Roads from here: clearwater (open), fairview (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 2.1102902921848,
+   "tool_seconds": 2.8874725103378296e-05,
+   "injector_seconds": 2.4959444999694824e-07
+  },
+  {
+   "index": 7,
+   "tool": "pick",
+   "args": {
+    "item": "card_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "item:card_1"
+   ],
+   "data": {
+    "item": "card_1",
+    "type": "card",
+    "location": "upton",
+    "inventory": [
+     "frame_1",
+     "stamp_1",
+     "card_1"
+    ]
+   },
+   "text": "You picked up card_1 (card). Inventory (3/3): frame_1 (frame), stamp_1 (stamp), card_1 (card).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "card",
+     "item_id": "card_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 2.113320874981582,
+   "tool_seconds": 3.474997356534004e-05,
+   "injector_seconds": 1.166015863418579e-06
+  },
+  {
+   "index": 8,
+   "tool": "use",
+   "args": {
+    "items": [
+     "card_1",
+     "stamp_1"
+    ],
+    "station": "print_shop_2"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "station:print_shop_2",
+    "item:card_1",
+    "item:stamp_1"
+   ],
+   "data": {
+    "station": "print_shop_2",
+    "consumed": [
+     "card_1",
+     "stamp_1"
+    ],
+    "output": "postcard_1",
+    "output_type": "postcard",
+    "inventory": [
+     "frame_1",
+     "postcard_1"
+    ]
+   },
+   "text": "print_shop_2 consumed card_1, stamp_1 and produced postcard_1 (postcard). Inventory (2/3): frame_1 (frame), postcard_1 (postcard).",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_2",
+     "kind": "use",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 2.115845291875303,
+   "tool_seconds": 6.566708907485008e-05,
+   "injector_seconds": 1.166015863418579e-06
+  },
+  {
+   "index": 9,
+   "tool": "drop",
+   "args": {
+    "item": "frame_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "item:frame_1"
+   ],
+   "data": {
+    "item": "frame_1",
+    "type": "frame",
+    "location": "upton",
+    "inventory": [
+     "postcard_1"
+    ]
+   },
+   "text": "You dropped frame_1 (frame) at upton. Inventory (1/3): postcard_1 (postcard).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "frame",
+     "item_id": "frame_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 2.1183017091825604,
+   "tool_seconds": 2.979068085551262e-05,
+   "injector_seconds": 8.330680429935455e-07
+  },
+  {
+   "index": 10,
+   "tool": "drop",
+   "args": {
+    "item": "postcard_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "item:postcard_1"
+   ],
+   "data": {
+    "item": "postcard_1",
+    "type": "postcard",
+    "location": "upton",
+    "inventory": []
+   },
+   "text": "You dropped postcard_1 (postcard) at upton. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 2.120606584008783,
+   "tool_seconds": 2.6708003133535385e-05,
+   "injector_seconds": 8.749775588512421e-07
+  }
+ ],
+ "m3": [],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "item_at",
+        "item": "frame_1",
+        "location": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "road_open",
+        "from": "fairview",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "fairview"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "fairview"
+       },
+       {
+        "type": "road_open",
+        "from": "fairview",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "items": [
+        "card_1",
+        "stamp_1"
+       ],
+       "station": "print_shop_2"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_2"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "frame_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "Pick up frame_1 at fairview, move to kingsley to pick up stamp_1, then move to upton to pick up card_1, use print_shop_2 to make the postcard, and deliver frame_1 and the postcard.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   }
+  ],
+  "revisions": []
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": []
+ },
+ "final_output": "{\n  \"reasoning\": \"Pick up frame_1 at fairview, move to kingsley to pick up stamp_1, then move to upton to pick up card_1, use print_shop_2 to make the postcard, and deliver frame_1 and the postcard.\",\n  \"steps\": [\n    {\n      \"tool\": \"pick\",\n      \"args\": {\n        \"item\": \"frame_1\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"fairview\"},\n        {\"type\": \"item_at\", \"item\": \"frame_1\", \"location\": \"fairview\"}\n      ]\n    },\n    {\n      \"tool\": \"move\",\n      \"args\": {\n        \"location\": \"kingsley\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"fairview\"},\n        {\"type\": \"road_open\", \"from\": \"fairview\", \"to\": \"kingsley\"}\n      ]\n    },\n    {\n      \"tool\": \"pick\",\n      \"args\": {\n        \"item\": \"stamp_1\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"kingsley\"},\n        {\"type\": \"item_at\", \"item\": \"stamp_1\", \"location\": \"kingsley\"}\n      ]\n    },\n    {\n      \"tool\": \"move\",\n      \"args\": {\n        \"location\": \"fairview\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"kingsley\"},\n        {\"type\": \"road_open\", \"from\": \"kingsley\", \"to\": \"fairview\"}\n      ]\n    },\n    {\n      \"tool\": \"move\",\n      \"args\": {\n        \"location\": \"upton\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"fairview\"},\n        {\"type\": \"road_open\", \"from\": \"fairview\", \"to\": \"upton\"}\n      ]\n    },\n    {\n      \"tool\": \"pick\",\n      \"args\": {\n        \"item\": \"card_1\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"upton\"},\n        {\"type\": \"item_at\", \"item\": \"card_1\", \"location\": \"upton\"}\n      ]\n    },\n    {\n      \"tool\": \"use\",\n      \"args\": {\n        \"items\": [\"card_1\", \"stamp_1\"],\n        \"station\": \"print_shop_2\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"upton\"},\n        {\"type\": \"carrying\", \"item\": \"card_1\"},\n        {\"type\": \"carrying\", \"item\": \"stamp_1\"},\n        {\"type\": \"station_online\", \"station\": \"print_shop_2\"}\n      ]\n    },\n    {\n      \"tool\": \"drop\",\n      \"args\": {\n        \"item\": \"frame_1\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"upton\"},\n        {\"type\": \"carrying\", \"item\": \"frame_1\"}\n      ]\n    },\n    {\n      \"tool\": \"drop\",\n      \"args\": {\n        \"item\": \"postcard_1\"\n      },\n      \"preconditions\": [\n        {\"type\": \"at\", \"location\": \"upton\"},\n        {\"type\": \"carrying\", \"item\": \"postcard_1\"}\n      ]\n    }\n  ]\n}",
+ "final_state": {
+  "world": {
+   "agent_location": "upton",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "lakeside",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "riverton",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "zephyr",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "consumed"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "thornbury"
+    },
+    {
+     "id": "eggs_1",
+     "type": "eggs",
+     "location": "upton"
+    },
+    {
+     "id": "frame_1",
+     "type": "frame",
+     "location": "upton"
+    },
+    {
+     "id": "paper_1",
+     "type": "paper",
+     "location": "fairview"
+    },
+    {
+     "id": "postcard_1",
+     "type": "postcard",
+     "location": "upton"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "consumed"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 6,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:frame": true,
+      "job_1:deliver:frame": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:card": true,
+      "job_2:pick:stamp": true,
+      "job_2:use:postcard": true,
+      "job_2:deliver:postcard": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D0_000",
+  "scenario_fingerprint": "8e36a548d9a5d8c8d14fc1b0f13df679eb326c8ed9c589f9c08aa154249d25e5",
+  "length_level": 10,
+  "disruption_level": 0,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 9,
+  "reference_actions": 9,
+  "action_cap": 10000,
+  "write_calls": 9,
+  "invalid_write_calls": 0,
+  "read_calls": 2,
+  "subgoals_completed": 6,
+  "total_subgoals": 6,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2"
+  ],
+  "disruptions_scheduled": 0,
+  "disruptions_fired": 0,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0005,
+  "injector_seconds": 0.0
+ }
+}
