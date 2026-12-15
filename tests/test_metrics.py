@@ -54,8 +54,9 @@ def test_failure_categories_in_the_fixed_order():
     stale = [call(0, fired=[0]), call(1, ok=False, error="road_closed", resources=["road:a|b"])]
     d = [{"fired": True, "target": "road:a|b"}]
     assert categorize(trace(stale, stop="action_cap", disruptions=d)) == "stale_plan_execution"  # outranks budget
-    assert categorize(trace(stale, stop="step_cap", disruptions=d)) == "step_cap"  # the step limit goes first
-    assert categorize(trace(spin, stop="step_cap")) == "step_cap"
+    assert categorize(trace(stale, stop="step_cap", disruptions=d)) == "stale_plan_execution"  # patterns go first
+    assert categorize(trace(spin, stop="step_cap")) == "goal_drift"
+    assert categorize(trace([call(0), call(1)], stop="step_cap")) == "step_cap"  # outranks the other caps
 
 # diagnostics 
 
@@ -160,11 +161,11 @@ def test_failure_rows_keep_the_fixed_order_and_account_for_every_episode():
             episode("s2", "react", 0, failure_category="stale_plan_execution"),
             episode("s3", "react", 0, failure_category=None)]
     row = failure_row("react", rows)
-    assert list(row) == ["group", "n", "success", "step_cap", "stale_plan_execution", "goal_drift",
-                         "budget_exhaustion", "other", "uncategorised"]
+    assert list(row) == ["group", "n", "success", "stale_plan_execution", "goal_drift", "step_cap",
+                         "budget_exhaustion", "other", "uncategorised", "stale_no_step_cap"]
     assert row["success"] == 1 and row["goal_drift"] == 1 and row["uncategorised"] == 1
     assert row["n"] == row["success"] + sum(row[c] for c in
-                                            ("step_cap", "stale_plan_execution", "goal_drift",
+                                            ("stale_plan_execution", "goal_drift", "step_cap",
                                              "budget_exhaustion", "other")) + row["uncategorised"]
 
 
@@ -183,3 +184,10 @@ def test_load_trace_finds_a_trace_recorded_with_a_windows_path(tmp_path):
     trace_file.write_text('{"m5": {"success": false}}')
     raw = r"C:\Users\someone\Desktop\errandworld\results\m\traces\pilot\react\s__run1\trace.json"
     assert load_trace({"trace_path": raw}, root=tmp_path) == {"m5": {"success": False}}
+
+
+def test_stale_plan_count_without_the_step_limit_episodes():
+    rows = [episode("s0", "react", 0, failure_category="stale_plan_execution", stop_reason="step_cap"),
+            episode("s1", "react", 0, failure_category="stale_plan_execution", stop_reason="agent_stopped")]
+    row = failure_row("react", rows)
+    assert row["stale_plan_execution"] == 2 and row["stale_no_step_cap"] == 1

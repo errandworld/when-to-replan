@@ -508,6 +508,7 @@ def print_diagnostics(label: str, records: list[dict[str, Any]], per_cell: bool)
     _table("failures (categories recomputed from the traces)", [
         ("group", "group", ""), ("n", "n", "d"), ("success", "success", "d"),
         *[(c.replace("_", " "), c, "d") for c in CATEGORIES], ("uncategorised", "uncategorised", "d"),
+        ("stale excl. step cap", "stale_no_step_cap", "d"),
     ], [failure_row(g, rs) for g, rs in grouped])
     _table("recovery cost (raw writes and tokens, no solver subtraction)", RECOVERY_COLUMNS,
            [recovery_row(g, rs) for g, rs in grouped])

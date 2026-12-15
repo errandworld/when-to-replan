@@ -25,7 +25,7 @@ from metrics.summarize import STRATEGIES, load_records
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGET_CAPS = ("token_cap", "action_cap")
-CATEGORIES = ("step_cap", "stale_plan_execution", "goal_drift", "budget_exhaustion", "other")
+CATEGORIES = ("stale_plan_execution", "goal_drift", "step_cap", "budget_exhaustion", "other")
 
 
 def load_trace(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | None":
@@ -131,6 +131,10 @@ def failure_row(group: str, records: list[dict[str, Any]]) -> dict[str, Any]:
         counted += row[category]
     # Otherwise an uncategorised failure vanishes between the two totals.
     row["uncategorised"] = len(ok) - row["success"] - counted
+    # A 300-call episode has many more chances to match the stale-plan rule, so this count leaves
+    # the step-limit episodes out.
+    row["stale_no_step_cap"] = sum(r.get("failure_category") == "stale_plan_execution"
+                                   and r.get("stop_reason") != "step_cap" for r in ok)
     return row
 
 
@@ -211,7 +215,7 @@ def main(argv: "list[str] | None" = None) -> int:
 
     _table("failures", [
         ("group", "group", ""), ("n", "n", "d"), ("success", "success", "d"),
-        *[(c.replace("_", " "), c, "d") for c in CATEGORIES],
+        *[(c.replace("_", " "), c, "d") for c in CATEGORIES], ("stale excl. step cap", "stale_no_step_cap", "d"),
         ("uncategorised", "uncategorised", "d"),
     ], [failure_row(label, rs) for label, rs in grouped])
     return 0
