@@ -26,6 +26,33 @@ COMPARISONS = (
     ("local_repair", "react", "delta(local_repair-react)"),
     ("local_repair", "adaptive", "repair gap(local_repair-adaptive)"),
 )
+
+RUN_GROUPS = ("main", "repeat", "uncapped")
+
+
+def run_group(r: dict) -> str:
+    """Same rule as metrics.analysis.split_runs (kept in sync by a test)."""
+    if (r.get("caps") or {}).get("uncapped"):
+        return "uncapped"
+    return "main" if r.get("run", 1) == 1 else "repeat"
+
+
+def run_group_counts(records: list[dict]) -> dict[str, int]:
+    counts: dict[str, int] = {}
+    for r in records:
+        g = run_group(r)
+        counts[g] = counts.get(g, 0) + 1
+    return {g: counts[g] for g in RUN_GROUPS if g in counts}
+
+
+def mixed_runs_warning(records: list[dict]) -> str | None:
+    counts = run_group_counts(records)
+    if len(counts) < 2:
+        return None
+    parts = ", ".join(f"{g} {n}" for g, n in counts.items())
+    return (f"warning: records from more than one run group are mixed together ({parts}); "
+            "pooled numbers are not the frozen analysis, use `python -m metrics.analysis` "
+            "for final results\n")
  
 
 # read files, skip blank lines, filter by set, drop dublicates with a "seen" set of (scenario_id, strategy, model, run) four-tuples. 
@@ -92,6 +119,9 @@ def main(argv: "list[str] | None" = None) -> int:
     records, duplicates = load_records(args.folders, args.set_name)
     if not args.set_name and len({r.get("set") for r in records}) > 1:
         print("warning: records from more than one set are mixed together; pass --set\n")
+    warning = mixed_runs_warning(records)
+    if warning:
+        print(warning)
     if duplicates:
         print(f"note: {duplicates} duplicate episode(s) ignored (the same four-tuple in two files)\n")
     prices = load_prices()
