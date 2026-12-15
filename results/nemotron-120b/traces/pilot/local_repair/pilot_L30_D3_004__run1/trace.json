@@ -1,0 +1,928 @@
+{
+ "header": {
+  "scenario_id": "pilot_L30_D3_004",
+  "strategy": "local_repair",
+  "model": "nemotron-120b",
+  "run": 1,
+  "scenario_path": "C:\\Users\\liscm\\Desktop\\errandworld\\errandworld\\data\\scenarios\\pilot\\pilot_L30_D3_004.json",
+  "scenario_fingerprint": "1dd115a3b0d0015acfa9621cfb8cbb7aecd36a5e7d817eee87c969469cefdc1e",
+  "model_config": {
+   "litellm": "nvidia_nim/nvidia/nemotron-3.5-super-vl-120b-a12b",
+   "response_format": "schema",
+   "extra_body": {
+    "chat_template_kwargs": {
+     "enable_thinking": false
+    }
+   },
+   "pinned_version": "nvidia_nim/private/nvidia/nemotron-3.5-super-120b-a12b"
+  },
+  "model_versions_reported": [
+   "nvidia_nim/private/nvidia/nemotron-3.5-super-120b-a12b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": null,
+   "action_cap": 10000,
+   "uncapped": true
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at glenhaven. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Deliver a water to glenhaven.\n- job_2: Deliver a stamp to dunmore.\n- job_3: Make a cake at a oven from sugar + eggs, then deliver it to oakridge.\n- job_4: Make a radio at a repair_bench from radio_shell + battery, then deliver it to zephyr.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 2010,
+   "cached_input_tokens": 0,
+   "output_tokens": 213,
+   "latency_s": 1.968544399991515,
+   "model_version": "nvidia_nim/private/nvidia/nemotron-3.5-super-120b-a12b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2343,
+   "cached_input_tokens": 0,
+   "output_tokens": 113,
+   "latency_s": 1.7786297999991802,
+   "model_version": "nvidia_nim/private/nvidia/nemotron-3.5-super-120b-a12b",
+   "tool_calls_before": 5
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "northgate",
+      "name": "Northgate"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "fairview",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "eastbrook",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "northgate",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "eastbrook",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "northgate",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "riverton",
+      "b": "zephyr",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "thornbury",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "northgate",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "dunmore",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "oakridge",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "northgate"
+     },
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "eastbrook"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "thornbury"
+     },
+     {
+      "id": "eggs_1",
+      "type": "eggs",
+      "location": "zephyr"
+     },
+     {
+      "id": "paper_1",
+      "type": "paper",
+      "location": "eastbrook"
+     },
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell",
+      "location": "northgate"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "northgate"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "dunmore"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "ashford"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, dunmore, eastbrook, fairview, glenhaven, highfield, northgate, oakridge, pinecrest, riverton, thornbury, upton, zephyr.\nRoads:\n- ashford <-> fairview (open)\n- ashford <-> thornbury (open)\n- birchwood <-> eastbrook (open)\n- birchwood <-> highfield (open)\n- birchwood <-> pinecrest (open)\n- clearwater <-> glenhaven (open)\n- clearwater <-> northgate (open)\n- dunmore <-> eastbrook (open)\n- dunmore <-> highfield (open)\n- dunmore <-> thornbury (open)\n- eastbrook <-> riverton (open)\n- fairview <-> glenhaven (open)\n- fairview <-> zephyr (open)\n- glenhaven <-> upton (open)\n- northgate <-> pinecrest (open)\n- oakridge <-> thornbury (open)\n- oakridge <-> upton (open)\n- riverton <-> zephyr (open)\nStations:\n- oven_1 (oven) at thornbury, online\n- oven_2 (oven) at northgate, online\n- print_shop_1 (print_shop) at birchwood, online\n- print_shop_2 (print_shop) at eastbrook, online\n- repair_bench_1 (repair_bench) at dunmore, online\n- repair_bench_2 (repair_bench) at oakridge, online\nItems:\n- battery_1 (battery) at northgate\n- card_1 (card) at eastbrook\n- cheese_1 (cheese) at thornbury\n- eggs_1 (eggs) at zephyr\n- paper_1 (paper) at eastbrook\n- radio_shell_1 (radio_shell) at northgate\n- stamp_1 (stamp) at northgate\n- sugar_1 (sugar) at dunmore\n- water_1 (water) at ashford",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.022113799990620464,
+   "tool_seconds": 5.4800009820610285e-05,
+   "injector_seconds": 1.00000761449337e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a water to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a stamp to dunmore.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Make a cake at a oven from sugar + eggs, then deliver it to oakridge.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to zephyr.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a water to glenhaven.\n- job_2 [pending]: Deliver a stamp to dunmore.\n- job_3 [pending]: Make a cake at a oven from sugar + eggs, then deliver it to oakridge.\n- job_4 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to zephyr.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.02728249999927357,
+   "tool_seconds": 2.5999994250014424e-05,
+   "injector_seconds": 2.00001522898674e-07
+  },
+  {
+   "index": 2,
+   "tool": "move",
+   "args": {
+    "location": "ashford"
+   },
+   "ok": false,
+   "error": "not_adjacent",
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "location:ashford"
+   ],
+   "data": {
+    "location": "ashford",
+    "current": "glenhaven"
+   },
+   "text": "ERROR not_adjacent: ashford is not adjacent to glenhaven. You are still at glenhaven.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 16.616267999997945,
+   "tool_seconds": 5.5900003644637764e-05,
+   "injector_seconds": 3.00002284348011e-07
+  },
+  {
+   "index": 3,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a water to glenhaven.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a stamp to dunmore.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Make a cake at a oven from sugar + eggs, then deliver it to oakridge.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to zephyr.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a water to glenhaven.\n- job_2 [pending]: Deliver a stamp to dunmore.\n- job_3 [pending]: Make a cake at a oven from sugar + eggs, then deliver it to oakridge.\n- job_4 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to zephyr.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 16.62082929999451,
+   "tool_seconds": 2.5600005756132305e-05,
+   "injector_seconds": 2.00001522898674e-07
+  },
+  {
+   "index": 4,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "name": "Glenhaven",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "clearwater",
+      "open": true
+     },
+     {
+      "to": "fairview",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nItems here: none.\nStations here: none.\nRoads from here: clearwater (open), fairview (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 16.62592880000011,
+   "tool_seconds": 2.9000002541579306e-05,
+   "injector_seconds": 1.00000761449337e-07
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "fairview"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:fairview|glenhaven",
+    "location:fairview"
+   ],
+   "data": {
+    "location": "fairview",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to fairview. Roads from here: ashford (open), glenhaven (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 20.426530400000047,
+   "tool_seconds": 5.229999078437686e-05,
+   "injector_seconds": 3.00002284348011e-07
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "road_closure",
+   "scheduled_trigger": 3,
+   "fired": false,
+   "step": 6,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  },
+  {
+   "index": 1,
+   "type": "stale_map",
+   "scheduled_trigger": 6,
+   "fired": false,
+   "step": 6,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  },
+  {
+   "index": 2,
+   "type": "moved_item",
+   "scheduled_trigger": 9,
+   "fired": false,
+   "step": 6,
+   "fired_at_subgoal": null,
+   "target": null,
+   "detail": {},
+   "cost_before": null,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "not_reached",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "ashford"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "ashford"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to complete four jobs. Job 1 requires delivering water to glenhaven, where I already am, but water_1 is at ashford, so I must fetch it. Job 2 needs stamp_1 from northgate delivered to dunmore. Job 3 requires sugar_1 (at dunmore) and eggs_1 (at zephyr) to be combined at an oven, then the cake delivered to oakridge. Job 4 requires radio_shell_1 and battery_1 (both at northgate) to be combined at a repair bench, then the radio delivered to zephyr. I'll start by moving to ashford to pick up water_1 for job 1.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "repair",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "fairview"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "fairview"
+       }
+      ]
+     }
+    ],
+    "reasoning": "Ashford is not adjacent to glenhaven, so I need to first move to an adjacent location that can lead toward ashford. From glenhaven, fairview is adjacent and fairview connects to ashford.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 0,
+     "call_index": 2,
+     "detail": "not_adjacent"
+    },
+    "scope": "step",
+    "plan_version": 1,
+    "write_cap": 4,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": false,
+  "stop_reason": "agent_stopped",
+  "failure_category": "other",
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "road_closure",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   },
+   {
+    "disruption": 1,
+    "type": "stale_map",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   },
+   {
+    "disruption": 2,
+    "type": "moved_item",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"Ashford is not adjacent to glenhaven, so I need to first move to an adjacent location that can lead toward ashford. From glenhaven, fairview is adjacent and fairview connects to ashford.\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"fairview\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"glenhaven\"}, {\"type\": \"road_open\", \"from\": \"glenhaven\", \"to\": \"fairview\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "fairview",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "fairview",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "eastbrook",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "northgate",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "eastbrook",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "northgate",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "riverton",
+     "b": "zephyr",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "thornbury",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "northgate",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "dunmore",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "oakridge",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "battery_1",
+     "type": "battery",
+     "location": "northgate"
+    },
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "eastbrook"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "thornbury"
+    },
+    {
+     "id": "eggs_1",
+     "type": "eggs",
+     "location": "zephyr"
+    },
+    {
+     "id": "paper_1",
+     "type": "paper",
+     "location": "eastbrook"
+    },
+    {
+     "id": "radio_shell_1",
+     "type": "radio_shell",
+     "location": "northgate"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "northgate"
+    },
+    {
+     "id": "sugar_1",
+     "type": "sugar",
+     "location": "dunmore"
+    },
+    {
+     "id": "water_1",
+     "type": "water",
+     "location": "ashford"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 0,
+   "total_subgoals": 12,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": false,
+     "subgoals": {
+      "job_1:pick:water": false,
+      "job_1:deliver:water": false
+     }
+    },
+    {
+     "id": "job_2",
+     "done": false,
+     "subgoals": {
+      "job_2:pick:stamp": false,
+      "job_2:deliver:stamp": false
+     }
+    },
+    {
+     "id": "job_3",
+     "done": false,
+     "subgoals": {
+      "job_3:pick:sugar": false,
+      "job_3:pick:eggs": false,
+      "job_3:use:cake": false,
+      "job_3:deliver:cake": false
+     }
+    },
+    {
+     "id": "job_4",
+     "done": false,
+     "subgoals": {
+      "job_4:pick:radio_shell": false,
+      "job_4:pick:battery": false,
+      "job_4:use:radio": false,
+      "job_4:deliver:radio": false
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "pilot_L30_D3_004",
+  "scenario_fingerprint": "1dd115a3b0d0015acfa9621cfb8cbb7aecd36a5e7d817eee87c969469cefdc1e",
+  "length_level": 30,
+  "disruption_level": 3,
+  "status": "terminated",
+  "end_reason": "terminated",
+  "success": false,
+  "optimal_actions": 27,
+  "reference_actions": 35,
+  "action_cap": 10000,
+  "write_calls": 2,
+  "invalid_write_calls": 1,
+  "read_calls": 4,
+  "subgoals_completed": 0,
+  "total_subgoals": 12,
+  "progress_rate": 0.0,
+  "jobs_done": [],
+  "disruptions_scheduled": 3,
+  "disruptions_fired": 0,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0002,
+  "injector_seconds": 0.0
+ }
+}
