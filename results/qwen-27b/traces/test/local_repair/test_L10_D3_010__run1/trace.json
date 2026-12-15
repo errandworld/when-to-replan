@@ -1,0 +1,4180 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D3_010",
+  "strategy": "local_repair",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L10_D3_010.json",
+  "scenario_fingerprint": "a8e3cb873690a3b3fa9bbcfb3917423d16141b8977f1d862ddc3f0c083212bc4",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 96160,
+   "action_cap": 41,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at zephyr. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Make a postcard at a print_shop from card + stamp, then deliver it to highfield.\n- job_2: Deliver a sugar to highfield.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1900,
+   "cached_input_tokens": 0,
+   "output_tokens": 1094,
+   "latency_s": 18.985441750031896,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2678,
+   "cached_input_tokens": 0,
+   "output_tokens": 97,
+   "latency_s": 3.3505545840598643,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 10
+  },
+  {
+   "call_index": 2,
+   "input_tokens": 3072,
+   "cached_input_tokens": 0,
+   "output_tokens": 8192,
+   "latency_s": 169.12799599999562,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 15
+  },
+  {
+   "call_index": 3,
+   "input_tokens": 11314,
+   "cached_input_tokens": 0,
+   "output_tokens": 561,
+   "latency_s": 26.1050974590471,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 15
+  },
+  {
+   "call_index": 4,
+   "input_tokens": 3358,
+   "cached_input_tokens": 0,
+   "output_tokens": 437,
+   "latency_s": 11.078338458901271,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 20
+  },
+  {
+   "call_index": 5,
+   "input_tokens": 4034,
+   "cached_input_tokens": 0,
+   "output_tokens": 562,
+   "latency_s": 11.349049957934767,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 26
+  },
+  {
+   "call_index": 6,
+   "input_tokens": 4337,
+   "cached_input_tokens": 0,
+   "output_tokens": 237,
+   "latency_s": 5.819957499974407,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 35
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "zephyr"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "birchwood"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "highfield"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "lakeside"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "glenhaven"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- card_1 (card) at zephyr\n- cheese_1 (cheese) at birchwood\n- stamp_1 (stamp) at highfield\n- sugar_1 (sugar) at lakeside\n- water_1 (water) at glenhaven",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007337499991990626,
+   "tool_seconds": 2.3124972358345985e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "zephyr",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to highfield.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at zephyr.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to highfield.\n- job_2 [pending]: Deliver a sugar to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.008668540976941586,
+   "tool_seconds": 1.0624993592500687e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 2,
+   "tool": "pick",
+   "args": {
+    "item": "card_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "item:card_1"
+   ],
+   "data": {
+    "item": "card_1",
+    "type": "card",
+    "location": "zephyr",
+    "inventory": [
+     "card_1"
+    ]
+   },
+   "text": "You picked up card_1 (card). Inventory (1/3): card_1 (card).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "card",
+     "item_id": "card_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 18.997433415963314,
+   "tool_seconds": 8.320901542901993e-05,
+   "injector_seconds": 6.00004568696022e-06
+  },
+  {
+   "index": 3,
+   "tool": "move",
+   "args": {
+    "location": "lakeside"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:lakeside|zephyr",
+    "location:lakeside"
+   ],
+   "data": {
+    "location": "lakeside",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to lakeside. Roads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 19.000781790935434,
+   "tool_seconds": 2.237502485513687e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 4,
+   "tool": "move",
+   "args": {
+    "location": "highfield"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "road:highfield|lakeside",
+    "location:highfield"
+   ],
+   "data": {
+    "location": "highfield",
+    "previous": "lakeside",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to highfield. Roads from here: glenhaven (open), lakeside (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 19.002869290998206,
+   "tool_seconds": 3.195891622453928e-05,
+   "injector_seconds": 2.0908191800117493e-07
+  },
+  {
+   "index": 5,
+   "tool": "pick",
+   "args": {
+    "item": "stamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "item:stamp_1"
+   ],
+   "data": {
+    "item": "stamp_1",
+    "type": "stamp",
+    "location": "highfield",
+    "inventory": [
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "text": "You picked up stamp_1 (stamp). Inventory (2/3): card_1 (card), stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "stamp",
+     "item_id": "stamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [
+    0
+   ],
+   "t_start": 19.005188040900975,
+   "tool_seconds": 3.4125056117773056e-05,
+   "injector_seconds": 0.0017767089884728193
+  },
+  {
+   "index": 6,
+   "tool": "move",
+   "args": {
+    "location": "lakeside"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "road:highfield|lakeside",
+    "location:lakeside"
+   ],
+   "data": {
+    "location": "lakeside",
+    "previous": "highfield",
+    "adjacent": [
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to lakeside. Roads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 19.009179207962006,
+   "tool_seconds": 2.091703936457634e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 7,
+   "tool": "pick",
+   "args": {
+    "item": "sugar_1"
+   },
+   "ok": false,
+   "error": "item_not_here",
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "item:sugar_1"
+   ],
+   "data": {
+    "item": "sugar_1",
+    "location": "lakeside"
+   },
+   "text": "ERROR item_not_here: sugar_1 is not at lakeside.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 19.010858082911,
+   "tool_seconds": 1.6333069652318954e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 8,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "inventory": [
+     {
+      "id": "card_1",
+      "type": "card"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to highfield.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nInventory (2/3): card_1 (card), stamp_1 (stamp).\nJobs:\n- job_1 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to highfield.\n- job_2 [pending]: Deliver a sugar to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 19.01232820795849,
+   "tool_seconds": 1.6625039279460907e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 9,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "name": "Lakeside",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nItems here: none.\nStations here: print_shop_1 (print_shop, online).\nRoads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 19.01354812493082,
+   "tool_seconds": 1.2499978765845299e-05,
+   "injector_seconds": 4.0978193283081055e-08
+  },
+  {
+   "index": 10,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "birchwood"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "lakeside"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "glenhaven"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- cheese_1 (cheese) at birchwood\n- sugar_1 (sugar) at lakeside\n- water_1 (water) at glenhaven",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 22.366820707917213,
+   "tool_seconds": 5.15420688316226e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 11,
+   "tool": "use",
+   "args": {
+    "station": "print_shop_1",
+    "items": [
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "station:print_shop_1",
+    "item:card_1",
+    "item:stamp_1"
+   ],
+   "data": {
+    "station": "print_shop_1",
+    "consumed": [
+     "card_1",
+     "stamp_1"
+    ],
+    "output": "postcard_1",
+    "output_type": "postcard",
+    "inventory": [
+     "postcard_1"
+    ]
+   },
+   "text": "print_shop_1 consumed card_1, stamp_1 and produced postcard_1 (postcard). Inventory (1/3): postcard_1 (postcard).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_1",
+     "kind": "use",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [
+    1
+   ],
+   "t_start": 22.369997040950693,
+   "tool_seconds": 8.541694842278957e-05,
+   "injector_seconds": 0.0019749170169234276
+  },
+  {
+   "index": 12,
+   "tool": "move",
+   "args": {
+    "location": "highfield"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "road:highfield|lakeside",
+    "location:highfield"
+   ],
+   "data": {
+    "location": "highfield",
+    "previous": "lakeside",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to highfield. Roads from here: glenhaven (open), lakeside (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 22.375054374919273,
+   "tool_seconds": 1.7040991224348545e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 13,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "highfield",
+    "inventory": [
+     {
+      "id": "postcard_1",
+      "type": "postcard"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to highfield.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at highfield.\nInventory (1/3): postcard_1 (postcard).\nJobs:\n- job_1 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to highfield.\n- job_2 [pending]: Deliver a sugar to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 22.376887124963105,
+   "tool_seconds": 1.920794602483511e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 14,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "highfield",
+    "name": "Highfield",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "lakeside",
+      "open": true
+     },
+     {
+      "to": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at highfield.\nItems here: none.\nStations here: none.\nRoads from here: glenhaven (open), lakeside (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 22.37854654097464,
+   "tool_seconds": 1.2749922461807728e-05,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 15,
+   "tool": "drop",
+   "args": {
+    "item": "postcard_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "item:postcard_1"
+   ],
+   "data": {
+    "item": "postcard_1",
+    "type": "postcard",
+    "location": "highfield",
+    "inventory": []
+   },
+   "text": "You dropped postcard_1 (postcard) at highfield. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 217.6208920829231,
+   "tool_seconds": 0.00012683297973126173,
+   "injector_seconds": 0.0005673749838024378
+  },
+  {
+   "index": 16,
+   "tool": "move",
+   "args": {
+    "location": "lakeside"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "road:highfield|lakeside",
+    "location:lakeside"
+   ],
+   "data": {
+    "location": "lakeside",
+    "previous": "highfield",
+    "adjacent": [
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to lakeside. Roads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 217.62608416599687,
+   "tool_seconds": 2.216699067503214e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 17,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "name": "Lakeside",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nItems here: none.\nStations here: print_shop_1 (print_shop, online).\nRoads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 217.62815691600554,
+   "tool_seconds": 2.6999972760677338e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 18,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to highfield.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nInventory (0/3): empty.\nJobs:\n- job_1 [done]: Make a postcard at a print_shop from card + stamp, then deliver it to highfield.\n- job_2 [pending]: Deliver a sugar to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 217.63029991590884,
+   "tool_seconds": 1.2584030628204346e-05,
+   "injector_seconds": 8.288770914077759e-08
+  },
+  {
+   "index": 19,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "name": "Lakeside",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nItems here: none.\nStations here: print_shop_1 (print_shop, online).\nRoads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 217.6321230409667,
+   "tool_seconds": 1.6749952919781208e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 20,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "birchwood"
+     },
+     {
+      "id": "postcard_1",
+      "type": "postcard",
+      "location": "highfield"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "pinecrest"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "glenhaven"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- cheese_1 (cheese) at birchwood\n- postcard_1 (postcard) at highfield\n- sugar_1 (sugar) at pinecrest\n- water_1 (water) at glenhaven",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 228.7168508329196,
+   "tool_seconds": 0.00010720803402364254,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 21,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "lakeside",
+    "name": "Lakeside",
+    "items": [],
+    "stations": [
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at lakeside.\nItems here: none.\nStations here: print_shop_1 (print_shop, online).\nRoads from here: highfield (open), upton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 228.7237607499119,
+   "tool_seconds": 1.7208047211170197e-05,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 22,
+   "tool": "move",
+   "args": {
+    "location": "highfield"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "road:highfield|lakeside",
+    "location:highfield"
+   ],
+   "data": {
+    "location": "highfield",
+    "previous": "lakeside",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to highfield. Roads from here: glenhaven (open), lakeside (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 228.7253658749396,
+   "tool_seconds": 1.4125020243227482e-05,
+   "injector_seconds": 4.190951585769653e-08
+  },
+  {
+   "index": 23,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "highfield",
+    "name": "Highfield",
+    "items": [
+     {
+      "id": "postcard_1",
+      "type": "postcard"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "lakeside",
+      "open": true
+     },
+     {
+      "to": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at highfield.\nItems here: postcard_1 (postcard).\nStations here: none.\nRoads from here: glenhaven (open), lakeside (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 228.7273516249843,
+   "tool_seconds": 2.37500062212348e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 24,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "highfield",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to highfield.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at highfield.\nInventory (0/3): empty.\nJobs:\n- job_1 [done]: Make a postcard at a print_shop from card + stamp, then deliver it to highfield.\n- job_2 [pending]: Deliver a sugar to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 228.7291497499682,
+   "tool_seconds": 1.037493348121643e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 25,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "highfield",
+    "name": "Highfield",
+    "items": [
+     {
+      "id": "postcard_1",
+      "type": "postcard"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "glenhaven",
+      "open": true
+     },
+     {
+      "to": "lakeside",
+      "open": true
+     },
+     {
+      "to": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at highfield.\nItems here: postcard_1 (postcard).\nStations here: none.\nRoads from here: glenhaven (open), lakeside (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 228.73048299993388,
+   "tool_seconds": 8.665956556797028e-06,
+   "injector_seconds": 4.0978193283081055e-08
+  },
+  {
+   "index": 26,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "road:highfield|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "highfield",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: eastbrook (open), highfield (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 240.08382104092743,
+   "tool_seconds": 2.0875013433396816e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 27,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "road:eastbrook|riverton",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "riverton",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: riverton (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 240.08639349997975,
+   "tool_seconds": 2.362497616559267e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 28,
+   "tool": "move",
+   "args": {
+    "location": "stonehill"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 14,
+   "resources": [
+    "road:eastbrook|stonehill",
+    "location:stonehill"
+   ],
+   "data": {
+    "location": "stonehill",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to stonehill. Roads from here: eastbrook (open), pinecrest (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 240.08887929096818,
+   "tool_seconds": 2.587493509054184e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 29,
+   "tool": "move",
+   "args": {
+    "location": "pinecrest"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 15,
+   "resources": [
+    "road:pinecrest|stonehill",
+    "location:pinecrest"
+   ],
+   "data": {
+    "location": "pinecrest",
+    "previous": "stonehill",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to pinecrest. Roads from here: ashford (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 240.09131424990483,
+   "tool_seconds": 1.0124989785254002e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 30,
+   "tool": "pick",
+   "args": {
+    "item": "sugar_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 16,
+   "resources": [
+    "item:sugar_1"
+   ],
+   "data": {
+    "item": "sugar_1",
+    "type": "sugar",
+    "location": "pinecrest",
+    "inventory": [
+     "sugar_1"
+    ]
+   },
+   "text": "You picked up sugar_1 (sugar). Inventory (1/3): sugar_1 (sugar).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "sugar",
+     "item_id": "sugar_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 240.09301924996544,
+   "tool_seconds": 3.2415962778031826e-05,
+   "injector_seconds": 1.0420335456728935e-06
+  },
+  {
+   "index": 31,
+   "tool": "move",
+   "args": {
+    "location": "stonehill"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 17,
+   "resources": [
+    "road:pinecrest|stonehill",
+    "location:stonehill"
+   ],
+   "data": {
+    "location": "stonehill",
+    "previous": "pinecrest",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to stonehill. Roads from here: eastbrook (open), pinecrest (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 240.0951771659311,
+   "tool_seconds": 1.5708967112004757e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 32,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 18,
+   "resources": [
+    "road:eastbrook|stonehill",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "stonehill",
+    "adjacent": [
+     {
+      "location": "riverton",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: riverton (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 240.0971433329396,
+   "tool_seconds": 1.716695260256529e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 33,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "eastbrook",
+    "inventory": [
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to highfield.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to highfield.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at eastbrook.\nInventory (1/3): sugar_1 (sugar).\nJobs:\n- job_1 [done]: Make a postcard at a print_shop from card + stamp, then deliver it to highfield.\n- job_2 [pending]: Deliver a sugar to highfield.",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 240.09890308289323,
+   "tool_seconds": 8.625094778835773e-06,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 34,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "eastbrook",
+    "name": "Eastbrook",
+    "items": [],
+    "stations": [
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "online": true
+     }
+    ],
+    "roads": [
+     {
+      "to": "riverton",
+      "open": true
+     },
+     {
+      "to": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at eastbrook.\nItems here: none.\nStations here: repair_bench_1 (repair_bench, online).\nRoads from here: riverton (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 240.09991470794193,
+   "tool_seconds": 1.0707997716963291e-05,
+   "injector_seconds": 4.109460860490799e-08
+  },
+  {
+   "index": 35,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 19,
+   "resources": [
+    "road:eastbrook|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "highfield",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: eastbrook (open), highfield (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 245.92312374990433,
+   "tool_seconds": 4.900002386420965e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 36,
+   "tool": "move",
+   "args": {
+    "location": "highfield"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 20,
+   "resources": [
+    "road:highfield|riverton",
+    "location:highfield"
+   ],
+   "data": {
+    "location": "highfield",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to highfield. Roads from here: glenhaven (open), lakeside (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 245.93141212500632,
+   "tool_seconds": 3.133295103907585e-05,
+   "injector_seconds": 2.0791776478290558e-07
+  },
+  {
+   "index": 37,
+   "tool": "drop",
+   "args": {
+    "item": "sugar_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 21,
+   "resources": [
+    "item:sugar_1"
+   ],
+   "data": {
+    "item": "sugar_1",
+    "type": "sugar",
+    "location": "highfield",
+    "inventory": []
+   },
+   "text": "You dropped sugar_1 (sugar) at highfield. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "sugar",
+     "item_id": "sugar_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 245.9338883329183,
+   "tool_seconds": 3.604206722229719e-05,
+   "injector_seconds": 8.749775588512421e-07
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "stale_map",
+   "scheduled_trigger": 2,
+   "fired": true,
+   "step": 5,
+   "fired_at_subgoal": 2,
+   "target": "item:sugar_1",
+   "detail": {
+    "item": "sugar_1",
+    "item_type": "sugar",
+    "from": "lakeside",
+    "to": "eastbrook",
+    "map_updated": false
+   },
+   "cost_before": 6,
+   "cost_after": 10,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_2"
+   ],
+   "candidates_total": 14,
+   "candidates_evaluated": 1,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0018
+  },
+  {
+   "index": 1,
+   "type": "moved_item",
+   "scheduled_trigger": 3,
+   "fired": true,
+   "step": 11,
+   "fired_at_subgoal": 3,
+   "target": "item:sugar_1",
+   "detail": {
+    "item": "sugar_1",
+    "item_type": "sugar",
+    "from": "eastbrook",
+    "to": "pinecrest",
+    "map_updated": true
+   },
+   "cost_before": 8,
+   "cost_after": 10,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_2"
+   ],
+   "candidates_total": 14,
+   "candidates_evaluated": 2,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.002
+  },
+  {
+   "index": 2,
+   "type": "station_offline",
+   "scheduled_trigger": 4,
+   "fired": false,
+   "step": 15,
+   "fired_at_subgoal": 4,
+   "target": null,
+   "detail": {},
+   "cost_before": 10,
+   "cost_after": null,
+   "fallback": false,
+   "reason": "no_valid_target",
+   "affected_jobs": [],
+   "candidates_total": 0,
+   "candidates_evaluated": 0,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0006
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to make a postcard (card + stamp) and deliver it to highfield, and also deliver sugar to highfield. I'm at zephyr with card_1 here. I need stamp_1 at highfield and sugar_1 at lakeside. I can carry 3 items. Let me plan: pick card_1 at zephyr, go to highfield to get stamp_1, then go to a print shop (lakeside or upton) to make the postcard, then deliver to highfield. Also need to pick up sugar_1 at lakeside and deliver to highfield. Let me think about the route. From zephyr I can go to lakeside (direct road). At lakeside I can get sugar_1 and use print_shop_1. But I need stamp_1 which is at highfield. So: pick card_1 at zephyr, move to highfield, pick stamp_1, move to lakeside, pick sugar_1, use print_shop_1 with card_1 and stamp_1 to make postcard, then move to highfield, drop postcard and sugar. Wait, I can carry 3 items. Let me trace: at zephyr pick card_1 (carry 1). Move to highfield (via lakeside? zephyr->lakeside->highfield, or zephyr->ashford->... let me check roads. zephyr connects to ashford and lakeside. highfield connects to glenhaven, lakeside, riverton. So zephyr->lakeside->highfield is 2 moves. At highfield pick stamp_1 (carry 2: card_1, stamp_1). Now I need to go to a print shop. Print shops at lakeside and upton. From highfield I can go to lakeside (1 move). At lakeside pick sugar_1 (carry 3: card_1, stamp_1, sugar_1). Use print_shop_1 with card_1 and stamp_1 -> postcard (carry 2: sugar_1, postcard). Then move to highfield (1 move). Drop postcard (job_1 done). Drop sugar_1 (job_2 done). That works! Let me write the steps.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "repair",
+    "start": 5,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The sugar is not at lakeside as expected. I need to find it. The map said it was at lakeside, but it's not there. Let me check the map again to see if it moved, or look around. Actually, I should first check if it's somewhere else. Let me read the map to see current item locations.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   },
+   {
+    "version": 2,
+    "kind": "repair",
+    "start": 8,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am at highfield carrying postcard_1. I need to drop it to complete job_1. Then I must retrieve sugar_1. The map says it is at lakeside, but a previous look showed it was not there. I will drop the postcard, go to lakeside to check again (as it is the most likely location and closest), and if found, bring it back to highfield to complete job_2.",
+    "warnings": [],
+    "llm_calls": [
+     2,
+     3
+    ]
+   },
+   {
+    "version": 3,
+    "kind": "repair",
+    "start": 11,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The sugar is not at lakeside as expected. I need to find it. The map says it's at lakeside, but look says it's not there. Let me check other locations. The map might be out of date. Let me look at the map again to see where sugar_1 is listed, or try other nearby locations. Actually, the map in step 10 still lists sugar_1 at lakeside, but look in step 17 shows no items at lakeside. This is contradictory. Let me try to find the sugar by checking other locations. Since I'm at lakeside and it's not here, let me check if it moved. Let me look at the map again or try to find it elsewhere. Actually, I should just try to pick it up if it's there, but it's not. Let me check other locations. The sugar might have moved. Let me try to find it by looking at other locations. Since I need to deliver it to highfield, and I'm at lakeside, let me check if it's at highfield or elsewhere. Let me look at the map again to see if the location changed.",
+    "warnings": [],
+    "llm_calls": [
+     4
+    ]
+   },
+   {
+    "version": 4,
+    "kind": "repair",
+    "start": 15,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The sugar is at pinecrest, not highfield. I need to travel from highfield to pinecrest to pick it up, then return to highfield to drop it. The path is highfield -> riverton -> eastbrook -> stonehill -> pinecrest.",
+    "warnings": [],
+    "llm_calls": [
+     5
+    ]
+   },
+   {
+    "version": 5,
+    "kind": "repair",
+    "start": 22,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "lakeside"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "read_map",
+      "args": {},
+      "preconditions": []
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "lakeside"
+       },
+       {
+        "type": "road_open",
+        "from": "lakeside",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "look",
+      "args": {},
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "road_open",
+        "from": "highfield",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "highfield"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "highfield"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "highfield"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am currently at eastbrook carrying sugar_1. I need to travel to highfield to complete job_2. The shortest path from eastbrook to highfield is via riverton (eastbrook -> riverton -> highfield). I will move to riverton, then to highfield, and finally drop the sugar.",
+    "warnings": [],
+    "llm_calls": [
+     6
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 5,
+     "call_index": 7,
+     "detail": "item_not_here"
+    },
+    "scope": "step",
+    "plan_version": 1,
+    "write_cap": 6,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 8,
+     "call_index": 11,
+     "detail": "carrying(postcard)"
+    },
+    "scope": "step",
+    "plan_version": 2,
+    "write_cap": 3,
+    "cut": 1
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 11,
+     "call_index": 17,
+     "detail": "item_at(sugar_1, lakeside)"
+    },
+    "scope": "step",
+    "plan_version": 3,
+    "write_cap": 6,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 15,
+     "call_index": 23,
+     "detail": "item_at(sugar_1, highfield)"
+    },
+    "scope": "step",
+    "plan_version": 4,
+    "write_cap": 7,
+    "cut": 2
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 22,
+     "call_index": 32,
+     "detail": "at(highfield)"
+    },
+    "scope": "step",
+    "plan_version": 5,
+    "write_cap": 3,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "stale_map",
+    "fired": true,
+    "target": "item:sugar_1",
+    "affected_jobs": [
+     "job_2"
+    ],
+    "recovered": true
+   },
+   {
+    "disruption": 1,
+    "type": "moved_item",
+    "fired": true,
+    "target": "item:sugar_1",
+    "affected_jobs": [
+     "job_2"
+    ],
+    "recovered": true
+   },
+   {
+    "disruption": 2,
+    "type": "station_offline",
+    "fired": false,
+    "target": null,
+    "affected_jobs": [],
+    "recovered": null
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"I am currently at eastbrook carrying sugar_1. I need to travel to highfield to complete job_2. The shortest path from eastbrook to highfield is via riverton (eastbrook -> riverton -> highfield). I will move to riverton, then to highfield, and finally drop the sugar.\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"riverton\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"eastbrook\"}, {\"type\": \"road_open\", \"from\": \"eastbrook\", \"to\": \"riverton\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"highfield\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"riverton\"}, {\"type\": \"road_open\", \"from\": \"riverton\", \"to\": \"highfield\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"sugar_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"highfield\"}, {\"type\": \"carrying\", \"item\": \"sugar_1\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "highfield",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "glenhaven",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "lakeside",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "riverton",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "zephyr",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "consumed"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "birchwood"
+    },
+    {
+     "id": "postcard_1",
+     "type": "postcard",
+     "location": "highfield"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "consumed"
+    },
+    {
+     "id": "sugar_1",
+     "type": "sugar",
+     "location": "highfield"
+    },
+    {
+     "id": "water_1",
+     "type": "water",
+     "location": "glenhaven"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 6,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:card": true,
+      "job_1:pick:stamp": true,
+      "job_1:use:postcard": true,
+      "job_1:deliver:postcard": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:sugar": true,
+      "job_2:deliver:sugar": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D3_010",
+  "scenario_fingerprint": "a8e3cb873690a3b3fa9bbcfb3917423d16141b8977f1d862ddc3f0c083212bc4",
+  "length_level": 10,
+  "disruption_level": 3,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 10,
+  "reference_actions": 18,
+  "action_cap": 41,
+  "write_calls": 21,
+  "invalid_write_calls": 1,
+  "read_calls": 17,
+  "subgoals_completed": 6,
+  "total_subgoals": 6,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2"
+  ],
+  "disruptions_scheduled": 3,
+  "disruptions_fired": 2,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0011,
+  "injector_seconds": 0.0043
+ }
+}

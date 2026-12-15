@@ -1,0 +1,5869 @@
+{
+ "header": {
+  "scenario_id": "test_L30_D1_026",
+  "strategy": "adaptive",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L30_D1_026.json",
+  "scenario_fingerprint": "e76026943b7bb9e4b4c60ff0e421e4c65a8e3fb60f5ba44f2a8aed3e5e4d1e56",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 579567,
+   "action_cap": 71,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at ashford. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Deliver a frame to zephyr.\n- job_2: Deliver a antenna to pinecrest.\n- job_3: Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.\n- job_4: Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 2014,
+   "cached_input_tokens": 0,
+   "output_tokens": 2377,
+   "latency_s": 39.59192641591653,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 4690,
+   "cached_input_tokens": 0,
+   "output_tokens": 3785,
+   "latency_s": 72.6829620830249,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 15
+  },
+  {
+   "call_index": 2,
+   "input_tokens": 4636,
+   "cached_input_tokens": 0,
+   "output_tokens": 1714,
+   "latency_s": 34.823250957997516,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 29
+  },
+  {
+   "call_index": 3,
+   "input_tokens": 5122,
+   "cached_input_tokens": 0,
+   "output_tokens": 969,
+   "latency_s": 25.530559208011255,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 45
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "ironbridge",
+      "name": "Ironbridge"
+     },
+     {
+      "id": "juniper",
+      "name": "Juniper"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "northgate",
+      "name": "Northgate"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "queensway",
+      "name": "Queensway"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "yarrow",
+      "name": "Yarrow"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "dunmore",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "eastbrook",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "northgate",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "juniper",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "queensway",
+      "open": true
+     },
+     {
+      "a": "ironbridge",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "ironbridge",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "juniper",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "juniper",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "kingsley",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "northgate",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "northgate",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "queensway",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "ironbridge",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "kingsley",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "yarrow",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "dunmore",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "queensway",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "antenna_1",
+      "type": "antenna",
+      "location": "northgate"
+     },
+     {
+      "id": "battery_1",
+      "type": "battery",
+      "location": "northgate"
+     },
+     {
+      "id": "bulb_1",
+      "type": "bulb",
+      "location": "riverton"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "stonehill"
+     },
+     {
+      "id": "flour_1",
+      "type": "flour",
+      "location": "juniper"
+     },
+     {
+      "id": "frame_1",
+      "type": "frame",
+      "location": "northgate"
+     },
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base",
+      "location": "birchwood"
+     },
+     {
+      "id": "radio_shell_1",
+      "type": "radio_shell",
+      "location": "stonehill"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, dunmore, eastbrook, ironbridge, juniper, kingsley, northgate, oakridge, pinecrest, queensway, riverton, stonehill, yarrow, zephyr.\nRoads:\n- ashford <-> dunmore (open)\n- ashford <-> eastbrook (open)\n- ashford <-> yarrow (open)\n- birchwood <-> kingsley (open)\n- birchwood <-> riverton (open)\n- dunmore <-> northgate (open)\n- eastbrook <-> juniper (open)\n- eastbrook <-> queensway (open)\n- ironbridge <-> riverton (open)\n- ironbridge <-> yarrow (open)\n- juniper <-> riverton (open)\n- juniper <-> zephyr (open)\n- kingsley <-> stonehill (open)\n- northgate <-> pinecrest (open)\n- northgate <-> riverton (open)\n- oakridge <-> pinecrest (open)\n- oakridge <-> zephyr (open)\n- queensway <-> stonehill (open)\nStations:\n- oven_1 (oven) at ironbridge, online\n- oven_2 (oven) at eastbrook, online\n- print_shop_1 (print_shop) at kingsley, online\n- print_shop_2 (print_shop) at yarrow, online\n- repair_bench_1 (repair_bench) at dunmore, online\n- repair_bench_2 (repair_bench) at queensway, online\nItems:\n- antenna_1 (antenna) at northgate\n- battery_1 (battery) at northgate\n- bulb_1 (bulb) at riverton\n- cheese_1 (cheese) at stonehill\n- flour_1 (flour) at juniper\n- frame_1 (frame) at northgate\n- lamp_base_1 (lamp_base) at birchwood\n- radio_shell_1 (radio_shell) at stonehill",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007594124996103346,
+   "tool_seconds": 2.6124995201826096e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "ashford",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a frame to zephyr.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a antenna to pinecrest.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at ashford.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a frame to zephyr.\n- job_2 [pending]: Deliver a antenna to pinecrest.\n- job_3 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.\n- job_4 [pending]: Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.008995290962047875,
+   "tool_seconds": 1.466704998165369e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 2,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "road:ashford|dunmore",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "ashford",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: ashford (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 39.60751291597262,
+   "tool_seconds": 0.00021254201419651508,
+   "injector_seconds": 3.33995558321476e-07
+  },
+  {
+   "index": 3,
+   "tool": "move",
+   "args": {
+    "location": "northgate"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:dunmore|northgate",
+    "location:northgate"
+   ],
+   "data": {
+    "location": "northgate",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to northgate. Roads from here: dunmore (open), pinecrest (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 39.61139012500644,
+   "tool_seconds": 3.0957977287471294e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 4,
+   "tool": "pick",
+   "args": {
+    "item": "frame_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "item:frame_1"
+   ],
+   "data": {
+    "item": "frame_1",
+    "type": "frame",
+    "location": "northgate",
+    "inventory": [
+     "frame_1"
+    ]
+   },
+   "text": "You picked up frame_1 (frame). Inventory (1/3): frame_1 (frame).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "frame",
+     "item_id": "frame_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 39.612769249943085,
+   "tool_seconds": 8.295802399516106e-05,
+   "injector_seconds": 1.9584083929657936e-05
+  },
+  {
+   "index": 5,
+   "tool": "pick",
+   "args": {
+    "item": "antenna_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "item:antenna_1"
+   ],
+   "data": {
+    "item": "antenna_1",
+    "type": "antenna",
+    "location": "northgate",
+    "inventory": [
+     "frame_1",
+     "antenna_1"
+    ]
+   },
+   "text": "You picked up antenna_1 (antenna). Inventory (2/3): frame_1 (frame), antenna_1 (antenna).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "antenna",
+     "item_id": "antenna_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 39.61471174994949,
+   "tool_seconds": 2.8582988306879997e-05,
+   "injector_seconds": 1.9579892978072166e-06
+  },
+  {
+   "index": 6,
+   "tool": "pick",
+   "args": {
+    "item": "battery_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "item:battery_1"
+   ],
+   "data": {
+    "item": "battery_1",
+    "type": "battery",
+    "location": "northgate",
+    "inventory": [
+     "frame_1",
+     "antenna_1",
+     "battery_1"
+    ]
+   },
+   "text": "You picked up battery_1 (battery). Inventory (3/3): frame_1 (frame), antenna_1 (antenna), battery_1 (battery).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_3",
+     "kind": "pick",
+     "item_type": "battery",
+     "item_id": "battery_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 39.616762040997855,
+   "tool_seconds": 3.0791969038546085e-05,
+   "injector_seconds": 9.579816833138466e-07
+  },
+  {
+   "index": 7,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "road:northgate|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "northgate",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 39.618493582936935,
+   "tool_seconds": 2.2500054910779e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 8,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "road:birchwood|riverton",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: kingsley (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 39.6195300410036,
+   "tool_seconds": 1.1208932846784592e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 9,
+   "tool": "drop",
+   "args": {
+    "item": "battery_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "item:battery_1"
+   ],
+   "data": {
+    "item": "battery_1",
+    "type": "battery",
+    "location": "birchwood",
+    "inventory": [
+     "frame_1",
+     "antenna_1"
+    ]
+   },
+   "text": "You dropped battery_1 (battery) at birchwood. Inventory (2/3): frame_1 (frame), antenna_1 (antenna).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 39.620546416030265,
+   "tool_seconds": 1.3083918020129204e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 10,
+   "tool": "pick",
+   "args": {
+    "item": "lamp_base_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "item:lamp_base_1"
+   ],
+   "data": {
+    "item": "lamp_base_1",
+    "type": "lamp_base",
+    "location": "birchwood",
+    "inventory": [
+     "frame_1",
+     "antenna_1",
+     "lamp_base_1"
+    ]
+   },
+   "text": "You picked up lamp_base_1 (lamp_base). Inventory (3/3): frame_1 (frame), antenna_1 (antenna), lamp_base_1 (lamp_base).",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_4",
+     "kind": "pick",
+     "item_type": "lamp_base",
+     "item_id": "lamp_base_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 39.62194608291611,
+   "tool_seconds": 2.191704697906971e-05,
+   "injector_seconds": 9.160721674561501e-07
+  },
+  {
+   "index": 11,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "road:birchwood|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 39.623328499961644,
+   "tool_seconds": 1.7749960534274578e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 12,
+   "tool": "pick",
+   "args": {
+    "item": "bulb_1"
+   },
+   "ok": false,
+   "error": "inventory_full",
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "item:bulb_1"
+   ],
+   "data": {
+    "item": "bulb_1",
+    "inventory": [
+     "frame_1",
+     "antenna_1",
+     "lamp_base_1"
+    ],
+    "capacity": 3
+   },
+   "text": "ERROR inventory_full: Your inventory is full (3/3); drop something first. Inventory (3/3): frame_1 (frame), antenna_1 (antenna), lamp_base_1 (lamp_base).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 39.624715165933594,
+   "tool_seconds": 2.8499984182417393e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 13,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "riverton",
+    "inventory": [
+     {
+      "id": "frame_1",
+      "type": "frame"
+     },
+     {
+      "id": "antenna_1",
+      "type": "antenna"
+     },
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a frame to zephyr.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a antenna to pinecrest.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at riverton.\nInventory (3/3): frame_1 (frame), antenna_1 (antenna), lamp_base_1 (lamp_base).\nJobs:\n- job_1 [pending]: Deliver a frame to zephyr.\n- job_2 [pending]: Deliver a antenna to pinecrest.\n- job_3 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.\n- job_4 [pending]: Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 39.62611279101111,
+   "tool_seconds": 1.6666948795318604e-05,
+   "injector_seconds": 4.190951585769653e-08
+  },
+  {
+   "index": 14,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "riverton",
+    "name": "Riverton",
+    "items": [
+     {
+      "id": "bulb_1",
+      "type": "bulb"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "birchwood",
+      "open": true
+     },
+     {
+      "to": "ironbridge",
+      "open": true
+     },
+     {
+      "to": "juniper",
+      "open": true
+     },
+     {
+      "to": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at riverton.\nItems here: bulb_1 (bulb).\nStations here: none.\nRoads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 39.62731529097073,
+   "tool_seconds": 3.0125025659799576e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 15,
+   "tool": "drop",
+   "args": {
+    "item": "antenna_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "item:antenna_1"
+   ],
+   "data": {
+    "item": "antenna_1",
+    "type": "antenna",
+    "location": "riverton",
+    "inventory": [
+     "frame_1",
+     "lamp_base_1"
+    ]
+   },
+   "text": "You dropped antenna_1 (antenna) at riverton. Inventory (2/3): frame_1 (frame), lamp_base_1 (lamp_base).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 112.31474104092922,
+   "tool_seconds": 4.912505391985178e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 16,
+   "tool": "pick",
+   "args": {
+    "item": "bulb_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "item:bulb_1"
+   ],
+   "data": {
+    "item": "bulb_1",
+    "type": "bulb",
+    "location": "riverton",
+    "inventory": [
+     "frame_1",
+     "lamp_base_1",
+     "bulb_1"
+    ]
+   },
+   "text": "You picked up bulb_1 (bulb). Inventory (3/3): frame_1 (frame), lamp_base_1 (lamp_base), bulb_1 (bulb).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_4",
+     "kind": "pick",
+     "item_type": "bulb",
+     "item_id": "bulb_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 112.31796625000425,
+   "tool_seconds": 4.4665997847914696e-05,
+   "injector_seconds": 1.4581019058823586e-06
+  },
+  {
+   "index": 17,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 14,
+   "resources": [
+    "road:juniper|riverton",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), riverton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 112.32004449993838,
+   "tool_seconds": 2.5875051505863667e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 18,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 15,
+   "resources": [
+    "road:juniper|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to zephyr. Roads from here: juniper (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 112.32159374991897,
+   "tool_seconds": 2.083310391753912e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 19,
+   "tool": "drop",
+   "args": {
+    "item": "frame_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 16,
+   "resources": [
+    "item:frame_1"
+   ],
+   "data": {
+    "item": "frame_1",
+    "type": "frame",
+    "location": "zephyr",
+    "inventory": [
+     "lamp_base_1",
+     "bulb_1"
+    ]
+   },
+   "text": "You dropped frame_1 (frame) at zephyr. Inventory (2/3): lamp_base_1 (lamp_base), bulb_1 (bulb).",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "frame",
+     "item_id": "frame_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [
+    0
+   ],
+   "t_start": 112.32319999998435,
+   "tool_seconds": 3.0708033591508865e-05,
+   "injector_seconds": 0.07695762498769909
+  },
+  {
+   "index": 20,
+   "tool": "move",
+   "args": {
+    "location": "oakridge"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 17,
+   "resources": [
+    "road:oakridge|zephyr",
+    "location:oakridge"
+   ],
+   "data": {
+    "location": "oakridge",
+    "previous": "zephyr",
+    "adjacent": [
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to oakridge. Roads from here: pinecrest (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 112.46403087500948,
+   "tool_seconds": 1.8582912161946297e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 21,
+   "tool": "move",
+   "args": {
+    "location": "pinecrest"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 18,
+   "resources": [
+    "road:oakridge|pinecrest",
+    "location:pinecrest"
+   ],
+   "data": {
+    "location": "pinecrest",
+    "previous": "oakridge",
+    "adjacent": [
+     {
+      "location": "northgate",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to pinecrest. Roads from here: northgate (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 112.46536762500182,
+   "tool_seconds": 1.1208001524209976e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 22,
+   "tool": "move",
+   "args": {
+    "location": "northgate"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 19,
+   "resources": [
+    "road:northgate|pinecrest",
+    "location:northgate"
+   ],
+   "data": {
+    "location": "northgate",
+    "previous": "pinecrest",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to northgate. Roads from here: dunmore (open), pinecrest (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 112.46639066596981,
+   "tool_seconds": 1.1416967026889324e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 23,
+   "tool": "move",
+   "args": {
+    "location": "dunmore"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 20,
+   "resources": [
+    "road:dunmore|northgate",
+    "location:dunmore"
+   ],
+   "data": {
+    "location": "dunmore",
+    "previous": "northgate",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to dunmore. Roads from here: ashford (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 112.46745945792645,
+   "tool_seconds": 9.707990102469921e-06,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 24,
+   "tool": "use",
+   "args": {
+    "station": "repair_bench_1",
+    "items": [
+     "lamp_base_1",
+     "bulb_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 21,
+   "resources": [
+    "station:repair_bench_1",
+    "item:lamp_base_1",
+    "item:bulb_1"
+   ],
+   "data": {
+    "station": "repair_bench_1",
+    "consumed": [
+     "lamp_base_1",
+     "bulb_1"
+    ],
+    "output": "lamp_1",
+    "output_type": "lamp",
+    "inventory": [
+     "lamp_1"
+    ]
+   },
+   "text": "repair_bench_1 consumed lamp_base_1, bulb_1 and produced lamp_1 (lamp). Inventory (1/3): lamp_1 (lamp).",
+   "subgoal_events": [
+    {
+     "count": 7,
+     "job_id": "job_4",
+     "kind": "use",
+     "item_type": "lamp",
+     "item_id": "lamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 112.46844491595402,
+   "tool_seconds": 2.9542017728090286e-05,
+   "injector_seconds": 5.419133231043816e-07
+  },
+  {
+   "index": 25,
+   "tool": "move",
+   "args": {
+    "location": "northgate"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 22,
+   "resources": [
+    "road:dunmore|northgate",
+    "location:northgate"
+   ],
+   "data": {
+    "location": "northgate",
+    "previous": "dunmore",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to northgate. Roads from here: dunmore (open), pinecrest (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 112.46950233296957,
+   "tool_seconds": 9.66701190918684e-06,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 26,
+   "tool": "move",
+   "args": {
+    "location": "pinecrest"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 23,
+   "resources": [
+    "road:northgate|pinecrest",
+    "location:pinecrest"
+   ],
+   "data": {
+    "location": "pinecrest",
+    "previous": "northgate",
+    "adjacent": [
+     {
+      "location": "northgate",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to pinecrest. Roads from here: northgate (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 112.47050225001294,
+   "tool_seconds": 1.0249903425574303e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 27,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "pinecrest",
+    "inventory": [
+     {
+      "id": "lamp_1",
+      "type": "lamp"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a frame to zephyr.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a antenna to pinecrest.",
+      "done": false
+     },
+     {
+      "id": "job_3",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at pinecrest.\nInventory (1/3): lamp_1 (lamp).\nJobs:\n- job_1 [done]: Deliver a frame to zephyr.\n- job_2 [pending]: Deliver a antenna to pinecrest.\n- job_3 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.\n- job_4 [pending]: Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 112.47155262494925,
+   "tool_seconds": 8.666072972118855e-06,
+   "injector_seconds": 4.202593117952347e-08
+  },
+  {
+   "index": 28,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "pinecrest",
+    "name": "Pinecrest",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "northgate",
+      "open": true
+     },
+     {
+      "to": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at pinecrest.\nItems here: none.\nStations here: none.\nRoads from here: northgate (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 7,
+   "disruptions_fired": [],
+   "t_start": 112.47254437499214,
+   "tool_seconds": 1.4082994312047958e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 29,
+   "tool": "drop",
+   "args": {
+    "item": "lamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 24,
+   "resources": [
+    "item:lamp_1"
+   ],
+   "data": {
+    "item": "lamp_1",
+    "type": "lamp",
+    "location": "pinecrest",
+    "inventory": []
+   },
+   "text": "You dropped lamp_1 (lamp) at pinecrest. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 8,
+     "job_id": "job_4",
+     "kind": "deliver",
+     "item_type": "lamp",
+     "item_id": "lamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 147.29892208299134,
+   "tool_seconds": 5.929195322096348e-05,
+   "injector_seconds": 2.2079329937696457e-06
+  },
+  {
+   "index": 30,
+   "tool": "move",
+   "args": {
+    "location": "northgate"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 25,
+   "resources": [
+    "road:northgate|pinecrest",
+    "location:northgate"
+   ],
+   "data": {
+    "location": "northgate",
+    "previous": "pinecrest",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to northgate. Roads from here: dunmore (open), pinecrest (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 147.30277929094154,
+   "tool_seconds": 3.4917029552161694e-05,
+   "injector_seconds": 2.0791776478290558e-07
+  },
+  {
+   "index": 31,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 26,
+   "resources": [
+    "road:northgate|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "northgate",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 147.30519095796626,
+   "tool_seconds": 2.595805563032627e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 32,
+   "tool": "pick",
+   "args": {
+    "item": "antenna_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 27,
+   "resources": [
+    "item:antenna_1"
+   ],
+   "data": {
+    "item": "antenna_1",
+    "type": "antenna",
+    "location": "riverton",
+    "inventory": [
+     "antenna_1"
+    ]
+   },
+   "text": "You picked up antenna_1 (antenna). Inventory (1/3): antenna_1 (antenna).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 147.30655224993825,
+   "tool_seconds": 1.570803578943014e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 33,
+   "tool": "move",
+   "args": {
+    "location": "northgate"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 28,
+   "resources": [
+    "road:northgate|riverton",
+    "location:northgate"
+   ],
+   "data": {
+    "location": "northgate",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to northgate. Roads from here: dunmore (open), pinecrest (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 147.3079507079674,
+   "tool_seconds": 1.8749968148767948e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 34,
+   "tool": "move",
+   "args": {
+    "location": "pinecrest"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 29,
+   "resources": [
+    "road:northgate|pinecrest",
+    "location:pinecrest"
+   ],
+   "data": {
+    "location": "pinecrest",
+    "previous": "northgate",
+    "adjacent": [
+     {
+      "location": "northgate",
+      "open": true
+     },
+     {
+      "location": "oakridge",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to pinecrest. Roads from here: northgate (open), oakridge (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 8,
+   "disruptions_fired": [],
+   "t_start": 147.30955866596196,
+   "tool_seconds": 1.6417005099356174e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 35,
+   "tool": "drop",
+   "args": {
+    "item": "antenna_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 30,
+   "resources": [
+    "item:antenna_1"
+   ],
+   "data": {
+    "item": "antenna_1",
+    "type": "antenna",
+    "location": "pinecrest",
+    "inventory": []
+   },
+   "text": "You dropped antenna_1 (antenna) at pinecrest. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 9,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "antenna",
+     "item_id": "antenna_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.31110712501686,
+   "tool_seconds": 2.0290957763791084e-05,
+   "injector_seconds": 8.330680429935455e-07
+  },
+  {
+   "index": 36,
+   "tool": "move",
+   "args": {
+    "location": "northgate"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 31,
+   "resources": [
+    "road:northgate|pinecrest",
+    "location:northgate"
+   ],
+   "data": {
+    "location": "northgate",
+    "previous": "pinecrest",
+    "adjacent": [
+     {
+      "location": "dunmore",
+      "open": true
+     },
+     {
+      "location": "pinecrest",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to northgate. Roads from here: dunmore (open), pinecrest (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.31270404101815,
+   "tool_seconds": 2.145895268768072e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 37,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 32,
+   "resources": [
+    "road:northgate|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "northgate",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.3139699579915,
+   "tool_seconds": 1.4832941815257072e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 38,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 33,
+   "resources": [
+    "road:birchwood|riverton",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: kingsley (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.31537833297625,
+   "tool_seconds": 1.6749952919781208e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 39,
+   "tool": "pick",
+   "args": {
+    "item": "battery_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 34,
+   "resources": [
+    "item:battery_1"
+   ],
+   "data": {
+    "item": "battery_1",
+    "type": "battery",
+    "location": "birchwood",
+    "inventory": [
+     "battery_1"
+    ]
+   },
+   "text": "You picked up battery_1 (battery). Inventory (1/3): battery_1 (battery).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.3169427079847,
+   "tool_seconds": 2.316699828952551e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 40,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 35,
+   "resources": [
+    "road:birchwood|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.3187618330121,
+   "tool_seconds": 1.604191493242979e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 41,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 36,
+   "resources": [
+    "road:juniper|riverton",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": false
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), riverton (open), zephyr (closed).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.32022187497932,
+   "tool_seconds": 1.4499993994832039e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 42,
+   "tool": "move",
+   "args": {
+    "location": "zephyr"
+   },
+   "ok": false,
+   "error": "road_closed",
+   "is_write": true,
+   "write_index": 37,
+   "resources": [
+    "road:juniper|zephyr",
+    "location:zephyr"
+   ],
+   "data": {
+    "location": "zephyr",
+    "current": "juniper"
+   },
+   "text": "ERROR road_closed: The road from juniper to zephyr is closed. You are still at juniper.",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.32150808302686,
+   "tool_seconds": 1.6916892491281033e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 43,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "juniper",
+    "inventory": [
+     {
+      "id": "battery_1",
+      "type": "battery"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a frame to zephyr.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a antenna to pinecrest.",
+      "done": true
+     },
+     {
+      "id": "job_3",
+      "description": "Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.",
+      "done": false
+     },
+     {
+      "id": "job_4",
+      "description": "Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+      "done": true
+     }
+    ]
+   },
+   "text": "You are at juniper.\nInventory (1/3): battery_1 (battery).\nJobs:\n- job_1 [done]: Deliver a frame to zephyr.\n- job_2 [done]: Deliver a antenna to pinecrest.\n- job_3 [pending]: Make a radio at a repair_bench from radio_shell + battery, then deliver it to kingsley.\n- job_4 [done]: Make a lamp at a repair_bench from lamp_base + bulb, then deliver it to pinecrest.",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.32293429097626,
+   "tool_seconds": 1.2416974641382694e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 44,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "juniper",
+    "name": "Juniper",
+    "items": [
+     {
+      "id": "flour_1",
+      "type": "flour"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "eastbrook",
+      "open": true
+     },
+     {
+      "to": "riverton",
+      "open": true
+     },
+     {
+      "to": "zephyr",
+      "open": false
+     }
+    ]
+   },
+   "text": "You are at juniper.\nItems here: flour_1 (flour).\nStations here: none.\nRoads from here: eastbrook (open), riverton (open), zephyr (closed).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 147.32425641594455,
+   "tool_seconds": 1.6625039279460907e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 45,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 38,
+   "resources": [
+    "road:juniper|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 172.85785387502983,
+   "tool_seconds": 4.437495954334736e-05,
+   "injector_seconds": 3.3294782042503357e-07
+  },
+  {
+   "index": 46,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 39,
+   "resources": [
+    "road:birchwood|riverton",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: kingsley (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 172.86143245792482,
+   "tool_seconds": 3.516708966344595e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 47,
+   "tool": "move",
+   "args": {
+    "location": "kingsley"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 40,
+   "resources": [
+    "road:birchwood|kingsley",
+    "location:kingsley"
+   ],
+   "data": {
+    "location": "kingsley",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to kingsley. Roads from here: birchwood (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 172.86426304094493,
+   "tool_seconds": 2.9709073714911938e-05,
+   "injector_seconds": 2.0803418010473251e-07
+  },
+  {
+   "index": 48,
+   "tool": "move",
+   "args": {
+    "location": "stonehill"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 41,
+   "resources": [
+    "road:kingsley|stonehill",
+    "location:stonehill"
+   ],
+   "data": {
+    "location": "stonehill",
+    "previous": "kingsley",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to stonehill. Roads from here: kingsley (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 9,
+   "disruptions_fired": [],
+   "t_start": 172.86683004093356,
+   "tool_seconds": 2.8999987989664078e-05,
+   "injector_seconds": 2.0908191800117493e-07
+  },
+  {
+   "index": 49,
+   "tool": "pick",
+   "args": {
+    "item": "radio_shell_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 42,
+   "resources": [
+    "item:radio_shell_1"
+   ],
+   "data": {
+    "item": "radio_shell_1",
+    "type": "radio_shell",
+    "location": "stonehill",
+    "inventory": [
+     "battery_1",
+     "radio_shell_1"
+    ]
+   },
+   "text": "You picked up radio_shell_1 (radio_shell). Inventory (2/3): battery_1 (battery), radio_shell_1 (radio_shell).",
+   "subgoal_events": [
+    {
+     "count": 10,
+     "job_id": "job_3",
+     "kind": "pick",
+     "item_type": "radio_shell",
+     "item_id": "radio_shell_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 10,
+   "disruptions_fired": [],
+   "t_start": 172.8691469579935,
+   "tool_seconds": 1.7417012713849545e-05,
+   "injector_seconds": 6.670597940683365e-07
+  },
+  {
+   "index": 50,
+   "tool": "move",
+   "args": {
+    "location": "queensway"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 43,
+   "resources": [
+    "road:queensway|stonehill",
+    "location:queensway"
+   ],
+   "data": {
+    "location": "queensway",
+    "previous": "stonehill",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to queensway. Roads from here: eastbrook (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 10,
+   "disruptions_fired": [],
+   "t_start": 172.87092625000514,
+   "tool_seconds": 2.054101787507534e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 51,
+   "tool": "use",
+   "args": {
+    "station": "repair_bench_2",
+    "items": [
+     "radio_shell_1",
+     "battery_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 44,
+   "resources": [
+    "station:repair_bench_2",
+    "item:radio_shell_1",
+    "item:battery_1"
+   ],
+   "data": {
+    "station": "repair_bench_2",
+    "consumed": [
+     "radio_shell_1",
+     "battery_1"
+    ],
+    "output": "radio_1",
+    "output_type": "radio",
+    "inventory": [
+     "radio_1"
+    ]
+   },
+   "text": "repair_bench_2 consumed radio_shell_1, battery_1 and produced radio_1 (radio). Inventory (1/3): radio_1 (radio).",
+   "subgoal_events": [
+    {
+     "count": 11,
+     "job_id": "job_3",
+     "kind": "use",
+     "item_type": "radio",
+     "item_id": "radio_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 11,
+   "disruptions_fired": [],
+   "t_start": 172.87285187502857,
+   "tool_seconds": 4.3749925680458546e-05,
+   "injector_seconds": 7.919734343886375e-07
+  },
+  {
+   "index": 52,
+   "tool": "move",
+   "args": {
+    "location": "stonehill"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 45,
+   "resources": [
+    "road:queensway|stonehill",
+    "location:stonehill"
+   ],
+   "data": {
+    "location": "stonehill",
+    "previous": "queensway",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to stonehill. Roads from here: kingsley (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 11,
+   "disruptions_fired": [],
+   "t_start": 172.8746297910111,
+   "tool_seconds": 1.7958926036953926e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 53,
+   "tool": "move",
+   "args": {
+    "location": "kingsley"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 46,
+   "resources": [
+    "road:kingsley|stonehill",
+    "location:kingsley"
+   ],
+   "data": {
+    "location": "kingsley",
+    "previous": "stonehill",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to kingsley. Roads from here: birchwood (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 11,
+   "disruptions_fired": [],
+   "t_start": 172.87659166601952,
+   "tool_seconds": 1.2499978765845299e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 54,
+   "tool": "drop",
+   "args": {
+    "item": "radio_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 47,
+   "resources": [
+    "item:radio_1"
+   ],
+   "data": {
+    "item": "radio_1",
+    "type": "radio",
+    "location": "kingsley",
+    "inventory": []
+   },
+   "text": "You dropped radio_1 (radio) at kingsley. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 12,
+     "job_id": "job_3",
+     "kind": "deliver",
+     "item_type": "radio",
+     "item_id": "radio_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 12,
+   "disruptions_fired": [],
+   "t_start": 172.87807037495077,
+   "tool_seconds": 1.2416043318808079e-05,
+   "injector_seconds": 4.1606836020946503e-07
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "road_closure",
+   "scheduled_trigger": 6,
+   "fired": true,
+   "step": 19,
+   "fired_at_subgoal": 6,
+   "target": "road:juniper|zephyr",
+   "detail": {
+    "road": [
+     "juniper",
+     "zephyr"
+    ]
+   },
+   "cost_before": 22,
+   "cost_after": 24,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_2",
+    "job_3"
+   ],
+   "candidates_total": 18,
+   "candidates_evaluated": 3,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.0769
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "road_open",
+        "from": "ashford",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "frame_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "antenna_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "oakridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "oakridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "oakridge"
+       },
+       {
+        "type": "road_open",
+        "from": "oakridge",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ironbridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "ironbridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "yarrow"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ironbridge"
+       },
+       {
+        "type": "road_open",
+        "from": "ironbridge",
+        "to": "yarrow"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ashford"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "yarrow"
+       },
+       {
+        "type": "road_open",
+        "from": "yarrow",
+        "to": "ashford"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "road_open",
+        "from": "ashford",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_2",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ashford"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "ashford"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "road_open",
+        "from": "ashford",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_1",
+       "items": [
+        "lamp_base_1",
+        "bulb_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to collect items from northgate (frame, antenna, battery), stonehill (radio_shell), birchwood (lamp_base), and riverton (bulb). I will start by going to northgate to pick up the three items there, then proceed to the other locations.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "rewrite",
+    "start": 10,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "road_open",
+        "from": "ashford",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "frame_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "antenna_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "carrying",
+        "item": "antenna_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "carrying",
+        "item": "frame_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "oakridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "oakridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "oakridge"
+       },
+       {
+        "type": "road_open",
+        "from": "oakridge",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_1",
+       "items": [
+        "lamp_base_1",
+        "bulb_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "antenna_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "carrying",
+        "item": "antenna_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_2",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "carrying",
+        "item": "radio"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am at riverton with frame_1, antenna_1, and lamp_base_1. I need to pick up bulb_1 (at riverton) but my inventory is full. I must drop one item to make space. The most logical item to drop is antenna_1, as its destination (pinecrest) is close to riverton (via northgate), and I can pick it up again later. Alternatively, I can drop frame_1, but its destination (zephyr) is further. Let's drop antenna_1, pick up bulb_1, then go to zephyr to drop frame_1. Then I need to make the radio (radio_shell + battery) and lamp (lamp_base + bulb). I have lamp_base and bulb. I need radio_shell (at stonehill) and battery (at birchwood, where I dropped it earlier). Wait, I dropped battery_1 at birchwood in step 9. So I need to go to birchwood to get battery_1, and stonehill to get radio_shell_1. Then use a repair bench. Then deliver radio to kingsley. Then deliver lamp to pinecrest. And deliver antenna to pinecrest. Let's plan carefully. Current state: at riverton, carrying frame_1, antenna_1, lamp_base_1. bulb_1 is at riverton. I need to pick up bulb_1. Drop antenna_1 first. Then pick bulb_1. Now carrying frame_1, lamp_base_1, bulb_1. Go to zephyr to drop frame_1. Path: riverton -> juniper -> zephyr. Drop frame_1. Now carrying lamp_base_1, bulb_1. I need to make lamp (lamp_base + bulb) at a repair bench. Repair benches are at dunmore and queensway. I also need to make radio (radio_shell + battery). radio_shell_1 is at stonehill. battery_1 is at birchwood (I dropped it there). I need to collect radio_shell_1 and battery_1, then use a repair bench. I have lamp_base_1 and bulb_1. I can make the lamp now or later. Let's make the lamp first since I have the ingredients. Go to a repair bench. From zephyr, I can go to oakridge -> pinecrest -> northgate -> dunmore (repair_bench_1). Or zephyr -> oakridge -> ... wait, zephyr connects to juniper and oakridge. oakridge connects to pinecrest and zephyr. pinecrest connects to northgate and oakridge. northgate connects to dunmore, pinecrest, riverton. dunmore has repair_bench_1. So path: zephyr -> oakridge -> pinecrest -> northgate -> dunmore. At dunmore, use repair_bench_1 with lamp_base_1 and bulb_1 to make lamp. Now carrying lamp. I need to deliver lamp to pinecrest. I'm at dunmore. Go to northgate -> pinecrest. Drop lamp. Now I need to deliver antenna to pinecrest. I dropped antenna_1 at riverton. I need to go back to riverton to pick it up. From pinecrest: pinecrest -> northgate -> riverton. Pick up antenna_1. Now carrying antenna_1. Deliver to pinecrest: riverton -> northgate -> pinecrest. Drop antenna_1. Now I need to make radio: radio_shell_1 (at stonehill) + battery_1 (at birchwood). I need to collect both. From pinecrest, go to northgate -> riverton -> birchwood. Pick up battery_1. Now carrying battery_1. Go to stonehill to get radio_shell_1. From birchwood: birchwood -> kingsley -> stonehill. Pick up radio_shell_1. Now carrying battery_1, radio_shell_1. Go to a repair bench. Queensway has repair_bench_2. From stonehill: stonehill -> queensway. Use repair_bench_2 with radio_shell_1 and battery_1 to make radio. Now carrying radio. Deliver to kingsley: queensway -> stonehill -> kingsley. Drop radio. All jobs done. Let's write the steps. Step 1: drop antenna_1 at riverton. Step 2: pick bulb_1 at riverton. Step 3: move to juniper. Step 4: move to zephyr. Step 5: drop frame_1 at zephyr. Step 6: move to oakridge. Step 7: move to pinecrest. Step 8: move to northgate. Step 9: move to dunmore. Step 10: use repair_bench_1 with lamp_base_1 and bulb_1. Step 11: move to northgate. Step 12: move to pinecrest. Step 13: drop lamp at pinecrest. Step 14: move to northgate. Step 15: move to riverton. Step 16: pick antenna_1 at riverton. Step 17: move to northgate. Step 18: move to pinecrest. Step 19: drop antenna_1 at pinecrest. Step 20: move to northgate. Step 21: move to riverton. Step 22: move to birchwood. Step 23: pick battery_1 at birchwood. Step 24: move to kingsley. Step 25: move to stonehill. Step 26: pick radio_shell_1 at stonehill. Step 27: move to queensway. Step 28: use repair_bench_2 with radio_shell_1 and battery_1. Step 29: move to stonehill. Step 30: move to kingsley. Step 31: drop radio at kingsley. Check preconditions for each step. Step 1: at riverton, carrying antenna_1. Step 2: at riverton, item_at bulb_1 at riverton. Step 3: at riverton, road_open riverton-juniper. Step 4: at juniper, road_open juniper-zephyr. Step 5: at zephyr, carrying frame_1. Step 6: at zephyr, road_open zephyr-oakridge. Step 7: at oakridge, road_open oakridge-pinecrest. Step 8: at pinecrest, road_open pinecrest-northgate. Step 9: at northgate, road_open northgate-dunmore. Step 10: at dunmore, carrying lamp_base_1, carrying bulb_1, station_online repair_bench_1. Step 11: at dunmore, road_open dunmore-northgate. Step 12: at northgate, road_open northgate-pinecrest. Step 13: at pinecrest, carrying lamp. Step 14: at pinecrest, road_open pinecrest-northgate. Step 15: at northgate, road_open northgate-riverton. Step 16: at riverton, item_at antenna_1 at riverton. Step 17: at riverton, road_open riverton-northgate. Step 18: at northgate, road_open northgate-pinecrest. Step 19: at pinecrest, carrying antenna_1. Step 20: at pinecrest, road_open pinecrest-northgate. Step 21: at northgate, road_open northgate-riverton. Step 22: at riverton, road_open riverton-birchwood. Step 23: at birchwood, item_at battery_1 at birchwood. Step 24: at birchwood, road_open birchwood-kingsley. Step 25: at kingsley, road_open kingsley-stonehill. Step 26: at stonehill, item_at radio_shell_1 at stonehill. Step 27: at stonehill, road_open stonehill-queensway. Step 28: at queensway, carrying radio_shell_1, carrying battery_1, station_online repair_bench_2. Step 29: at queensway, road_open queensway-stonehill. Step 30: at stonehill, road_open stonehill-kingsley. Step 31: at kingsley, carrying radio. This looks correct. Note: In step 10, after using the bench, I have lamp. In step 13, I drop lamp. In step 16, I pick antenna_1. In step 19, I drop antenna_1. In step 23, I pick battery_1. In step 26, I pick radio_shell_1. In step 28, I use bench, get radio. In step 31, I drop radio. All jobs: job_1 (frame to zephyr) done in step 5. job_2 (antenna to pinecrest) done in step 19. job_3 (radio to kingsley) done in step 31. job_4 (lamp to pinecrest) done in step 13. Good.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   },
+   {
+    "version": 2,
+    "kind": "rewrite",
+    "start": 22,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "road_open",
+        "from": "ashford",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "frame_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "antenna_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "carrying",
+        "item": "antenna_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "carrying",
+        "item": "frame_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "oakridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "oakridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "oakridge"
+       },
+       {
+        "type": "road_open",
+        "from": "oakridge",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_1",
+       "items": [
+        "lamp_base_1",
+        "bulb_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "antenna_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "carrying",
+        "item": "antenna_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "oakridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "oakridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "oakridge"
+       },
+       {
+        "type": "road_open",
+        "from": "oakridge",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "ashford"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "ashford"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "road_open",
+        "from": "ashford",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_2",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am at pinecrest carrying lamp_1. I need to drop it to complete job_4. Then I need to pick up antenna_1 from riverton (dropped there earlier) and deliver it to pinecrest (job_2). Finally, I need to make a radio from radio_shell_1 (stonehill) and battery_1 (birchwood) at a repair bench and deliver it to kingsley (job_3).",
+    "warnings": [],
+    "llm_calls": [
+     2
+    ]
+   },
+   {
+    "version": 3,
+    "kind": "rewrite",
+    "start": 35,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "ashford"
+       },
+       {
+        "type": "road_open",
+        "from": "ashford",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "frame_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "antenna_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "lamp_base_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "lamp_base_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "carrying",
+        "item": "antenna_1"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "bulb_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "bulb_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "zephyr"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "zephyr"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "frame_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "carrying",
+        "item": "frame_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "oakridge"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "zephyr"
+       },
+       {
+        "type": "road_open",
+        "from": "zephyr",
+        "to": "oakridge"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "oakridge"
+       },
+       {
+        "type": "road_open",
+        "from": "oakridge",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "dunmore"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "dunmore"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_1",
+       "items": [
+        "lamp_base_1",
+        "bulb_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_base_1"
+       },
+       {
+        "type": "carrying",
+        "item": "bulb_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "dunmore"
+       },
+       {
+        "type": "road_open",
+        "from": "dunmore",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "lamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "carrying",
+        "item": "lamp_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "antenna_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "pinecrest"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "pinecrest"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "antenna_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "carrying",
+        "item": "antenna_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "northgate"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "pinecrest"
+       },
+       {
+        "type": "road_open",
+        "from": "pinecrest",
+        "to": "northgate"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "northgate"
+       },
+       {
+        "type": "road_open",
+        "from": "northgate",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "battery_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "item_at",
+        "item": "battery_1",
+        "location": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "radio_shell_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "item_at",
+        "item": "radio_shell_1",
+        "location": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "repair_bench_2",
+       "items": [
+        "radio_shell_1",
+        "battery_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_shell_1"
+       },
+       {
+        "type": "carrying",
+        "item": "battery_1"
+       },
+       {
+        "type": "station_online",
+        "station": "repair_bench_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "radio_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "carrying",
+        "item": "radio_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I am at juniper with battery_1. The road to zephyr is closed, but I don't need to go there. I need to get radio_shell_1 from stonehill, make a radio at queensway (repair_bench_2), and deliver it to kingsley. Path: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> queensway (use bench) -> kingsley (drop radio). Wait, I need to check the map. From juniper I can go to riverton or eastbrook. Let me go juniper -> riverton -> birchwood -> kingsley -> stonehill. Actually, from the map: juniper <-> riverton, riverton <-> birchwood, birchwood <-> kingsley, kingsley <-> stonehill. So: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> kingsley -> queensway? No, queensway is connected to eastbrook and stonehill. So from stonehill I can go to queensway. Then use repair_bench_2 at queensway. Then go to kingsley to drop the radio. Path: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> queensway (use bench with radio_shell_1 + battery_1) -> stonehill -> kingsley (drop radio). Wait, queensway <-> stonehill is open. So: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> queensway (use) -> stonehill -> kingsley (drop). That works.",
+    "warnings": [],
+    "llm_calls": [
+     3
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 10,
+     "call_index": 12,
+     "detail": "inventory_full"
+    },
+    "scope": "remaining",
+    "plan_version": 1,
+    "write_cap": null,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 22,
+     "call_index": 24,
+     "detail": "carrying(lamp)"
+    },
+    "scope": "remaining",
+    "plan_version": 2,
+    "write_cap": null,
+    "cut": 0
+   },
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 35,
+     "call_index": 42,
+     "detail": "road_closed"
+    },
+    "scope": "remaining",
+    "plan_version": 3,
+    "write_cap": null,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "road_closure",
+    "fired": true,
+    "target": "road:juniper|zephyr",
+    "affected_jobs": [
+     "job_2",
+     "job_3"
+    ],
+    "recovered": true
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"I am at juniper with battery_1. The road to zephyr is closed, but I don't need to go there. I need to get radio_shell_1 from stonehill, make a radio at queensway (repair_bench_2), and deliver it to kingsley. Path: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> queensway (use bench) -> kingsley (drop radio). Wait, I need to check the map. From juniper I can go to riverton or eastbrook. Let me go juniper -> riverton -> birchwood -> kingsley -> stonehill. Actually, from the map: juniper <-> riverton, riverton <-> birchwood, birchwood <-> kingsley, kingsley <-> stonehill. So: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> kingsley -> queensway? No, queensway is connected to eastbrook and stonehill. So from stonehill I can go to queensway. Then use repair_bench_2 at queensway. Then go to kingsley to drop the radio. Path: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> queensway (use bench with radio_shell_1 + battery_1) -> stonehill -> kingsley (drop radio). Wait, queensway <-> stonehill is open. So: juniper -> riverton -> birchwood -> kingsley -> stonehill (pick radio_shell_1) -> queensway (use) -> stonehill -> kingsley (drop). That works.\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"riverton\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"juniper\"}, {\"type\": \"road_open\", \"from\": \"juniper\", \"to\": \"riverton\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"birchwood\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"riverton\"}, {\"type\": \"road_open\", \"from\": \"riverton\", \"to\": \"birchwood\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"kingsley\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"birchwood\"}, {\"type\": \"road_open\", \"from\": \"birchwood\", \"to\": \"kingsley\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"stonehill\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"kingsley\"}, {\"type\": \"road_open\", \"from\": \"kingsley\", \"to\": \"stonehill\"}]}, {\"tool\": \"pick\", \"args\": {\"item\": \"radio_shell_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"stonehill\"}, {\"type\": \"item_at\", \"item\": \"radio_shell_1\", \"location\": \"stonehill\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"queensway\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"stonehill\"}, {\"type\": \"road_open\", \"from\": \"stonehill\", \"to\": \"queensway\"}]}, {\"tool\": \"use\", \"args\": {\"station\": \"repair_bench_2\", \"items\": [\"radio_shell_1\", \"battery_1\"]}, \"preconditions\": [{\"type\": \"at\", \"location\": \"queensway\"}, {\"type\": \"carrying\", \"item\": \"radio_shell_1\"}, {\"type\": \"carrying\", \"item\": \"battery_1\"}, {\"type\": \"station_online\", \"station\": \"repair_bench_2\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"stonehill\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"queensway\"}, {\"type\": \"road_open\", \"from\": \"queensway\", \"to\": \"stonehill\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"kingsley\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"stonehill\"}, {\"type\": \"road_open\", \"from\": \"stonehill\", \"to\": \"kingsley\"}]}, {\"tool\": \"drop\", \"args\": {\"item\": \"radio_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"kingsley\"}, {\"type\": \"carrying\", \"item\": \"radio_1\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "kingsley",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "dunmore",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "eastbrook",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "northgate",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "juniper",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "queensway",
+     "open": true
+    },
+    {
+     "a": "ironbridge",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "ironbridge",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "juniper",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "juniper",
+     "b": "zephyr",
+     "open": false
+    },
+    {
+     "a": "kingsley",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "northgate",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "northgate",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "queensway",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "ironbridge",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "kingsley",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "yarrow",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "dunmore",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "queensway",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "antenna_1",
+     "type": "antenna",
+     "location": "pinecrest"
+    },
+    {
+     "id": "battery_1",
+     "type": "battery",
+     "location": "consumed"
+    },
+    {
+     "id": "bulb_1",
+     "type": "bulb",
+     "location": "consumed"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "stonehill"
+    },
+    {
+     "id": "flour_1",
+     "type": "flour",
+     "location": "juniper"
+    },
+    {
+     "id": "frame_1",
+     "type": "frame",
+     "location": "zephyr"
+    },
+    {
+     "id": "lamp_1",
+     "type": "lamp",
+     "location": "pinecrest"
+    },
+    {
+     "id": "lamp_base_1",
+     "type": "lamp_base",
+     "location": "consumed"
+    },
+    {
+     "id": "radio_1",
+     "type": "radio",
+     "location": "kingsley"
+    },
+    {
+     "id": "radio_shell_1",
+     "type": "radio_shell",
+     "location": "consumed"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 12,
+   "total_subgoals": 12,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:frame": true,
+      "job_1:deliver:frame": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:antenna": true,
+      "job_2:deliver:antenna": true
+     }
+    },
+    {
+     "id": "job_3",
+     "done": true,
+     "subgoals": {
+      "job_3:pick:radio_shell": true,
+      "job_3:pick:battery": true,
+      "job_3:use:radio": true,
+      "job_3:deliver:radio": true
+     }
+    },
+    {
+     "id": "job_4",
+     "done": true,
+     "subgoals": {
+      "job_4:pick:lamp_base": true,
+      "job_4:pick:bulb": true,
+      "job_4:use:lamp": true,
+      "job_4:deliver:lamp": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L30_D1_026",
+  "scenario_fingerprint": "e76026943b7bb9e4b4c60ff0e421e4c65a8e3fb60f5ba44f2a8aed3e5e4d1e56",
+  "length_level": 30,
+  "disruption_level": 1,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 29,
+  "reference_actions": 33,
+  "action_cap": 71,
+  "write_calls": 47,
+  "invalid_write_calls": 2,
+  "read_calls": 8,
+  "subgoals_completed": 12,
+  "total_subgoals": 12,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2",
+   "job_3",
+   "job_4"
+  ],
+  "disruptions_scheduled": 1,
+  "disruptions_fired": 1,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0015,
+  "injector_seconds": 0.077
+ }
+}

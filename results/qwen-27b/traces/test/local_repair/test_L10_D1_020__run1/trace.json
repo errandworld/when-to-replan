@@ -1,0 +1,1630 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D1_020",
+  "strategy": "local_repair",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L10_D1_020.json",
+  "scenario_fingerprint": "d2a2d6f0ee8cbe200d54b7a6ba24026f1ab85de52af2ed1977b8e2633a793511",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 96160,
+   "action_cap": 29,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at kingsley. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.\n- job_2: Deliver a sugar to thornbury.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1914,
+   "cached_input_tokens": 0,
+   "output_tokens": 878,
+   "latency_s": 15.002680834033526,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2656,
+   "cached_input_tokens": 0,
+   "output_tokens": 214,
+   "latency_s": 4.893314375076443,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 12
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "clearwater",
+      "name": "Clearwater"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "fairview",
+      "name": "Fairview"
+     },
+     {
+      "id": "glenhaven",
+      "name": "Glenhaven"
+     },
+     {
+      "id": "highfield",
+      "name": "Highfield"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "lakeside",
+      "name": "Lakeside"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "thornbury",
+      "name": "Thornbury"
+     },
+     {
+      "id": "upton",
+      "name": "Upton"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "glenhaven",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "thornbury",
+      "open": true
+     },
+     {
+      "a": "clearwater",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "fairview",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "highfield",
+      "open": true
+     },
+     {
+      "a": "glenhaven",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "lakeside",
+      "open": true
+     },
+     {
+      "a": "highfield",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "upton",
+      "open": true
+     },
+     {
+      "a": "lakeside",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "pinecrest",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "riverton",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "birchwood",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "lakeside",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "upton",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "zephyr",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "kingsley"
+     },
+     {
+      "id": "cheese_1",
+      "type": "cheese",
+      "location": "kingsley"
+     },
+     {
+      "id": "lamp_base_1",
+      "type": "lamp_base",
+      "location": "birchwood"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "clearwater"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "glenhaven"
+     },
+     {
+      "id": "water_1",
+      "type": "water",
+      "location": "fairview"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, clearwater, eastbrook, fairview, glenhaven, highfield, kingsley, lakeside, pinecrest, riverton, stonehill, thornbury, upton, zephyr.\nRoads:\n- ashford <-> pinecrest (open)\n- ashford <-> zephyr (open)\n- birchwood <-> glenhaven (open)\n- birchwood <-> thornbury (open)\n- clearwater <-> kingsley (open)\n- clearwater <-> thornbury (open)\n- clearwater <-> upton (open)\n- eastbrook <-> riverton (open)\n- eastbrook <-> stonehill (open)\n- fairview <-> kingsley (open)\n- fairview <-> upton (open)\n- glenhaven <-> highfield (open)\n- glenhaven <-> upton (open)\n- highfield <-> lakeside (open)\n- highfield <-> riverton (open)\n- lakeside <-> upton (open)\n- lakeside <-> zephyr (open)\n- pinecrest <-> stonehill (open)\nStations:\n- oven_1 (oven) at riverton, online\n- oven_2 (oven) at birchwood, online\n- print_shop_1 (print_shop) at lakeside, online\n- print_shop_2 (print_shop) at upton, online\n- repair_bench_1 (repair_bench) at eastbrook, online\n- repair_bench_2 (repair_bench) at zephyr, online\nItems:\n- card_1 (card) at kingsley\n- cheese_1 (cheese) at kingsley\n- lamp_base_1 (lamp_base) at birchwood\n- stamp_1 (stamp) at clearwater\n- sugar_1 (sugar) at glenhaven\n- water_1 (water) at fairview",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.006239207927137613,
+   "tool_seconds": 2.4084001779556274e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "kingsley",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to thornbury.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at kingsley.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.\n- job_2 [pending]: Deliver a sugar to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007525958004407585,
+   "tool_seconds": 1.0750023648142815e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 2,
+   "tool": "pick",
+   "args": {
+    "item": "card_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "item:card_1"
+   ],
+   "data": {
+    "item": "card_1",
+    "type": "card",
+    "location": "kingsley",
+    "inventory": [
+     "card_1"
+    ]
+   },
+   "text": "You picked up card_1 (card). Inventory (1/3): card_1 (card).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "card",
+     "item_id": "card_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 15.013603750034235,
+   "tool_seconds": 9.624997619539499e-05,
+   "injector_seconds": 6.291083991527557e-06
+  },
+  {
+   "index": 3,
+   "tool": "move",
+   "args": {
+    "location": "clearwater"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "road:clearwater|kingsley",
+    "location:clearwater"
+   ],
+   "data": {
+    "location": "clearwater",
+    "previous": "kingsley",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to clearwater. Roads from here: kingsley (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 15.017177957925014,
+   "tool_seconds": 4.087504930794239e-05,
+   "injector_seconds": 2.919696271419525e-07
+  },
+  {
+   "index": 4,
+   "tool": "pick",
+   "args": {
+    "item": "stamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "item:stamp_1"
+   ],
+   "data": {
+    "item": "stamp_1",
+    "type": "stamp",
+    "location": "clearwater",
+    "inventory": [
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "text": "You picked up stamp_1 (stamp). Inventory (2/3): card_1 (card), stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "stamp",
+     "item_id": "stamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 15.019510249956511,
+   "tool_seconds": 3.9041973650455475e-05,
+   "injector_seconds": 2.374988980591297e-06
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "upton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "road:clearwater|upton",
+    "location:upton"
+   ],
+   "data": {
+    "location": "upton",
+    "previous": "clearwater",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to upton. Roads from here: clearwater (open), fairview (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 15.021417499985546,
+   "tool_seconds": 1.2042000889778137e-05,
+   "injector_seconds": 1.2491364032030106e-07
+  },
+  {
+   "index": 6,
+   "tool": "use",
+   "args": {
+    "station": "print_shop_2",
+    "items": [
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "station:print_shop_2",
+    "item:card_1",
+    "item:stamp_1"
+   ],
+   "data": {
+    "station": "print_shop_2",
+    "consumed": [
+     "card_1",
+     "stamp_1"
+    ],
+    "output": "postcard_1",
+    "output_type": "postcard",
+    "inventory": [
+     "postcard_1"
+    ]
+   },
+   "text": "print_shop_2 consumed card_1, stamp_1 and produced postcard_1 (postcard). Inventory (1/3): postcard_1 (postcard).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_1",
+     "kind": "use",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [
+    0
+   ],
+   "t_start": 15.022533291950822,
+   "tool_seconds": 4.2958068661391735e-05,
+   "injector_seconds": 0.0020350830163806677
+  },
+  {
+   "index": 7,
+   "tool": "move",
+   "args": {
+    "location": "glenhaven"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "road:glenhaven|upton",
+    "location:glenhaven"
+   ],
+   "data": {
+    "location": "glenhaven",
+    "previous": "upton",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": false
+     },
+     {
+      "location": "highfield",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to glenhaven. Roads from here: birchwood (closed), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 15.028265416971408,
+   "tool_seconds": 1.9166036508977413e-05,
+   "injector_seconds": 1.658918336033821e-07
+  },
+  {
+   "index": 8,
+   "tool": "pick",
+   "args": {
+    "item": "sugar_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "item:sugar_1"
+   ],
+   "data": {
+    "item": "sugar_1",
+    "type": "sugar",
+    "location": "glenhaven",
+    "inventory": [
+     "postcard_1",
+     "sugar_1"
+    ]
+   },
+   "text": "You picked up sugar_1 (sugar). Inventory (2/3): postcard_1 (postcard), sugar_1 (sugar).",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "sugar",
+     "item_id": "sugar_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 15.029379916959442,
+   "tool_seconds": 1.1791009455919266e-05,
+   "injector_seconds": 3.7497375160455704e-07
+  },
+  {
+   "index": 9,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": false,
+   "error": "not_adjacent",
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "current": "glenhaven"
+   },
+   "text": "ERROR not_adjacent: thornbury is not adjacent to glenhaven. You are still at glenhaven.",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 15.030629082932137,
+   "tool_seconds": 1.4167046174407005e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 10,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "inventory": [
+     {
+      "id": "postcard_1",
+      "type": "postcard"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Deliver a sugar to thornbury.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nInventory (2/3): postcard_1 (postcard), sugar_1 (sugar).\nJobs:\n- job_1 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to thornbury.\n- job_2 [pending]: Deliver a sugar to thornbury.",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 15.032009582966566,
+   "tool_seconds": 2.033403143286705e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 11,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "glenhaven",
+    "name": "Glenhaven",
+    "items": [],
+    "stations": [],
+    "roads": [
+     {
+      "to": "birchwood",
+      "open": false
+     },
+     {
+      "to": "highfield",
+      "open": true
+     },
+     {
+      "to": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at glenhaven.\nItems here: none.\nStations here: none.\nRoads from here: birchwood (closed), highfield (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 15.033568499959074,
+   "tool_seconds": 2.208305522799492e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 12,
+   "tool": "move",
+   "args": {
+    "location": "upton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "road:glenhaven|upton",
+    "location:upton"
+   ],
+   "data": {
+    "location": "upton",
+    "previous": "glenhaven",
+    "adjacent": [
+     {
+      "location": "clearwater",
+      "open": true
+     },
+     {
+      "location": "fairview",
+      "open": true
+     },
+     {
+      "location": "glenhaven",
+      "open": true
+     },
+     {
+      "location": "lakeside",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to upton. Roads from here: clearwater (open), fairview (open), glenhaven (open), lakeside (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 19.92984041699674,
+   "tool_seconds": 3.891601227223873e-05,
+   "injector_seconds": 2.4994369596242905e-07
+  },
+  {
+   "index": 13,
+   "tool": "move",
+   "args": {
+    "location": "clearwater"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "road:clearwater|upton",
+    "location:clearwater"
+   ],
+   "data": {
+    "location": "clearwater",
+    "previous": "upton",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "thornbury",
+      "open": true
+     },
+     {
+      "location": "upton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to clearwater. Roads from here: kingsley (open), thornbury (open), upton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 19.932771582971327,
+   "tool_seconds": 3.100000321865082e-05,
+   "injector_seconds": 1.6705598682165146e-07
+  },
+  {
+   "index": 14,
+   "tool": "move",
+   "args": {
+    "location": "thornbury"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "road:clearwater|thornbury",
+    "location:thornbury"
+   ],
+   "data": {
+    "location": "thornbury",
+    "previous": "clearwater",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "clearwater",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to thornbury. Roads from here: birchwood (open), clearwater (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 19.935058666975237,
+   "tool_seconds": 2.666597720235586e-05,
+   "injector_seconds": 1.6693957149982452e-07
+  },
+  {
+   "index": 15,
+   "tool": "drop",
+   "args": {
+    "item": "postcard_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "item:postcard_1"
+   ],
+   "data": {
+    "item": "postcard_1",
+    "type": "postcard",
+    "location": "thornbury",
+    "inventory": [
+     "sugar_1"
+    ]
+   },
+   "text": "You dropped postcard_1 (postcard) at thornbury. Inventory (1/3): sugar_1 (sugar).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 19.937032375019044,
+   "tool_seconds": 3.4499913454055786e-05,
+   "injector_seconds": 1.0420335456728935e-06
+  },
+  {
+   "index": 16,
+   "tool": "drop",
+   "args": {
+    "item": "sugar_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "item:sugar_1"
+   ],
+   "data": {
+    "item": "sugar_1",
+    "type": "sugar",
+    "location": "thornbury",
+    "inventory": []
+   },
+   "text": "You dropped sugar_1 (sugar) at thornbury. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "sugar",
+     "item_id": "sugar_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 19.938636541948654,
+   "tool_seconds": 2.4458044208586216e-05,
+   "injector_seconds": 6.25033862888813e-07
+  }
+ ],
+ "m3": [
+  {
+   "index": 0,
+   "type": "road_closure",
+   "scheduled_trigger": 3,
+   "fired": true,
+   "step": 6,
+   "fired_at_subgoal": 3,
+   "target": "road:birchwood|glenhaven",
+   "detail": {
+    "road": [
+     "birchwood",
+     "glenhaven"
+    ]
+   },
+   "cost_before": 6,
+   "cost_after": 7,
+   "fallback": false,
+   "reason": null,
+   "affected_jobs": [
+    "job_2"
+   ],
+   "candidates_total": 18,
+   "candidates_evaluated": 6,
+   "candidates_unproven": 0,
+   "candidates_unaffecting": 0,
+   "solve_seconds": 0.002
+  }
+ ],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_2",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to make a postcard (card + stamp) at a print shop and deliver it to thornbury, and also deliver sugar to thornbury. I'm at kingsley with card_1. I need to get stamp_1 from clearwater, then go to a print shop (upton or lakeside), make the postcard, then deliver both postcard and sugar to thornbury. Sugar is at glenhaven. Let me plan: pick card_1 at kingsley, go to clearwater to get stamp_1, then go to upton (print_shop_2) to make postcard, then go to glenhaven to get sugar_1, then go to thornbury to drop both. But I can only carry 3 items. Let me think about the route. From kingsley: clearwater (get stamp), then upton (make postcard), then glenhaven (get sugar), then thornbury (drop both). That works - I'll carry card, stamp, then postcard, then sugar. Let me check roads: kingsley->clearwater (open), clearwater->upton (open), upton->glenhaven (open), glenhaven->thornbury (open). All good.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "repair",
+    "start": 7,
+    "steps": [
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_2",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_2"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "glenhaven"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "item_at",
+        "item": "sugar_1",
+        "location": "glenhaven"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "upton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "glenhaven"
+       },
+       {
+        "type": "road_open",
+        "from": "glenhaven",
+        "to": "upton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "clearwater"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "upton"
+       },
+       {
+        "type": "road_open",
+        "from": "upton",
+        "to": "clearwater"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "thornbury"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "clearwater"
+       },
+       {
+        "type": "road_open",
+        "from": "clearwater",
+        "to": "thornbury"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "sugar_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "thornbury"
+       },
+       {
+        "type": "carrying",
+        "item": "sugar_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The direct road from glenhaven to thornbury is closed. I need to route via upton and clearwater to reach thornbury, then drop the items.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "tool_failed",
+     "step_index": 7,
+     "call_index": 9,
+     "detail": "not_adjacent"
+    },
+    "scope": "step",
+    "plan_version": 1,
+    "write_cap": 5,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": [
+   {
+    "disruption": 0,
+    "type": "road_closure",
+    "fired": true,
+    "target": "road:birchwood|glenhaven",
+    "affected_jobs": [
+     "job_2"
+    ],
+    "recovered": true
+   }
+  ]
+ },
+ "final_output": "{\"reasoning\": \"The direct road from glenhaven to thornbury is closed. I need to route via upton and clearwater to reach thornbury, then drop the items.\", \"steps\": [{\"tool\": \"move\", \"args\": {\"location\": \"upton\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"glenhaven\"}, {\"type\": \"road_open\", \"from\": \"glenhaven\", \"to\": \"upton\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"clearwater\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"upton\"}, {\"type\": \"road_open\", \"from\": \"upton\", \"to\": \"clearwater\"}]}, {\"tool\": \"move\", \"args\": {\"location\": \"thornbury\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"clearwater\"}, {\"type\": \"road_open\", \"from\": \"clearwater\", \"to\": \"thornbury\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "thornbury",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "glenhaven",
+     "open": false
+    },
+    {
+     "a": "birchwood",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "thornbury",
+     "open": true
+    },
+    {
+     "a": "clearwater",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "fairview",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "highfield",
+     "open": true
+    },
+    {
+     "a": "glenhaven",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "lakeside",
+     "open": true
+    },
+    {
+     "a": "highfield",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "upton",
+     "open": true
+    },
+    {
+     "a": "lakeside",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "pinecrest",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "riverton",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "birchwood",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "lakeside",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "upton",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "zephyr",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "consumed"
+    },
+    {
+     "id": "cheese_1",
+     "type": "cheese",
+     "location": "kingsley"
+    },
+    {
+     "id": "lamp_base_1",
+     "type": "lamp_base",
+     "location": "birchwood"
+    },
+    {
+     "id": "postcard_1",
+     "type": "postcard",
+     "location": "thornbury"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "consumed"
+    },
+    {
+     "id": "sugar_1",
+     "type": "sugar",
+     "location": "thornbury"
+    },
+    {
+     "id": "water_1",
+     "type": "water",
+     "location": "fairview"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 6,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:card": true,
+      "job_1:pick:stamp": true,
+      "job_1:use:postcard": true,
+      "job_1:deliver:postcard": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:sugar": true,
+      "job_2:deliver:sugar": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D1_020",
+  "scenario_fingerprint": "d2a2d6f0ee8cbe200d54b7a6ba24026f1ab85de52af2ed1977b8e2633a793511",
+  "length_level": 10,
+  "disruption_level": 1,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 11,
+  "reference_actions": 12,
+  "action_cap": 29,
+  "write_calls": 13,
+  "invalid_write_calls": 1,
+  "read_calls": 4,
+  "subgoals_completed": 6,
+  "total_subgoals": 6,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2"
+  ],
+  "disruptions_scheduled": 1,
+  "disruptions_fired": 1,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0005,
+  "injector_seconds": 0.002
+ }
+}

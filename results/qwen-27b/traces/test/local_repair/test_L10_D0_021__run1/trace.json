@@ -1,0 +1,1645 @@
+{
+ "header": {
+  "scenario_id": "test_L10_D0_021",
+  "strategy": "local_repair",
+  "model": "qwen-27b",
+  "run": 1,
+  "scenario_path": "/Users/caoyu/Desktop/Northeastern/when-to-replan/errandworld/data/scenarios/test/test_L10_D0_021.json",
+  "scenario_fingerprint": "4f4db6d755555546977485360faf5d16b59945d2790bc568d07ed77b50a06991",
+  "model_config": {
+   "_note": "max_tokens stops a reply that repeats itself until the 600 s request timeout (seen at temperature 0 without thinking); the longest normal plan reply in the pilot was about 3.7k tokens. Ollama reports only the tag, so pinned_version is the local model digest; `ollama list` shows its first 12 characters as the ID.",
+   "litellm": "ollama/qwen3.8:27b",
+   "response_format": "schema",
+   "reasoning_effort": "none",
+   "max_tokens": 8192,
+   "pinned_version": "qwen3.8:27b@sha256:aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+  },
+  "model_versions_reported": [
+   "ollama/qwen3.8:27b"
+  ],
+  "temperature": 0.0,
+  "response_format": "schema",
+  "caps": {
+   "token_cap": 96160,
+   "action_cap": 25,
+   "uncapped": false
+  },
+  "max_steps": 300,
+  "system_prompt": "You are the planner for an agent running errands in ErrandWorld. You write plans; a program\ncarries them out one step at a time without consulting you, and calls you again only if a step\nfails or the world turns out different from what the plan expects. You reach the world only\nthrough the tools below, and nothing else about it is visible to you.\n\nErrandWorld is a small town. Locations are connected by roads, and you move between neighbouring locations along roads. Items lie at locations, and stations (ovens, print shops, repair benches) stand at some of them. You can carry at most three items at once.\n\nYou are given a list of jobs. A job is finished when its item has been dropped at its destination. Some jobs ask for an item that must first be made: carry the inputs to a station of the right type, use it, and the station consumes the inputs and gives you the output.\n\nA station runs one recipe at a time on exactly two inputs:\n\n- repair bench: lamp_base + bulb -> lamp; radio_shell + battery -> radio; radio + antenna -> tuned_radio\n- oven: flour + water -> bread; sugar + eggs -> cake; bread + cheese -> toasted_sandwich\n- print shop: paper + ink -> poster; card + stamp -> postcard; poster + frame -> framed_poster\n\nEverything has an id, such as ashford, bulb_1 or oven_2. Always use ids exactly as the tools show them. Every move, pick, drop and use counts toward a limit on how many actions you may take,\nwhether or not it succeeds. Looking, checking your status and reading the map are free of that limit.\n\nThe town can change while you work. A road may close, a station may stop working, or an item may be somewhere other than where you expected. The map you can read may be out of date; looking around always shows what is really here.\n\n\n## Tools\n\nEach plan step calls exactly one of these tools:\n\n{tools}\n\nmove, pick, drop and use change the world; look, status and read_map only observe.\n\n## Plans\n\nReply with a JSON object and nothing else:\n\n{\"reasoning\": \"<one or two short sentences>\", \"steps\": [<step>, ...]}\n\nEach step is {\"tool\": \"<name>\", \"args\": {<arguments>}, \"preconditions\": [<precondition>, ...]}.\nA precondition is something that must be true just before the step runs, written as one of:\n\n- {\"type\": \"at\", \"location\": \"<location>\"}: you are at the location\n- {\"type\": \"carrying\", \"item\": \"<item>\"}: you hold the item\n- {\"type\": \"item_at\", \"item\": \"<item>\", \"location\": \"<location>\"}: the item is at the location\n- {\"type\": \"road_open\", \"from\": \"<location>\", \"to\": \"<location>\"}: the road between them is open\n- {\"type\": \"station_online\", \"station\": \"<station>\"}: the station is working\n\nState what a step needs, not what it achieves: moving to the shop needs you at the start of the\nroad and the road open, not you at the shop. Before each step, the program checks its\npreconditions against what the tool results have shown so far, and calls you back if one is\ncontradicted. A look step where something needs confirming lets it notice a problem early.\n\nEnd the plan when every job in the task is done, and add no steps after that.\n",
+  "system_prompt_sha": "98a97f3a88b4",
+  "environment_sha": "02aef04d23b9",
+  "tool_definitions_sha": "114a7684ea7b",
+  "divergences": []
+ },
+ "task_description": "You are at birchwood. You can carry at most 3 items.\nComplete all of these jobs:\n- job_1: Deliver a paper to kingsley.\n- job_2: Make a postcard at a print_shop from card + stamp, then deliver it to birchwood.",
+ "m1": [
+  {
+   "call_index": 0,
+   "input_tokens": 1891,
+   "cached_input_tokens": 0,
+   "output_tokens": 2389,
+   "latency_s": 45.68804400006775,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 2
+  },
+  {
+   "call_index": 1,
+   "input_tokens": 2656,
+   "cached_input_tokens": 0,
+   "output_tokens": 121,
+   "latency_s": 7.160413207951933,
+   "model_version": "ollama/qwen3.8:27b",
+   "tool_calls_before": 16
+  }
+ ],
+ "m2": [
+  {
+   "index": 0,
+   "tool": "read_map",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "locations": [
+     {
+      "id": "ashford",
+      "name": "Ashford"
+     },
+     {
+      "id": "birchwood",
+      "name": "Birchwood"
+     },
+     {
+      "id": "dunmore",
+      "name": "Dunmore"
+     },
+     {
+      "id": "eastbrook",
+      "name": "Eastbrook"
+     },
+     {
+      "id": "ironbridge",
+      "name": "Ironbridge"
+     },
+     {
+      "id": "juniper",
+      "name": "Juniper"
+     },
+     {
+      "id": "kingsley",
+      "name": "Kingsley"
+     },
+     {
+      "id": "northgate",
+      "name": "Northgate"
+     },
+     {
+      "id": "oakridge",
+      "name": "Oakridge"
+     },
+     {
+      "id": "pinecrest",
+      "name": "Pinecrest"
+     },
+     {
+      "id": "queensway",
+      "name": "Queensway"
+     },
+     {
+      "id": "riverton",
+      "name": "Riverton"
+     },
+     {
+      "id": "stonehill",
+      "name": "Stonehill"
+     },
+     {
+      "id": "yarrow",
+      "name": "Yarrow"
+     },
+     {
+      "id": "zephyr",
+      "name": "Zephyr"
+     }
+    ],
+    "roads": [
+     {
+      "a": "ashford",
+      "b": "dunmore",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "eastbrook",
+      "open": true
+     },
+     {
+      "a": "ashford",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "kingsley",
+      "open": true
+     },
+     {
+      "a": "birchwood",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "dunmore",
+      "b": "northgate",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "juniper",
+      "open": true
+     },
+     {
+      "a": "eastbrook",
+      "b": "queensway",
+      "open": true
+     },
+     {
+      "a": "ironbridge",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "ironbridge",
+      "b": "yarrow",
+      "open": true
+     },
+     {
+      "a": "juniper",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "juniper",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "kingsley",
+      "b": "stonehill",
+      "open": true
+     },
+     {
+      "a": "northgate",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "northgate",
+      "b": "riverton",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "pinecrest",
+      "open": true
+     },
+     {
+      "a": "oakridge",
+      "b": "zephyr",
+      "open": true
+     },
+     {
+      "a": "queensway",
+      "b": "stonehill",
+      "open": true
+     }
+    ],
+    "stations": [
+     {
+      "id": "oven_1",
+      "type": "oven",
+      "location": "ironbridge",
+      "online": true
+     },
+     {
+      "id": "oven_2",
+      "type": "oven",
+      "location": "eastbrook",
+      "online": true
+     },
+     {
+      "id": "print_shop_1",
+      "type": "print_shop",
+      "location": "kingsley",
+      "online": true
+     },
+     {
+      "id": "print_shop_2",
+      "type": "print_shop",
+      "location": "yarrow",
+      "online": true
+     },
+     {
+      "id": "repair_bench_1",
+      "type": "repair_bench",
+      "location": "dunmore",
+      "online": true
+     },
+     {
+      "id": "repair_bench_2",
+      "type": "repair_bench",
+      "location": "queensway",
+      "online": true
+     }
+    ],
+    "items": [
+     {
+      "id": "card_1",
+      "type": "card",
+      "location": "riverton"
+     },
+     {
+      "id": "eggs_1",
+      "type": "eggs",
+      "location": "queensway"
+     },
+     {
+      "id": "paper_1",
+      "type": "paper",
+      "location": "riverton"
+     },
+     {
+      "id": "stamp_1",
+      "type": "stamp",
+      "location": "kingsley"
+     },
+     {
+      "id": "sugar_1",
+      "type": "sugar",
+      "location": "birchwood"
+     }
+    ]
+   },
+   "text": "Locations: ashford, birchwood, dunmore, eastbrook, ironbridge, juniper, kingsley, northgate, oakridge, pinecrest, queensway, riverton, stonehill, yarrow, zephyr.\nRoads:\n- ashford <-> dunmore (open)\n- ashford <-> eastbrook (open)\n- ashford <-> yarrow (open)\n- birchwood <-> kingsley (open)\n- birchwood <-> riverton (open)\n- dunmore <-> northgate (open)\n- eastbrook <-> juniper (open)\n- eastbrook <-> queensway (open)\n- ironbridge <-> riverton (open)\n- ironbridge <-> yarrow (open)\n- juniper <-> riverton (open)\n- juniper <-> zephyr (open)\n- kingsley <-> stonehill (open)\n- northgate <-> pinecrest (open)\n- northgate <-> riverton (open)\n- oakridge <-> pinecrest (open)\n- oakridge <-> zephyr (open)\n- queensway <-> stonehill (open)\nStations:\n- oven_1 (oven) at ironbridge, online\n- oven_2 (oven) at eastbrook, online\n- print_shop_1 (print_shop) at kingsley, online\n- print_shop_2 (print_shop) at yarrow, online\n- repair_bench_1 (repair_bench) at dunmore, online\n- repair_bench_2 (repair_bench) at queensway, online\nItems:\n- card_1 (card) at riverton\n- eggs_1 (eggs) at queensway\n- paper_1 (paper) at riverton\n- stamp_1 (stamp) at kingsley\n- sugar_1 (sugar) at birchwood",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.007272167014889419,
+   "tool_seconds": 2.3999949917197227e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 1,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "birchwood",
+    "inventory": [],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a paper to kingsley.",
+      "done": false
+     },
+     {
+      "id": "job_2",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to birchwood.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at birchwood.\nInventory (0/3): empty.\nJobs:\n- job_1 [pending]: Deliver a paper to kingsley.\n- job_2 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to birchwood.",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 0.008539457921870053,
+   "tool_seconds": 1.0709045454859734e-05,
+   "injector_seconds": 8.405186235904694e-08
+  },
+  {
+   "index": 2,
+   "tool": "move",
+   "args": {
+    "location": "riverton"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 1,
+   "resources": [
+    "road:birchwood|riverton",
+    "location:riverton"
+   ],
+   "data": {
+    "location": "riverton",
+    "previous": "birchwood",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "ironbridge",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "northgate",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to riverton. Roads from here: birchwood (open), ironbridge (open), juniper (open), northgate (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 0,
+   "disruptions_fired": [],
+   "t_start": 45.702751874923706,
+   "tool_seconds": 0.0001862921053543687,
+   "injector_seconds": 3.3294782042503357e-07
+  },
+  {
+   "index": 3,
+   "tool": "pick",
+   "args": {
+    "item": "paper_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 2,
+   "resources": [
+    "item:paper_1"
+   ],
+   "data": {
+    "item": "paper_1",
+    "type": "paper",
+    "location": "riverton",
+    "inventory": [
+     "paper_1"
+    ]
+   },
+   "text": "You picked up paper_1 (paper). Inventory (1/3): paper_1 (paper).",
+   "subgoal_events": [
+    {
+     "count": 1,
+     "job_id": "job_1",
+     "kind": "pick",
+     "item_type": "paper",
+     "item_id": "paper_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 1,
+   "disruptions_fired": [],
+   "t_start": 45.70604137494229,
+   "tool_seconds": 6.312504410743713e-05,
+   "injector_seconds": 4.375004209578037e-06
+  },
+  {
+   "index": 4,
+   "tool": "pick",
+   "args": {
+    "item": "card_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 3,
+   "resources": [
+    "item:card_1"
+   ],
+   "data": {
+    "item": "card_1",
+    "type": "card",
+    "location": "riverton",
+    "inventory": [
+     "paper_1",
+     "card_1"
+    ]
+   },
+   "text": "You picked up card_1 (card). Inventory (2/3): paper_1 (paper), card_1 (card).",
+   "subgoal_events": [
+    {
+     "count": 2,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "card",
+     "item_id": "card_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 45.70806304202415,
+   "tool_seconds": 3.2624928280711174e-05,
+   "injector_seconds": 1.2909295037388802e-06
+  },
+  {
+   "index": 5,
+   "tool": "move",
+   "args": {
+    "location": "juniper"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 4,
+   "resources": [
+    "road:juniper|riverton",
+    "location:juniper"
+   ],
+   "data": {
+    "location": "juniper",
+    "previous": "riverton",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     },
+     {
+      "location": "zephyr",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to juniper. Roads from here: eastbrook (open), riverton (open), zephyr (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 45.70959733298514,
+   "tool_seconds": 1.191697083413601e-05,
+   "injector_seconds": 8.393544703722e-08
+  },
+  {
+   "index": 6,
+   "tool": "move",
+   "args": {
+    "location": "eastbrook"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 5,
+   "resources": [
+    "road:eastbrook|juniper",
+    "location:eastbrook"
+   ],
+   "data": {
+    "location": "eastbrook",
+    "previous": "juniper",
+    "adjacent": [
+     {
+      "location": "ashford",
+      "open": true
+     },
+     {
+      "location": "juniper",
+      "open": true
+     },
+     {
+      "location": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to eastbrook. Roads from here: ashford (open), juniper (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 45.710637916927226,
+   "tool_seconds": 1.737498678267002e-05,
+   "injector_seconds": 1.6600824892520905e-07
+  },
+  {
+   "index": 7,
+   "tool": "move",
+   "args": {
+    "location": "queensway"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 6,
+   "resources": [
+    "road:eastbrook|queensway",
+    "location:queensway"
+   ],
+   "data": {
+    "location": "queensway",
+    "previous": "eastbrook",
+    "adjacent": [
+     {
+      "location": "eastbrook",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to queensway. Roads from here: eastbrook (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 45.712142832926475,
+   "tool_seconds": 1.9125058315694332e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 8,
+   "tool": "move",
+   "args": {
+    "location": "stonehill"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 7,
+   "resources": [
+    "road:queensway|stonehill",
+    "location:stonehill"
+   ],
+   "data": {
+    "location": "stonehill",
+    "previous": "queensway",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "queensway",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to stonehill. Roads from here: kingsley (open), queensway (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 45.713816249975935,
+   "tool_seconds": 1.550000160932541e-05,
+   "injector_seconds": 2.0908191800117493e-07
+  },
+  {
+   "index": 9,
+   "tool": "move",
+   "args": {
+    "location": "kingsley"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 8,
+   "resources": [
+    "road:kingsley|stonehill",
+    "location:kingsley"
+   ],
+   "data": {
+    "location": "kingsley",
+    "previous": "stonehill",
+    "adjacent": [
+     {
+      "location": "birchwood",
+      "open": true
+     },
+     {
+      "location": "stonehill",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to kingsley. Roads from here: birchwood (open), stonehill (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 2,
+   "disruptions_fired": [],
+   "t_start": 45.71513949998189,
+   "tool_seconds": 1.4666933566331863e-05,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 10,
+   "tool": "pick",
+   "args": {
+    "item": "stamp_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 9,
+   "resources": [
+    "item:stamp_1"
+   ],
+   "data": {
+    "item": "stamp_1",
+    "type": "stamp",
+    "location": "kingsley",
+    "inventory": [
+     "paper_1",
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "text": "You picked up stamp_1 (stamp). Inventory (3/3): paper_1 (paper), card_1 (card), stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 3,
+     "job_id": "job_2",
+     "kind": "pick",
+     "item_type": "stamp",
+     "item_id": "stamp_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 3,
+   "disruptions_fired": [],
+   "t_start": 45.71657641697675,
+   "tool_seconds": 1.9290950149297714e-05,
+   "injector_seconds": 6.25033862888813e-07
+  },
+  {
+   "index": 11,
+   "tool": "drop",
+   "args": {
+    "item": "paper_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 10,
+   "resources": [
+    "item:paper_1"
+   ],
+   "data": {
+    "item": "paper_1",
+    "type": "paper",
+    "location": "kingsley",
+    "inventory": [
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "text": "You dropped paper_1 (paper) at kingsley. Inventory (2/3): card_1 (card), stamp_1 (stamp).",
+   "subgoal_events": [
+    {
+     "count": 4,
+     "job_id": "job_1",
+     "kind": "deliver",
+     "item_type": "paper",
+     "item_id": "paper_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 4,
+   "disruptions_fired": [],
+   "t_start": 45.71787220798433,
+   "tool_seconds": 3.083399496972561e-05,
+   "injector_seconds": 6.660120561718941e-07
+  },
+  {
+   "index": 12,
+   "tool": "use",
+   "args": {
+    "station": "print_shop_1",
+    "items": [
+     "card_1",
+     "stamp_1"
+    ]
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 11,
+   "resources": [
+    "station:print_shop_1",
+    "item:card_1",
+    "item:stamp_1"
+   ],
+   "data": {
+    "station": "print_shop_1",
+    "consumed": [
+     "card_1",
+     "stamp_1"
+    ],
+    "output": "postcard_1",
+    "output_type": "postcard",
+    "inventory": [
+     "postcard_1"
+    ]
+   },
+   "text": "print_shop_1 consumed card_1, stamp_1 and produced postcard_1 (postcard). Inventory (1/3): postcard_1 (postcard).",
+   "subgoal_events": [
+    {
+     "count": 5,
+     "job_id": "job_2",
+     "kind": "use",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 45.719293707981706,
+   "tool_seconds": 3.658398054540157e-05,
+   "injector_seconds": 4.169996827840805e-07
+  },
+  {
+   "index": 13,
+   "tool": "move",
+   "args": {
+    "location": "birchwood"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 12,
+   "resources": [
+    "road:birchwood|kingsley",
+    "location:birchwood"
+   ],
+   "data": {
+    "location": "birchwood",
+    "previous": "kingsley",
+    "adjacent": [
+     {
+      "location": "kingsley",
+      "open": true
+     },
+     {
+      "location": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You moved to birchwood. Roads from here: kingsley (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 45.72049054200761,
+   "tool_seconds": 9.665964171290398e-06,
+   "injector_seconds": 1.25030055642128e-07
+  },
+  {
+   "index": 14,
+   "tool": "status",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "birchwood",
+    "inventory": [
+     {
+      "id": "postcard_1",
+      "type": "postcard"
+     }
+    ],
+    "capacity": 3,
+    "jobs": [
+     {
+      "id": "job_1",
+      "description": "Deliver a paper to kingsley.",
+      "done": true
+     },
+     {
+      "id": "job_2",
+      "description": "Make a postcard at a print_shop from card + stamp, then deliver it to birchwood.",
+      "done": false
+     }
+    ]
+   },
+   "text": "You are at birchwood.\nInventory (1/3): postcard_1 (postcard).\nJobs:\n- job_1 [done]: Deliver a paper to kingsley.\n- job_2 [pending]: Make a postcard at a print_shop from card + stamp, then deliver it to birchwood.",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 45.72174324991647,
+   "tool_seconds": 1.7292099073529243e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 15,
+   "tool": "look",
+   "args": {},
+   "ok": true,
+   "error": null,
+   "is_write": false,
+   "write_index": null,
+   "resources": [],
+   "data": {
+    "location": "birchwood",
+    "name": "Birchwood",
+    "items": [
+     {
+      "id": "sugar_1",
+      "type": "sugar"
+     }
+    ],
+    "stations": [],
+    "roads": [
+     {
+      "to": "kingsley",
+      "open": true
+     },
+     {
+      "to": "riverton",
+      "open": true
+     }
+    ]
+   },
+   "text": "You are at birchwood.\nItems here: sugar_1 (sugar).\nStations here: none.\nRoads from here: kingsley (open), riverton (open).",
+   "subgoal_events": [],
+   "subgoals_completed": 5,
+   "disruptions_fired": [],
+   "t_start": 45.72301383293234,
+   "tool_seconds": 2.1792016923427582e-05,
+   "injector_seconds": 8.300412446260452e-08
+  },
+  {
+   "index": 16,
+   "tool": "drop",
+   "args": {
+    "item": "postcard_1"
+   },
+   "ok": true,
+   "error": null,
+   "is_write": true,
+   "write_index": 13,
+   "resources": [
+    "item:postcard_1"
+   ],
+   "data": {
+    "item": "postcard_1",
+    "type": "postcard",
+    "location": "birchwood",
+    "inventory": []
+   },
+   "text": "You dropped postcard_1 (postcard) at birchwood. Inventory (0/3): empty.",
+   "subgoal_events": [
+    {
+     "count": 6,
+     "job_id": "job_2",
+     "kind": "deliver",
+     "item_type": "postcard",
+     "item_id": "postcard_1",
+     "inferred": false
+    }
+   ],
+   "subgoals_completed": 6,
+   "disruptions_fired": [],
+   "t_start": 52.88722966692876,
+   "tool_seconds": 7.845798972994089e-05,
+   "injector_seconds": 1.9170111045241356e-06
+  }
+ ],
+ "m3": [],
+ "m4": {
+  "plans": [
+   {
+    "version": 0,
+    "kind": "initial",
+    "start": 0,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "paper_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard"
+       }
+      ]
+     }
+    ],
+    "reasoning": "I need to deliver paper_1 to kingsley and make a postcard (card_1 + stamp_1) at a print shop to deliver to birchwood. I am at birchwood. paper_1 is at riverton. card_1 is at riverton. stamp_1 is at kingsley. print_shop_1 is at kingsley. I can go to riverton, pick up paper_1 and card_1 (2 items), then go to kingsley, pick up stamp_1 (3 items), use print_shop_1 to make postcard, drop postcard at birchwood (wait, I need to deliver paper to kingsley first). Let's re-evaluate. Job 1: Deliver paper to kingsley. Job 2: Make postcard (card+stamp) and deliver to birchwood. I am at birchwood. I need to get paper_1 from riverton. I need card_1 from riverton. I need stamp_1 from kingsley. I can carry 3 items. Plan: Go to riverton, pick paper_1, pick card_1. Go to kingsley, pick stamp_1. Now I have paper_1, card_1, stamp_1. I need to deliver paper_1 to kingsley. I am at kingsley. Drop paper_1. Now I have card_1, stamp_1. I need to make a postcard. I am at kingsley, which has print_shop_1. Use print_shop_1 with card_1 and stamp_1. This creates postcard. Now I have postcard. I need to deliver postcard to birchwood. Go to birchwood. Drop postcard. This completes both jobs. Let's check the path. birchwood -> riverton (open). riverton -> kingsley? No direct road. riverton -> juniper -> eastbrook -> ashford -> yarrow -> ironbridge -> riverton? No. riverton -> juniper -> zephyr -> oakridge -> pinecrest -> northgate -> dunmore -> ashford -> yarrow -> ironbridge -> riverton? No. Let's look at the map again. birchwood <-> kingsley (open). birchwood <-> riverton (open). So I can go birchwood -> riverton. From riverton, I can go to juniper or ironbridge or northgate. To get to kingsley from riverton: riverton -> juniper -> eastbrook -> ashford -> yarrow -> ironbridge -> riverton? No. riverton -> juniper -> zephyr -> oakridge -> pinecrest -> northgate -> dunmore -> ashford -> yarrow -> ironbridge -> riverton? No. Wait, kingsley is connected to birchwood and stonehill. stonehill is connected to kingsley and queensway. queensway is connected to eastbrook and stonehill. eastbrook is connected to ashford, juniper, queensway. juniper is connected to eastbrook, riverton, zephyr. So riverton -> juniper -> eastbrook -> queensway -> stonehill -> kingsley. That's a long way. Or riverton -> juniper -> eastbrook -> ashford -> yarrow -> ironbridge -> riverton? No. Is there a shorter way? riverton -> northgate -> dunmore -> ashford -> yarrow -> ironbridge -> riverton? No. Let's check the roads again. birchwood <-> kingsley. birchwood <-> riverton. So I can go birchwood -> riverton. Then riverton -> juniper. juniper -> eastbrook. eastbrook -> queensway. queensway -> stonehill. stonehill -> kingsley. That's 5 moves. Alternatively, I can go birchwood -> kingsley first. But I need paper_1 from riverton. If I go to kingsley first, I can pick up stamp_1. Then I need to go to riverton for paper_1 and card_1. That's birchwood -> kingsley (1 move). Pick stamp_1. Go to riverton. kingsley -> stonehill -> queensway -> eastbrook -> juniper -> riverton (5 moves). Pick paper_1, card_1. Now I have stamp_1, paper_1, card_1. I need to deliver paper_1 to kingsley. So I go back to kingsley. riverton -> juniper -> eastbrook -> queensway -> stonehill -> kingsley (5 moves). Drop paper_1. Now I have stamp_1, card_1. Use print_shop_1 at kingsley. Make postcard. Now I have postcard. Go to birchwood. kingsley -> birchwood (1 move). Drop postcard. Total moves: 1 (to kingsley) + 5 (to riverton) + 5 (to kingsley) + 1 (to birchwood) = 12 moves. Plus picks and drops and use. Let's see if I can do better. What if I go to riverton first? birchwood -> riverton (1 move). Pick paper_1, card_1. Go to kingsley. riverton -> juniper -> eastbrook -> queensway -> stonehill -> kingsley (5 moves). Pick stamp_1. Now I have paper_1, card_1, stamp_1. Drop paper_1 at kingsley. Use print_shop_1 with card_1, stamp_1. Make postcard. Go to birchwood. kingsley -> birchwood (1 move). Drop postcard. Total moves: 1 + 5 + 1 = 7 moves. This is better. Let's verify the path from riverton to kingsley. riverton -> juniper (open). juniper -> eastbrook (open). eastbrook -> queensway (open). queensway -> stonehill (open). stonehill -> kingsley (open). Yes, that works. So the plan is: 1. move to riverton. 2. pick paper_1. 3. pick card_1. 4. move to juniper. 5. move to eastbrook. 6. move to queensway. 7. move to stonehill. 8. move to kingsley. 9. pick stamp_1. 10. drop paper_1. 11. use print_shop_1 with card_1, stamp_1. 12. move to birchwood. 13. drop postcard. Let's check the preconditions. Step 1: at birchwood, road_open birchwood-riverton. Step 2: at riverton, item_at paper_1 riverton. Step 3: at riverton, item_at card_1 riverton. Step 4: at riverton, road_open riverton-juniper. Step 5: at juniper, road_open juniper-eastbrook. Step 6: at eastbrook, road_open eastbrook-queensway. Step 7: at queensway, road_open queensway-stonehill. Step 8: at stonehill, road_open stonehill-kingsley. Step 9: at kingsley, item_at stamp_1 kingsley. Step 10: at kingsley, carrying paper_1. Step 11: at kingsley, carrying card_1, carrying stamp_1, station_online print_shop_1. Step 12: at kingsley, road_open kingsley-birchwood. Step 13: at birchwood, carrying postcard. This looks correct. I will write the plan.",
+    "warnings": [],
+    "llm_calls": [
+     0
+    ]
+   },
+   {
+    "version": 1,
+    "kind": "repair",
+    "start": 12,
+    "steps": [
+     {
+      "tool": "move",
+      "args": {
+       "location": "riverton"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "road_open",
+        "from": "birchwood",
+        "to": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "paper_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "card_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "item_at",
+        "item": "card_1",
+        "location": "riverton"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "juniper"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "riverton"
+       },
+       {
+        "type": "road_open",
+        "from": "riverton",
+        "to": "juniper"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "eastbrook"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "juniper"
+       },
+       {
+        "type": "road_open",
+        "from": "juniper",
+        "to": "eastbrook"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "queensway"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "eastbrook"
+       },
+       {
+        "type": "road_open",
+        "from": "eastbrook",
+        "to": "queensway"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "stonehill"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "queensway"
+       },
+       {
+        "type": "road_open",
+        "from": "queensway",
+        "to": "stonehill"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "kingsley"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "stonehill"
+       },
+       {
+        "type": "road_open",
+        "from": "stonehill",
+        "to": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "pick",
+      "args": {
+       "item": "stamp_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "item_at",
+        "item": "stamp_1",
+        "location": "kingsley"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "paper_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "carrying",
+        "item": "paper_1"
+       }
+      ]
+     },
+     {
+      "tool": "use",
+      "args": {
+       "station": "print_shop_1",
+       "items": [
+        "card_1",
+        "stamp_1"
+       ]
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "carrying",
+        "item": "card_1"
+       },
+       {
+        "type": "carrying",
+        "item": "stamp_1"
+       },
+       {
+        "type": "station_online",
+        "station": "print_shop_1"
+       }
+      ]
+     },
+     {
+      "tool": "move",
+      "args": {
+       "location": "birchwood"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "kingsley"
+       },
+       {
+        "type": "road_open",
+        "from": "kingsley",
+        "to": "birchwood"
+       }
+      ]
+     },
+     {
+      "tool": "drop",
+      "args": {
+       "item": "postcard_1"
+      },
+      "preconditions": [
+       {
+        "type": "at",
+        "location": "birchwood"
+       },
+       {
+        "type": "carrying",
+        "item": "postcard_1"
+       }
+      ]
+     }
+    ],
+    "reasoning": "The previous step failed because it tried to drop an item named 'postcard' which does not exist; the actual item ID is 'postcard_1'. I am currently at birchwood carrying postcard_1, so I just need to drop it to complete job_2.",
+    "warnings": [],
+    "llm_calls": [
+     1
+    ]
+   }
+  ],
+  "revisions": [
+   {
+    "trigger": {
+     "condition": "precondition_contradicted",
+     "step_index": 12,
+     "call_index": 12,
+     "detail": "carrying(postcard)"
+    },
+    "scope": "step",
+    "plan_version": 1,
+    "write_cap": 3,
+    "cut": 0
+   }
+  ]
+ },
+ "m5": {
+  "success": true,
+  "stop_reason": "goal_reached",
+  "failure_category": null,
+  "recovery": []
+ },
+ "final_output": "{\"reasoning\": \"The previous step failed because it tried to drop an item named 'postcard' which does not exist; the actual item ID is 'postcard_1'. I am currently at birchwood carrying postcard_1, so I just need to drop it to complete job_2.\", \"steps\": [{\"tool\": \"drop\", \"args\": {\"item\": \"postcard_1\"}, \"preconditions\": [{\"type\": \"at\", \"location\": \"birchwood\"}, {\"type\": \"carrying\", \"item\": \"postcard_1\"}]}]}",
+ "final_state": {
+  "world": {
+   "agent_location": "birchwood",
+   "inventory": [],
+   "capacity": 3,
+   "roads": [
+    {
+     "a": "ashford",
+     "b": "dunmore",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "eastbrook",
+     "open": true
+    },
+    {
+     "a": "ashford",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "kingsley",
+     "open": true
+    },
+    {
+     "a": "birchwood",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "dunmore",
+     "b": "northgate",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "juniper",
+     "open": true
+    },
+    {
+     "a": "eastbrook",
+     "b": "queensway",
+     "open": true
+    },
+    {
+     "a": "ironbridge",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "ironbridge",
+     "b": "yarrow",
+     "open": true
+    },
+    {
+     "a": "juniper",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "juniper",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "kingsley",
+     "b": "stonehill",
+     "open": true
+    },
+    {
+     "a": "northgate",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "northgate",
+     "b": "riverton",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "pinecrest",
+     "open": true
+    },
+    {
+     "a": "oakridge",
+     "b": "zephyr",
+     "open": true
+    },
+    {
+     "a": "queensway",
+     "b": "stonehill",
+     "open": true
+    }
+   ],
+   "stations": [
+    {
+     "id": "oven_1",
+     "type": "oven",
+     "location": "ironbridge",
+     "online": true
+    },
+    {
+     "id": "oven_2",
+     "type": "oven",
+     "location": "eastbrook",
+     "online": true
+    },
+    {
+     "id": "print_shop_1",
+     "type": "print_shop",
+     "location": "kingsley",
+     "online": true
+    },
+    {
+     "id": "print_shop_2",
+     "type": "print_shop",
+     "location": "yarrow",
+     "online": true
+    },
+    {
+     "id": "repair_bench_1",
+     "type": "repair_bench",
+     "location": "dunmore",
+     "online": true
+    },
+    {
+     "id": "repair_bench_2",
+     "type": "repair_bench",
+     "location": "queensway",
+     "online": true
+    }
+   ],
+   "items": [
+    {
+     "id": "card_1",
+     "type": "card",
+     "location": "consumed"
+    },
+    {
+     "id": "eggs_1",
+     "type": "eggs",
+     "location": "queensway"
+    },
+    {
+     "id": "paper_1",
+     "type": "paper",
+     "location": "kingsley"
+    },
+    {
+     "id": "postcard_1",
+     "type": "postcard",
+     "location": "birchwood"
+    },
+    {
+     "id": "stamp_1",
+     "type": "stamp",
+     "location": "consumed"
+    },
+    {
+     "id": "sugar_1",
+     "type": "sugar",
+     "location": "birchwood"
+    }
+   ],
+   "stale_overrides": {}
+  },
+  "progress": {
+   "subgoals_completed": 6,
+   "total_subgoals": 6,
+   "jobs": [
+    {
+     "id": "job_1",
+     "done": true,
+     "subgoals": {
+      "job_1:pick:paper": true,
+      "job_1:deliver:paper": true
+     }
+    },
+    {
+     "id": "job_2",
+     "done": true,
+     "subgoals": {
+      "job_2:pick:card": true,
+      "job_2:pick:stamp": true,
+      "job_2:use:postcard": true,
+      "job_2:deliver:postcard": true
+     }
+    }
+   ]
+  }
+ },
+ "summary": {
+  "scenario_id": "test_L10_D0_021",
+  "scenario_fingerprint": "4f4db6d755555546977485360faf5d16b59945d2790bc568d07ed77b50a06991",
+  "length_level": 10,
+  "disruption_level": 0,
+  "status": "success",
+  "end_reason": "success",
+  "success": true,
+  "optimal_actions": 10,
+  "reference_actions": 10,
+  "action_cap": 25,
+  "write_calls": 13,
+  "invalid_write_calls": 0,
+  "read_calls": 4,
+  "subgoals_completed": 6,
+  "total_subgoals": 6,
+  "progress_rate": 1.0,
+  "jobs_done": [
+   "job_1",
+   "job_2"
+  ],
+  "disruptions_scheduled": 0,
+  "disruptions_fired": 0,
+  "disruptions_fallback": 0,
+  "tool_seconds": 0.0006,
+  "injector_seconds": 0.0
+ }
+}
