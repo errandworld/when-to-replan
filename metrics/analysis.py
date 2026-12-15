@@ -33,9 +33,9 @@ import numpy as np
 
 from metrics.cost import episode_cost, load_prices
 from metrics.diagnostics import (
-    CATEGORIES, ROOT, _table, all_uncapped, behaviour_row, budget_row, failure_row, groups, load_trace,
+    CATEGORIES, ROOT, _table, all_uncapped, behaviour_row, budget_row, failure_row, groups,
+    with_current_categories,
 )
-from metrics.failure import categorize
 from metrics.recovery import COLUMNS as RECOVERY_COLUMNS, recovery_row
 from metrics.repair_stats import repair_rows
 from metrics.summarize import STRATEGIES, load_records
@@ -481,14 +481,6 @@ def print_secondary(sec: dict[str, Any]) -> None:
         print(f"  paired {k}: {_ci(s, '+,.0f')}  (n={s['n']})")
 
 
-def with_current_categories(records: list[dict[str, Any]], root: Path = ROOT) -> list[dict[str, Any]]:
-    out = []
-    for r in records:
-        trace = None if r.get("success") or r.get("infrastructure_failure") else load_trace(r, root)
-        out.append({**r, "failure_category": categorize(trace)} if trace else r)
-    return out
-
-
 def print_diagnostics(label: str, records: list[dict[str, Any]], per_cell: bool) -> None:
     print(f"\n=== diagnostics: {label} ===")
     grouped = groups(with_current_categories(records), per_cell)
@@ -508,6 +500,7 @@ def print_diagnostics(label: str, records: list[dict[str, Any]], per_cell: bool)
     _table("failures (categories recomputed from the traces)", [
         ("group", "group", ""), ("n", "n", "d"), ("success", "success", "d"),
         *[(c.replace("_", " "), c, "d") for c in CATEGORIES], ("uncategorised", "uncategorised", "d"),
+        ("stale excl. step cap", "stale_no_step_cap", "d"),
     ], [failure_row(g, rs) for g, rs in grouped])
     _table("recovery cost (raw writes and tokens, no solver subtraction)", RECOVERY_COLUMNS,
            [recovery_row(g, rs) for g, rs in grouped])

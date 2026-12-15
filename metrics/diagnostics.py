@@ -3,8 +3,8 @@
     python -m metrics.diagnostics results/gemini-flash-lite --set pilot
     python -m metrics.diagnostics results/* --set pilot --per-cell
 
-Three tables over the episodes that finished: behaviour, budget and time, and the four failure
-categories in the order the rules apply in. `metrics.summarize` answers the research question;
+Three tables over the episodes that finished: behaviour, budget and time, and the five failure
+categories in the order the rules apply in, recomputed from the traces as `metrics.analysis` does. `metrics.summarize` answers the research question;
 this describes the behaviour behind the answer.
 
 Two definitions, since both can be read more than one way. Cap hits are the token and action
@@ -18,14 +18,30 @@ from __future__ import annotations
 import argparse
 import json
 from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any
 
+from metrics.failure import categorize
 from metrics.summarize import STRATEGIES, load_records
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGET_CAPS = ("token_cap", "action_cap")
-CATEGORIES = ("stale_plan_execution", "goal_drift", "budget_exhaustion", "other")
+CATEGORIES = ("stale_plan_execution", "goal_drift", "step_cap", "budget_exhaustion", "other")
+
+
+def with_current_categories(records: list[dict[str, Any]], root: Path = ROOT) -> list[dict[str, Any]]:
+    """The records with `failure_category` recomputed from each failed episode's trace under the
+    current rules. The label stored in a results file is the one the rules gave when the episode
+    ran, and those rules have changed since, so it is never counted. A failed episode whose trace
+    is missing gets None and shows up as uncategorised."""
+    out = []
+    for r in records:
+        if r.get("success") or r.get("infrastructure_failure"):
+            out.append(r)
+            continue
+        trace = load_trace(r, root)
+        out.append({**r, "failure_category": categorize(trace) if trace else None})
+    return out
 
 
 def load_trace(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | None":
@@ -36,7 +52,8 @@ def load_trace(record: dict[str, Any], root: Path = ROOT) -> "dict[str, Any] | N
         return None
     path = Path(raw)
     if not path.is_file():
-        parts = Path(raw).parts
+        # PureWindowsPath splits on both separators, so a path recorded on Windows is found too.
+        parts = PureWindowsPath(raw).parts
         if "results" in parts:
             path = root.joinpath(*parts[parts.index("results"):])
     if not path.is_file():
@@ -130,6 +147,10 @@ def failure_row(group: str, records: list[dict[str, Any]]) -> dict[str, Any]:
         counted += row[category]
     # Otherwise an uncategorised failure vanishes between the two totals.
     row["uncategorised"] = len(ok) - row["success"] - counted
+    # A 300-call episode has many more chances to match the stale-plan rule, so this count leaves
+    # the step-limit episodes out.
+    row["stale_no_step_cap"] = sum(r.get("failure_category") == "stale_plan_execution"
+                                   and r.get("stop_reason") != "step_cap" for r in ok)
     return row
 
 
@@ -184,7 +205,7 @@ def main(argv: "list[str] | None" = None) -> int:
         return 0
     if duplicates:
         print(f"note: {duplicates} duplicate episode(s) ignored (the same four-tuple in two files)")
-    grouped = groups(records, args.per_cell)
+    grouped = groups(with_current_categories(records), args.per_cell)
 
     rows = [behaviour_row(label, rs) for label, rs in grouped]
     missing = [row["group"] for row in rows if row["excess"] is None]
@@ -208,10 +229,10 @@ def main(argv: "list[str] | None" = None) -> int:
         print("note: every episode ran with --uncapped, so no episode could hit a token or action "
               "cap; the step limit still applies and is counted separately")
 
-    _table("failures", [
+    _table("failures (categories recomputed from the traces)", [
         ("group", "group", ""), ("n", "n", "d"), ("success", "success", "d"),
-        *[(c.replace("_", " "), c, "d") for c in CATEGORIES],
-        ("uncategorised", "uncategorised", "d"),
+        *[(c.replace("_", " "), c, "d") for c in CATEGORIES], ("uncategorised", "uncategorised", "d"),
+        ("stale excl. step cap", "stale_no_step_cap", "d"),
     ], [failure_row(label, rs) for label, rs in grouped])
     return 0
 
