@@ -33,9 +33,9 @@ import numpy as np
 
 from metrics.cost import episode_cost, load_prices
 from metrics.diagnostics import (
-    CATEGORIES, ROOT, _table, all_uncapped, behaviour_row, budget_row, failure_row, groups, load_trace,
+    CATEGORIES, ROOT, _table, all_uncapped, behaviour_row, budget_row, failure_row, groups,
+    with_current_categories,
 )
-from metrics.failure import categorize
 from metrics.recovery import COLUMNS as RECOVERY_COLUMNS, recovery_row
 from metrics.repair_stats import repair_rows
 from metrics.summarize import STRATEGIES, load_records
@@ -479,14 +479,6 @@ def print_secondary(sec: dict[str, Any]) -> None:
           + ", ".join(f"{k} {'-' if v is None else f'{v:,.0f}'}" for k, v in sec["tokens_d0"].items()))
     for k, s in sec["tokens_d0_paired"].items():
         print(f"  paired {k}: {_ci(s, '+,.0f')}  (n={s['n']})")
-
-
-def with_current_categories(records: list[dict[str, Any]], root: Path = ROOT) -> list[dict[str, Any]]:
-    out = []
-    for r in records:
-        trace = None if r.get("success") or r.get("infrastructure_failure") else load_trace(r, root)
-        out.append({**r, "failure_category": categorize(trace)} if trace else r)
-    return out
 
 
 def print_diagnostics(label: str, records: list[dict[str, Any]], per_cell: bool) -> None:

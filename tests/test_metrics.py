@@ -191,3 +191,17 @@ def test_stale_plan_count_without_the_step_limit_episodes():
             episode("s1", "react", 0, failure_category="stale_plan_execution", stop_reason="agent_stopped")]
     row = failure_row("react", rows)
     assert row["stale_plan_execution"] == 2 and row["stale_no_step_cap"] == 1
+
+
+def test_stored_labels_are_replaced_by_the_current_rules(tmp_path):
+    import json
+    from metrics.diagnostics import with_current_categories
+    trace_file = tmp_path / "results" / "m" / "traces" / "s0" / "trace.json"
+    trace_file.parent.mkdir(parents=True)
+    trace_file.write_text(json.dumps(trace([call(0), call(1)], stop="step_cap")))
+    rows = [episode("s0", "react", 0, stop_reason="step_cap", failure_category="budget_exhaustion",
+                    trace_path=str(trace_file)),
+            episode("s1", "react", 0, failure_category="goal_drift", trace_path=str(tmp_path / "gone.json")),
+            episode("s2", "react", 1, failure_category=None)]
+    out = with_current_categories(rows, root=tmp_path)
+    assert [r["failure_category"] for r in out] == ["step_cap", None, None]
