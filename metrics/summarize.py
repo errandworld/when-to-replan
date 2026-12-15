@@ -31,7 +31,7 @@ COMPARISONS = (
 # read files, skip blank lines, filter by set, drop dublicates with a "seen" set of (scenario_id, strategy, model, run) four-tuples. 
 # Returns the records and the number of duplicates dropped.
 def load_records(folders: list[Path], set_name: "str | None") -> "tuple[list[dict], int]":
-    records, seen, duplicates = [], set(), 0
+    records, seen_ok, flagged, duplicates = [], set(), {}, 0
     for folder in folders:
         for path in sorted(folder.glob("*.jsonl")):
             for line in path.read_text().splitlines():
@@ -41,11 +41,16 @@ def load_records(folders: list[Path], set_name: "str | None") -> "tuple[list[dic
                 if set_name and r.get("set") != set_name:
                     continue
                 key = (r["scenario_id"], r["strategy"], r["model"], r["run"])
-                if key in seen:
+                if key in seen_ok:
                     duplicates += 1
                     continue
-                seen.add(key)
+                if r.get("infrastructure_failure"):
+                    flagged.setdefault(key, r)  # fallback only: a real record for this key replaces it
+                    continue
+                seen_ok.add(key)
                 records.append(r)
+    # keep a flagged record only when no real record exists for its key
+    records += [r for k, r in flagged.items() if k not in seen_ok]
     return records, duplicates
  
  
