@@ -22,7 +22,7 @@ from pathlib import Path, PureWindowsPath
 from typing import Any
 
 from metrics.failure import categorize
-from metrics.summarize import STRATEGIES, load_records
+from metrics.summarize import STRATEGIES, load_records, mixed_runs_warning
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGET_CAPS = ("token_cap", "action_cap")
@@ -203,10 +203,13 @@ def main(argv: "list[str] | None" = None) -> int:
     if not records:
         print("no records")
         return 0
+    warning = mixed_runs_warning(records)
+    if warning:
+        print(warning)
     if duplicates:
         print(f"note: {duplicates} duplicate episode(s) ignored (the same four-tuple in two files)")
     grouped = groups(with_current_categories(records), args.per_cell)
-
+    
     rows = [behaviour_row(label, rs) for label, rs in grouped]
     missing = [row["group"] for row in rows if row["excess"] is None]
     _table("behaviour", [
