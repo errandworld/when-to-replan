@@ -33,8 +33,15 @@ The hypotheses, as stated in FP2 Section 4.1:
   than ReAct.
 
 Δ is adaptive replanning's success rate minus ReAct's, paired per scenario (FP2 Section 4.1,
-Table 4). Brackets are 95% bootstrap CIs. p values are Holm-corrected over H1-H4. Pooled
-results average over the three models. All numbers come from the main run unless noted.
+Table 4). Brackets are 95% bootstrap CIs. p values are Holm-corrected over H1-H4. All numbers
+come from the main run unless noted.
+
+How pooling weights the models: each scenario's Δ is the mean over the models that ran it, and
+scenarios are then weighted equally. gemini and nemotron ran 12 of the 30 scenarios per cell and
+qwen ran all 30, so qwen carries about 73% of every pooled Δ and gemini and nemotron about 13%
+each. The pooled cost ratio (H4) and the mixed model are likewise dominated by qwen's episodes.
+For comparison, averaging the three per-model results with equal weight gives H1 −0.02, H2 −0.06
+and H3 −0.05.
 
 | | Hypothesis (FP2) | Supported if | Result (pooled) | Verdict |
 |---|---|---|---|---|
@@ -64,9 +71,11 @@ The research questions, as stated in FP2 Section 4.1:
 
 Answers:
 
-- **RQ1 (disruption).** No. Pooled, adaptive replanning's advantage over ReAct shrinks as
-  disruptions increase (−0.19 from D0 to D3), mostly at L20 (−0.24) and L30 (−0.29). qwen drives
-  this. Only nemotron moves in the predicted direction, and not significantly after correction.
+- **RQ1 (disruption).** No. Adaptive replanning's advantage over ReAct does not grow with
+  disruptions in any model. Pooled, it shrinks (−0.19 from D0 to D3, mostly at L20 and L30), but
+  that estimate is mostly qwen (−0.22, significant). gemini leans the same way (−0.08, not
+  significant) and nemotron the other way (+0.25, not significant after correction), so the
+  direction is not consistent across models: with equal model weights the change is −0.02.
 - **RQ2 (length).** No. Δ at L30 is about zero in the capped run (−0.01) and the uncapped run
   (−0.09, wide CI), so a plan does not help more on longer tasks.
 - **RQ3 (cost).** Yes. At L30, adaptive replanning costs about a quarter of ReAct per successful
@@ -74,8 +83,8 @@ Answers:
   but not with caching. It uses far fewer tokens: about 16k per episode at D0 against ReAct's
   144k.
 
-In short, adaptive replanning is much cheaper but not more reliable, and it falls further behind
-ReAct as disruptions pile up.
+In short, adaptive replanning is much cheaper but not more reliable. For qwen, it also falls
+further behind ReAct as disruptions pile up.
 
 ### Secondary prediction (descriptive, not tested)
 
@@ -93,12 +102,16 @@ three, and use the fewest tokens at zero. The data do not match:
 - Caps bind mostly on ReAct: in the main run, 214 ReAct episodes hit a token or action cap,
   against 128 for local repair and 34 for adaptive. The uncapped run is too small (1 per cell for
   gemini and nemotron) to say how much of the gap the caps explain.
-- Most adaptive failures are stale plans (194 of 249), so adaptive replanning often keeps
-  executing a plan after a disruption has broken it. ReAct's failures split between stale plans
-  (108) and goal drift (106).
+- Most adaptive failures are labelled stale plans (194 of 249), and ReAct's split between stale
+  plans (108) and goal drift (106). The stale-plan rule does not require that the disruption was
+  already visible, and the plan loops find a disruption through a failing call, so this label
+  overstates staleness for them.
+- 89 of adaptive's 249 failures (36%) are early stops: the agent stopped after at most two model
+  calls, mostly qwen at D3 (41) and D1 (18) and gemini at D3 (10). Local repair has 36 such stops,
+  mostly nemotron. None of these episodes succeeded.
 - qwen has the largest sample (30 per cell vs 12) and its repeat runs gave the same outcome on every
   scenario. nemotron's outcomes changed between runs of the same scenario, so its capped-vs-uncapped
-  differences mix cap effects with sampling noise. Pooled Δ averages the models with equal weight.
+  differences mix cap effects with sampling noise.
 
 ## Data
 
