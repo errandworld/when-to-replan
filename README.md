@@ -69,7 +69,7 @@ metrics/         failure categories, bootstrap, cost, per-cell summary
 configs/         models.json, caps.json, prices.json
 results/         per-model JSONL records and traces (pilot results are committed)
 tests/           agent-side, runner, and end-to-end tests
-docs/            reports, change log, prompt revisions, pilot notes
+docs/            reports, final analysis, change log, prompt revisions, pilot notes
 ```
 
 ## Quick start
@@ -112,6 +112,9 @@ python -m metrics.diagnostics results/gemini-flash-lite        # behaviour, budg
 python -m metrics.recovery results/gemini-flash-lite           # recovery cost per recovered disruption
 python -m metrics.analysis results/* --set test               # the frozen analysis: H1-H4, mixed model, all tables
 ```
+
+The final test-set analysis that the report quotes, with its command and commit, is in
+[`docs/analysis/`](docs/analysis/README.md).
 
 Strategy (`--strategy react adaptive local_repair`), model, scenario set, and number of runs are all
 command-line options. An interrupted run resumes where it stopped, because finished
