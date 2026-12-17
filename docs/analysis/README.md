@@ -76,6 +76,9 @@ Answers:
   that estimate is mostly qwen (−0.22, significant). gemini leans the same way (−0.08, not
   significant) and nemotron the other way (+0.25, not significant after correction), so the
   direction is not consistent across models: with equal model weights the change is −0.02.
+  The plan loops also end an episode when the plan runs out (see below), which removes
+  adaptive successes mostly at D3, so this result is a lower bound for adaptive, not evidence
+  that replanning copes worse with disruptions.
 - **RQ2 (length).** No. Δ at L30 is about zero in the capped run (−0.01) and the uncapped run
   (−0.09, wide CI), so a plan does not help more on longer tasks.
 - **RQ3 (cost).** Yes. At L30, adaptive replanning costs about a quarter of ReAct per successful
@@ -84,7 +87,8 @@ Answers:
   144k.
 
 In short, adaptive replanning is much cheaper but not more reliable. For qwen, it also falls
-further behind ReAct as disruptions pile up.
+further behind ReAct as disruptions pile up, but part of that comes from how the plan loops
+stop (below).
 
 ### Secondary prediction (descriptive, not tested)
 
@@ -99,16 +103,27 @@ three, and use the fewest tokens at zero. The data do not match:
 
 ### Things to keep in mind when reading these
 
+- **The plan loops stop when the plan runs out.** Adaptive replanning and local repair call the
+  model again only when a step fails or a precondition is contradicted. When the last step of a
+  plan succeeds, the episode ends as `agent_stopped`, even if the goal is not reached. FP2 says
+  an episode runs until the goal is reached or a cap is hit, so this is a deviation from the
+  protocol. It was already visible in the pilot but went into the freeze unchanged, and there
+  was no time to fix and rerun. Plans often run out because the model ends a plan with a read
+  (`look`, `read_map`) to plan the rest later, or leaves a job out; neither triggers a revision.
+  In the main run, 204 of adaptive's 249 failures end this way (161 with a read as the last
+  step; 130 of the 145 failures at D3), and 95 of local repair's 240. ReAct is not affected.
+  Letting these episodes continue could only add successes, so the rule biases the comparison
+  against the plan strategies, most at D3, which bears directly on H1 and RQ1.
 - Caps bind mostly on ReAct: in the main run, 214 ReAct episodes hit a token or action cap,
   against 128 for local repair and 34 for adaptive. The uncapped run is too small (1 per cell for
   gemini and nemotron) to say how much of the gap the caps explain.
 - Most adaptive failures are labelled stale plans (194 of 249), and ReAct's split between stale
   plans (108) and goal drift (106). The stale-plan rule does not require that the disruption was
   already visible, and the plan loops find a disruption through a failing call, so this label
-  overstates staleness for them.
-- 89 of adaptive's 249 failures (36%) are early stops: the agent stopped after at most two model
-  calls, mostly qwen at D3 (41) and D1 (18) and gemini at D3 (10). Local repair has 36 such stops,
-  mostly nemotron. None of these episodes succeeded.
+  overstates staleness for them. 171 of the 194 are episodes where the plan ran out.
+- 89 of adaptive's 249 failures (36%) stopped after at most two model calls. These are not the
+  planner giving up: in only 2 did the model return an empty plan; in the other 87 the plan ran
+  out as above. Local repair has 36 such stops.
 - qwen has the largest sample (30 per cell vs 12) and its repeat runs gave the same outcome on every
   scenario. nemotron's outcomes changed between runs of the same scenario, so its capped-vs-uncapped
   differences mix cap effects with sampling noise.
